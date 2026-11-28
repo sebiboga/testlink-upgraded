@@ -103,8 +103,8 @@ if ($tplanId <= 0) {
 }
 
 $tbl = tlObjectWithDB::getDBTables(array(
-    'testplans', 'testprojects', 'builds', 'platforms', 'testplan_tcversions',
-    'tcversions', 'nodes_hierarchy', 'executions', 'users',
+    'testplans', 'testprojects', 'builds', 'platforms', 'testplan_platforms',
+    'testplan_tcversions', 'tcversions', 'nodes_hierarchy', 'executions', 'users',
 ));
 
 $planRs = $db->get_recordset(
@@ -166,6 +166,23 @@ $platformNames = array();
 foreach ($platforms as $p) {
     $platformNames[$p['id']] = $p['name'];
 }
+$planPlatformIds = array();
+$planPlatformRs = $db->get_recordset(
+    "SELECT platform_id FROM {$tbl['testplan_platforms']} WHERE testplan_id = " .
+    intval($tplanId) . " AND active = 1");
+if (is_array($planPlatformRs)) {
+    foreach ($planPlatformRs as $r) {
+        $pid = intval($r['platform_id']);
+        if ($pid > 0 && isset($platformNames[$pid])) {
+            $planPlatformIds[$pid] = true;
+        }
+    }
+}
+if (count($planPlatformIds) === 0) {
+    foreach ($platformNames as $pid => $unused) {
+        $planPlatformIds[intval($pid)] = true;
+    }
+}
 $buildNames = array();
 foreach ($builds as $b) {
     $buildNames[$b['id']] = $b['name'];
@@ -187,8 +204,8 @@ if ($buildId > 0 && !$knownBuild) {
     pdvFail(400, 'invalid_request');
 }
 $knownPlatform = false;
-foreach ($platforms as $p) {
-    if ($p['id'] === $platformId) { $knownPlatform = true; break; }
+foreach (array_keys($planPlatformIds) as $pid) {
+    if (intval($pid) === $platformId) { $knownPlatform = true; break; }
 }
 if ($platformId > 0 && !$knownPlatform) {
     pdvFail(400, 'invalid_request');
@@ -203,9 +220,16 @@ if (!in_array($resultFilter, $resultKinds, true)) {
     pdvFail(400, 'invalid_request');
 }
 
+$planPlatforms = array();
+foreach ($platforms as $p) {
+    if (isset($planPlatformIds[$p['id']])) {
+        $planPlatforms[] = $p;
+    }
+}
+
 $filters = array(
     'builds' => $builds,
-    'platforms' => $platforms,
+    'platforms' => $planPlatforms,
     'divergences' => $divergenceKinds,
     'results' => $resultKinds,
 );
@@ -258,10 +282,10 @@ if (is_array($versionRs)) {
             );
         }
         if ($plat === 0) {
-            foreach ($platformNames as $pid => $unused) {
+            foreach (array_keys($planPlatformIds) as $pid) {
                 $versions[$tcv]['platform_ids'][intval($pid)] = true;
             }
-        } elseif ($plat > 0) {
+        } elseif ($plat > 0 && isset($planPlatformIds[$plat])) {
             $versions[$tcv]['platform_ids'][$plat] = true;
         }
         $suiteIds[intval($v['suite_id'])] = true;
@@ -316,7 +340,7 @@ $execSql =
 if ($buildId > 0) {
     $execSql .= " AND e.build_id = " . intval($buildId);
 }
-$execSql .= " ORDER BY e.execution_ts, e.id";
+$execSql .= " ORDER BY e.id";
 $execRs = $db->get_recordset($execSql);
 
 $latest = array();
@@ -383,7 +407,9 @@ foreach ($versions as $tcv => $ver) {
     foreach ($counts as $result => $count) {
         if ($count > 0 && $result !== 'not_run') { $distinct[$result] = true; }
     }
-    if (count($distinct) <= 1) {
+    if ($counts['not_run'] > 0 && count($distinct) > 0) {
+        $kind = 'mixed_unknown';
+    } elseif (count($distinct) <= 1) {
         $kind = 'consistent';
     } elseif ($counts['passed'] > 0 && $counts['failed'] > 0) {
         $kind = 'mixed_pass_fail';
@@ -493,19 +519,26 @@ if ($action === 'detail') {
         if (!isset($history[$key])) {
             continue;
         }
-        $platformEvents = array_reverse($history[$key]);
-        foreach (array_slice($platformEvents, 0, 20) as $h) {
+        foreach (array_slice(array_reverse($history[$key]), 0, 20) as $h) {
             $h['platform'] = $ev['platform'];
             $events[] = $h;
         }
     }
+    usort($events, function ($a, $b) {
+        $cmp = strcmp($b['execution_ts'], $a['execution_ts']);
+        if ($cmp !== 0) {
+            return $cmp;
+        }
+        return $b['id'] - $a['id'];
+    });
+    $eventsTruncated = count($events) > 100;
     pdvOut(array(
         'status' => 'ok',
         'code' => 200,
         'context' => $context,
         'report_row' => $found,
         'history' => array_slice($events, 0, 100),
-        'history_truncated' => count($events) > 100,
+        'history_truncated' => $eventsTruncated,
     ));
 }
 
