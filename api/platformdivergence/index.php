@@ -167,14 +167,22 @@ foreach ($platforms as $p) {
     $platformNames[$p['id']] = $p['name'];
 }
 $planPlatformIds = array();
-$planPlatformRs = $db->get_recordset(
+$planPlatformQueries = array(
     "SELECT platform_id FROM {$tbl['testplan_platforms']} WHERE testplan_id = " .
-    intval($tplanId) . " AND active = 1");
-if (is_array($planPlatformRs)) {
-    foreach ($planPlatformRs as $r) {
-        $pid = intval($r['platform_id']);
-        if ($pid > 0 && isset($platformNames[$pid])) {
-            $planPlatformIds[$pid] = true;
+        intval($tplanId) . " AND active = 1",
+    "SELECT platform_id FROM {$tbl['testplan_tcversions']} WHERE testplan_id = " .
+        intval($tplanId) . " AND platform_id > 0",
+    "SELECT platform_id FROM {$tbl['executions']} WHERE testplan_id = " .
+        intval($tplanId) . " AND platform_id > 0",
+);
+foreach ($planPlatformQueries as $sql) {
+    $planPlatformRs = $db->get_recordset($sql);
+    if (is_array($planPlatformRs)) {
+        foreach ($planPlatformRs as $r) {
+            $pid = intval($r['platform_id']);
+            if ($pid > 0 && isset($platformNames[$pid])) {
+                $planPlatformIds[$pid] = true;
+            }
         }
     }
 }
