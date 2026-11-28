@@ -952,6 +952,16 @@ $tlCfg->reports_list['assignment_ageing'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2097: Test Plan Cross-Platform Result Divergence (net-new). Shows where
+// the same test-case version has conflicting latest results on different
+// platforms of one test plan.
+$tlCfg->reports_list['platform_divergence'] = array(
+	'title' => 'link_report_platform_divergence',
+	'url' => 'gui/templates/results/platformDivergence.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Add custom configuration
 clearstatcache();
 $f2inc = TL_ABS_PATH . 'cfg/custom_reports.cfg.php';

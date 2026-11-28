@@ -418,6 +418,10 @@ if ($tplan_id > 0) {
                 // Refs #2095: age and overdue evidence of active tester assignments.
                 $hrefR = '/gui/templates/results/assignmentAgeing.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_platform_divergence') {
+                // Refs #2097: conflicting latest results across plan platforms.
+                $hrefR = '/gui/templates/results/platformDivergence.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_effort') {
                 // Refs #1984: Test Plan Estimated vs Actual Execution Effort
                 // (which tests run over budget, and how far off the estimate).

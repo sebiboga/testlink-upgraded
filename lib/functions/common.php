@@ -2838,6 +2838,10 @@ function getActions(&$gui,$baseURL) {
   $actions->assignmentAgeing =
     "/gui/templates/results/assignmentAgeing.html?{$ctx}";
 
+  // Refs #2097: Test Plan Cross-Platform Result Divergence (net-new report).
+  $actions->platformDivergence =
+    "/gui/templates/results/platformDivergence.html?{$ctx}";
+
   // Refs #1984: Test Plan Estimated vs Actual Execution Effort report
   // (net-new screen). TestLink stores the per-version estimate and the actual
   // run duration but no screen ever compares them; this answers "which
