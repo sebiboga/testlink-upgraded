@@ -117,78 +117,13 @@ switch($args->doAction) {
   case "setInactive":
   case 'enableRequirements':
   case 'disableRequirements':
-    if( ($addIssueTracker = $addCodeTracker = $addReqMgrSystem = is_null($template)) ) {
-      $template = 'projectView.tpl';
-      // needed after addition of search function on test project view
-      $gui->name = '';  
-      $gui->feedback = '';  
-    }  
+    // #992: the legacy project list controller/template are retired. This
+    // shared legacy edit form now hands successful writes back to the
+    // modernized Test Project Management screen instead of rendering a
+    // deleted Smarty template.
+    redirect($_SESSION['basehref'] . 'gui/templates/projectsView.html');
 
-    $gui->doAction = $reloadType;
-    $gui->doViewReload = ($reloadType == 'reloadNavBar');
-    $opt = array('output' => 'array_of_map', 'order_by' => " ORDER BY nodes_hierarchy.name ",
-                 'add_issuetracker' => $addIssueTracker, 'add_codetracker' => $addCodeTracker,
-                 'add_reqmgrsystem' => $addReqMgrSystem);
-    $gui->tprojects = (array)$tproject_mgr->get_accessible_for_user($args->userID,$opt);
-      
-    $gui->pageTitle = lang_get('title_testproject_management');
-    $gui->itemQty = $tprojQty = count($gui->tprojects);
-    $gui->projectCount = $gui->itemQty;
-
-    if($gui->itemQty > 0) {
-      $gui->pageTitle .= ' ' . sprintf(lang_get('available_test_projects'),$gui->itemQty);
-    }  
-    $imgSet = $smarty->getImages();
-
-
-    if($addIssueTracker) {
-      $labels = init_labels(array('active_integration' => null, 'inactive_integration' => null));
-
-      for($idx=0; $idx < $tprojQty; $idx++) {
-        $gui->tprojects[$idx]['itstatusImg'] = '';
-        if($gui->tprojects[$idx]['itname'] != '') {
-          $ak = ($gui->tprojects[$idx]['issue_tracker_enabled']) ? 'active' : 'inactive';
-          // getImages() returns FontAwesome markup, not image paths - see the
-          // note in projectView.php::initIntegrations().
-          $gui->tprojects[$idx]['itstatusImg'] =
-            ' <span title="' . $labels[$ak . '_integration'] . '">' .
-            $imgSet[$ak] . '</span>';
-        } 
-      }
-    }
-        
-    if($addCodeTracker) {
-      $labels = init_labels(array('active_integration' => null, 'inactive_integration' => null));
-
-      for($idx=0; $idx < $tprojQty; $idx++) {
-        $gui->tprojects[$idx]['ctstatusImg'] = '';
-        if($gui->tprojects[$idx]['ctname'] != '') {
-          $ak = ($gui->tprojects[$idx]['code_tracker_enabled']) ? 'active' : 'inactive';
-          $gui->tprojects[$idx]['ctstatusImg'] =
-            ' <span title="' . $labels[$ak . '_integration'] . '">' .
-            $imgSet[$ak] . '</span>';
-        } 
-      }
-    }    
-
-    if($addReqMgrSystem) {
-      $labels = init_labels(array('active_integration' => null, 'inactive_integration' => null));
-
-      for($idx=0; $idx < $tprojQty; $idx++) {
-        $gui->tprojects[$idx]['rmsstatusImg'] = '';
-        if($gui->tprojects[$idx]['rmsname'] != '') {
-          $ak = ($gui->tprojects[$idx]['reqmgr_integration_enabled']) ? 'active' : 'inactive';
-          $gui->tprojects[$idx]['rmsstatusImg'] =
-            ' <span title="' . $labels[$ak . '_integration'] . '">' .
-            $imgSet[$ak] . '</span>';
-        } 
-      }
-    }
-        
-    $gui->editorType = $editorCfg['type'];    
-    $smarty->assign('gui',$gui);
-    $smarty->display($templateCfg->template_dir . $template);
-  break;
+    // redirect() above exits; no legacy list rendering survives here (#992).
 
 
   case "ErrorOnAction":
@@ -384,11 +319,13 @@ function doCreate($argsObj,&$tprojectMgr) {
     }
                                    
     if ($new_id <= 0) {
+      // #992: without this, a silent model failure fell through as success
+      // (previously an empty legacy list; now the modern-screen redirect).
+      $op->status_ok = 0;
       if(!$shazam) { 
         $op->msg = lang_get('refer_to_log');
       } 
     } else {
-      $op->template = 'projectView.tpl';
       $op->id = $new_id;
       
       if($argsObj->issue_tracker_enabled) {

@@ -72,7 +72,7 @@
 {$divStyle="width:300px;padding: 0px 0px 0px 10px;"}
 {$aStyle="padding: 3px 15px;font-size:16px"}
 
-{$projectView="lib/project/projectView.php"}
+{$projectView="gui/templates/projectsView.html"}
 {$usersAssign="gui/templates/usermanagement/usersAssignProject.html?tproject_id="}
 {* #1004: lib/cfields/cfieldsTprojectAssign.php + cfieldsTprojectAssign.tpl
    were deleted; the modern assignment screen is used here too. The trailing
