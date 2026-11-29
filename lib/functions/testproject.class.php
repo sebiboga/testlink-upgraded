@@ -4774,7 +4774,6 @@ function getTCLatestVersionFilteredByPlatforms($tproject_id, $platform_id=0) {
         $ent .= "0";
       }
     }
-    $environment = trim($ent,'&');
 
     // These URLs all target projectEdit.php, whose init_args() reads the
     // project id from tprojectID. Emitting itemID left edit and delete
@@ -4785,9 +4784,11 @@ function getTCLatestVersionFilteredByPlatforms($tproject_id, $platform_id=0) {
     $act->editAction = "$cc=edit$ent";
     $act->createAction = "$cc=create$ent";
 
-    $pv = "lib/project/projectView.php";
-    $act->searchAction = "$pv?doAction=search$ent";
-    $act->displayListURL = "$pv?" . $environment;
+    // #992: the legacy project list controller is retired; both links now
+    // target the modernized projectsView.html screen (which owns its own search).
+    $pv = "gui/templates/projectsView.html";
+    $act->searchAction = $pv;
+    $act->displayListURL = $pv;
 
     return $act;
   }

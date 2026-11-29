@@ -321,7 +321,7 @@ manageTracker('code_tracker_id','code_tracker_enabled');">
           <input type="hidden" name="tprojectID" value="{$gui->tprojectID}" />
           <input type="submit" name="doActionButton" value="{$buttonValue}" />
           <input type="button" name="go_back" value="{$labels.cancel}" 
-                 onclick="javascript: location.href=fRoot+'lib/project/projectView.php';" />
+                 onclick="javascript: location.href=fRoot+'gui/templates/projectsView.html';" />
         </div>
       {/if}
       </td></tr>

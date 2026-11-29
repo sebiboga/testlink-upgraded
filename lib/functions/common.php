@@ -2141,8 +2141,7 @@ function getActions(&$gui,$baseURL) {
   $actions->userInfo = "/gui/templates/usermanagement/userInfo.html?{$ctx}";
   // Test Project Management modernized screen (Dashio standalone page) -
   // Refs #640. Legacy right (mgt_modify_product) is enforced by the BFF on
-  // every route; the legacy controller lib/project/projectView.php keeps the
-  // same check.
+  // every route; the legacy controller was retired by #992.
   $actions->projectView = "/gui/templates/projectsView.html?{$ctx}";
   // The dashboard (main view) loaded into the main frame - same target as the
   // header logo (index.php). Refs #863.

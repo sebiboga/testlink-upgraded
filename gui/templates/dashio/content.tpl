@@ -5,7 +5,7 @@
           <p class="centered"><a href="profile.html"><gui/templates/dashio/img/ src="gui/templates/dashio/img/ui-sam.jpg" class="gui/templates/dashio/img/-circle" width="80"></a></p>
           <h5 class="centered">{$gui->whoamiName}<br>{$gui->whoamiRole}</h5>
           <li class="mt">
-            <a class="active" href="lib/project/projectView.php">
+            <a class="active" href="gui/templates/projectsView.html">
               <i class="fa fa-dashboard"></i>
               <span>Dashboard</span>
               </a>
