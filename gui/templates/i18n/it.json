@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "Registra l'introduzione e il contesto specifici del progetto per la strategia di test.",
   "ts.introNotesLabel": "Note di introduzione",
   "ts.introNotesSave": "Salva note",
-  "ts.introNotesTitle": "Note specifiche del progetto"
+  "ts.introNotesTitle": "Note specifiche del progetto",
+  "ts.maintAuthoredTitle": "Note specifiche del progetto",
+  "ts.maintAuthoredHint": "Registra come il tuo progetto applica standard, aggiornamenti e cambi di piattaforma.",
+  "ts.maintTextLabel": "Note su manutenibilità e portabilità",
+  "ts.maintSave": "Salva note",
+  "ts.maintSaved": "Note salvate",
+  "ts.maintSaveError": "Impossibile salvare le note",
+  "ts.maintLoadError": "Impossibile caricare le note del progetto",
+  "ts.maintNoRight": "Sola lettura",
+  "ts.maintNoRightBody": "Non hai il permesso di modificare la strategia di test per questo progetto.",
+  "ts.maintNoProject": "Nessun progetto selezionato",
+  "ts.maintUpdated": "Ultimo aggiornamento",
+  "ts.maintBy": "di",
+  "ts.maintEmpty": "Non sono ancora state salvate note per questo progetto."
 }

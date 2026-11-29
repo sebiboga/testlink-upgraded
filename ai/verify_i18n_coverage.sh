@@ -35,11 +35,22 @@
 # EXIT: 0 = every bundle covers en.json (or --report), 1 = at least one bundle
 #        is missing keys, or a bundle is not valid JSON.
 #
+# REFERENCE-LEVEL DELETIONS — issue #2131. The invariant above cannot detect a
+# key removed from en.json AND all nine bundles at once: every count stays equal
+# and the gate passes. `ai/required_i18n_keys.txt` pins keys that must never
+# silently disappear; every listed key is checked against en.json and each
+# bundle. Append to that manifest when a fix/screen depends on specific labels.
+#
 # The script only reads files; it never rewrites a bundle.
 #
-# Refs #1844 (Refs #1840).
+# Refs #1844 (Refs #1840, #2131).
 
 set -uo pipefail
+
+# Resolve the manifest location BEFORE cd: ${BASH_SOURCE[0]} is relative to the
+# caller's cwd, so doing this after cd silently disables the required-key gate
+# when the script is invoked from a subdirectory (issue #2131).
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 
 REPORT_ONLY=0
 MAX_PRINT=20
@@ -50,7 +61,7 @@ while [ $# -gt 0 ]; do
     --report) REPORT_ONLY=1; shift ;;
     --max-print) MAX_PRINT="${2:-}"; shift 2 ;;
     --max-print=*) MAX_PRINT="${1#--max-print=}"; shift ;;
-    -h|--help) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,46p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*) printf 'unknown option: %s (see --help)\n' "$1" >&2; exit 1 ;;
     *) DIR="$1"; shift ;;
   esac
@@ -63,7 +74,8 @@ esac
 cd "$(git rev-parse --show-toplevel 2>/dev/null || echo .)" || exit 1
 [ -n "$DIR" ] || DIR="gui/templates/i18n"
 
-TLU_I18N_DIR="$DIR" TLU_I18N_REPORT="$REPORT_ONLY" TLU_I18N_MAX="$MAX_PRINT" python3 - <<'PY'
+TLU_I18N_DIR="$DIR" TLU_I18N_REPORT="$REPORT_ONLY" TLU_I18N_MAX="$MAX_PRINT" \
+TLU_I18N_REQUIRED="$SCRIPT_DIR/required_i18n_keys.txt" python3 - <<'PY'
 import glob, json, os, sys
 
 d = os.environ['TLU_I18N_DIR']
@@ -97,15 +109,39 @@ if not ref:
     sys.exit('FAIL %s holds no string values — refusing to gate on an empty reference'
              % ref_path)
 
+manifest = os.environ.get('TLU_I18N_REQUIRED', '')
+if not manifest or not os.path.isfile(manifest):
+    sys.exit('FAIL required-key manifest %s not found — refusing to run without '
+             'the pinned keys (issue #2131)' % (manifest or '<unset>'))
+try:
+    # utf-8-sig strips a BOM; everything after '#' is an inline comment.
+    with open(manifest, encoding='utf-8-sig') as fh:
+        required = sorted({token for line in fh
+                           for token in [line.split('#', 1)[0].strip()] if token})
+except Exception as exc:
+    sys.exit('FAIL required-key manifest %s is unreadable: %s' % (manifest, exc))
+if not required:
+    sys.exit('FAIL required-key manifest %s is empty — refusing to gate on 0 '
+             'pinned keys' % manifest)
+
 bundles = sorted(p for p in glob.glob(os.path.join(d, '*.json'))
                  if os.path.basename(p) != 'en.json')
 if not bundles:
     sys.exit('FAIL no locale bundles found in %s' % d)
 
-print('i18n coverage gate — reference: %s (%d keys, %d bundle(s) compared)'
-      % (ref_path, len(ref), len(bundles)))
+print('i18n coverage gate — reference: %s (%d keys, %d bundle(s) compared, '
+      '%d required key(s) pinned)' % (ref_path, len(ref), len(bundles), len(required)))
 
 failing = []
+ref_req_missing = [k for k in required if k not in ref]
+if ref_req_missing:
+    print('%s %s — %d required key(s) missing from the reference itself:'
+          % ('WARN' if report_only else 'FAIL',
+             os.path.basename(ref_path), len(ref_req_missing)))
+    for k in ref_req_missing:
+        print('      - %s' % k)
+    failing.append(os.path.basename(ref_path))
+
 for path in bundles:
     name = os.path.basename(path)
     try:
@@ -116,6 +152,15 @@ for path in bundles:
         continue
     missing = sorted(k for k in ref if k not in cur)
     extra = sorted(k for k in cur if k not in ref)
+    req_missing = [k for k in required if k not in cur]
+    if req_missing:
+        print('%s %s — %d required key(s) missing:'
+              % ('WARN' if report_only else 'FAIL', name, len(req_missing)))
+        for k in req_missing:
+            print('      - %s' % k)
+        failing.append(name)
+        if not report_only:
+            continue
     if missing:
         print('%s %s — missing %d key(s) that en.json defines:'
               % ('WARN' if report_only else 'FAIL', name, len(missing)))
@@ -131,13 +176,20 @@ for path in bundles:
     print('PASS %s — %d keys, 0 missing%s' % (name, len(cur), suffix))
 
 print('---')
+passed = sum(1 for p in bundles if os.path.basename(p) not in failing)
 print('%d bundle(s) passed, %d failed%s'
-      % (len(bundles) - len(failing), len(failing),
+      % (passed, len(bundles) - passed,
          ' (--report: exit 0)' if report_only else ''))
+if os.path.basename(ref_path) in failing:
+    print('%s reference %s failed the required-key check'
+          % ('WARN' if report_only else 'FAIL', os.path.basename(ref_path)))
 if failing and not report_only:
-    print('i18n rule (ai/AGENTS.md rule 3): keys go into ALL %d locale bundles, '
-          'not only en.json. Translate them in: %s'
-          % (len(bundles) + 1, ', '.join(sorted(os.path.basename(f)[:-5] for f in failing))))
+    failed_locales = sorted(os.path.basename(f)[:-5] for f in failing
+                            if f != os.path.basename(ref_path))
+    if failed_locales:
+        print('i18n rule (ai/AGENTS.md rule 3): keys go into ALL %d locale bundles, '
+              'not only en.json. Translate them in: %s'
+              % (len(bundles) + 1, ', '.join(failed_locales)))
 sys.exit(1 if (failing and not report_only) else 0)
 PY
 exit $?

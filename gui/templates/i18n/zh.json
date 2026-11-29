@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "记录项目在测试策略中的介绍和背景。",
   "ts.introNotesLabel": "介绍备注",
   "ts.introNotesSave": "保存备注",
-  "ts.introNotesTitle": "项目特定备注"
+  "ts.introNotesTitle": "项目特定备注",
+  "ts.maintAuthoredTitle": "项目专属备注",
+  "ts.maintAuthoredHint": "记录您的项目如何应用标准、升级和平台迁移。",
+  "ts.maintTextLabel": "可维护性与可移植性备注",
+  "ts.maintSave": "保存备注",
+  "ts.maintSaved": "备注已保存",
+  "ts.maintSaveError": "无法保存备注",
+  "ts.maintLoadError": "无法加载项目备注",
+  "ts.maintNoRight": "只读",
+  "ts.maintNoRightBody": "您没有权限编辑此项目的测试策略。",
+  "ts.maintNoProject": "未选择项目",
+  "ts.maintUpdated": "最后更新",
+  "ts.maintBy": "作者",
+  "ts.maintEmpty": "此项目尚未保存任何备注。"
 }
