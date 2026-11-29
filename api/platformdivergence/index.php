@@ -522,12 +522,17 @@ if ($action === 'detail') {
         pdvFail(404, 'version_not_found');
     }
     $events = array();
+    $eventsTruncated = false;
     foreach ($found['evidence'] as $ev) {
         $key = $tcversionId . '|' . $ev['platform_id'];
         if (!isset($history[$key])) {
             continue;
         }
-        foreach (array_slice(array_reverse($history[$key]), 0, 20) as $h) {
+        $platformHistory = array_reverse($history[$key]);
+        if (count($platformHistory) > 20) {
+            $eventsTruncated = true;
+        }
+        foreach (array_slice($platformHistory, 0, 20) as $h) {
             $h['platform'] = $ev['platform'];
             $events[] = $h;
         }
@@ -539,7 +544,7 @@ if ($action === 'detail') {
         }
         return $b['id'] - $a['id'];
     });
-    $eventsTruncated = count($events) > 100;
+    $eventsTruncated = $eventsTruncated || count($events) > 100;
     pdvOut(array(
         'status' => 'ok',
         'code' => 200,

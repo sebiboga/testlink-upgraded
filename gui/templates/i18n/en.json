@@ -14006,7 +14006,7 @@
   "pdv.historyNotes": "Notes",
   "pdv.historyResult": "Result",
   "pdv.historyTitle": "Execution history in scope",
-  "pdv.historyTruncated": "Only the newest 100 executions are shown",
+  "pdv.historyTruncated": "Only the newest 20 executions per platform and 100 overall are shown",
   "pdv.historyWhen": "When",
   "pdv.kindConsistent": "Consistent",
   "pdv.kindFailBlocked": "Fail / blocked",
@@ -14043,5 +14043,7 @@
   "pdv.subtitle": "same test case, conflicting platform results",
   "pdv.summaryTitle": "Platform divergence",
   "pdv.tableCaption": "Cross-platform result divergence in this test plan",
-  "pdv.title": "Test Plan Cross-Platform Result Divergence"
+  "pdv.title": "Test Plan Cross-Platform Result Divergence",
+  "pdv.errMethodBody": "This report is read-only.",
+  "pdv.errMethodTitle": "Method not allowed"
 }

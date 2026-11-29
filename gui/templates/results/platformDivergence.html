@@ -211,7 +211,7 @@ function stateFor(code, httpStatus, rawMessage) {
     project_mismatch: { cls: 'warn', title: 'pdv.notFoundTitle', body: 'pdv.notFoundBody' },
     version_not_found: { cls: 'warn', title: 'pdv.notFoundTitle', body: 'pdv.notFoundBody' },
     invalid_request: { cls: 'warn', title: 'pdv.badRequestTitle', body: 'pdv.badRequestBody' },
-    method_not_allowed: { cls: 'warn', title: 'pdv.badRequestTitle', body: 'pdv.badRequestBody' }
+    method_not_allowed: { cls: 'warn', title: 'pdv.errMethodTitle', body: 'pdv.errMethodBody' }
   };
   var m = map[code] || { cls: 'warn', title: 'pdv.serverErrorTitle', body: 'pdv.serverErrorBody' };
   var detail = (!map[code] && rawMessage) ? '<div class="code">' + esc(rawMessage) + '</div>' : '';

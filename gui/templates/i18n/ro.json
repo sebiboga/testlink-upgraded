@@ -14006,7 +14006,7 @@
   "pdv.historyNotes": "Note",
   "pdv.historyResult": "Rezultat",
   "pdv.historyTitle": "Istoricul execuțiilor în context",
-  "pdv.historyTruncated": "Sunt afișate doar ultimele 100 de execuții",
+  "pdv.historyTruncated": "Sunt afișate doar ultimele 20 de execuții per platformă și 100 în total",
   "pdv.historyWhen": "Când",
   "pdv.kindConsistent": "Consecvent",
   "pdv.kindFailBlocked": "Eșuat / blocat",
@@ -14043,5 +14043,7 @@
   "pdv.subtitle": "același caz de test, rezultate conflictuale pe platforme",
   "pdv.summaryTitle": "Divergență pe platforme",
   "pdv.tableCaption": "Divergența rezultatelor între platforme în acest plan de test",
-  "pdv.title": "Divergența Rezultatelor între Platforme"
+  "pdv.title": "Divergența Rezultatelor între Platforme",
+  "pdv.errMethodBody": "Acest raport este doar pentru citire.",
+  "pdv.errMethodTitle": "Metodă nepermisă"
 }
