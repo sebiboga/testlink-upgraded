@@ -312,7 +312,10 @@ function renderAuthored(docs) {
 }
 
 function chapterTitle(code) {
-  var map = { maintainability: 'ts.chapterMaintainability' };
+  var map = {
+    reliability: 'ts.chapterReliability',
+    maintainability: 'ts.chapterMaintainability'
+  };
   return TLi18n.t(map[code] || code);
 }
 

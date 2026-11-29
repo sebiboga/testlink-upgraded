@@ -14124,5 +14124,20 @@
   "exe.requirements": "Requisitos vinculados",
   "exe.reqClickToOpen": "Clique para abrir",
   "exe.reqVersion": "Versão",
-  "exe.reqStatus": "Status"
+  "exe.reqStatus": "Status",
+  "ts.relAuthoredTitle": "Notas específicas do projeto",
+  "ts.relAuthoredHint": "Registe como o seu projeto testa resiliência, failover e recuperação.",
+  "ts.relTextLabel": "Notas de fiabilidade e recuperação",
+  "ts.relSave": "Guardar notas",
+  "ts.relUpdated": "Atualizado",
+  "ts.relBy": "por",
+  "ts.relEmpty": "Ainda não existem notas específicas do projeto.",
+  "ts.relNoRight": "Não tem permissão para editar estas notas.",
+  "ts.relNoRightBody": "Só leitura: a sua função no projeto não permite edição.",
+  "ts.relNoProject": "Selecione primeiro um projeto de teste.",
+  "ts.relLoadError": "Não foi possível carregar as notas.",
+  "ts.relSaved": "Notas guardadas.",
+  "ts.relSaveError": "Não foi possível guardar as notas.",
+  "strat.secChapterNotes": "11. Notas de capítulo redigidas",
+  "strat.chapterNotesEmpty": "Ainda não existem notas de capítulo redigidas para este projeto."
 }

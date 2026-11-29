@@ -5,13 +5,13 @@
  * Plain PHP, no framework, no compilation.
  *
  * Backs the project-specific text area of a single Test Strategy chapter
- * (first: chapter 28, nfrMaintainability.html, issue #2130). 1.9.20 shipped
+ * (chapters 27 and 28, issues #2129 and #2130). 1.9.20 shipped
  * only static, translated chapter pages; teams could not record the text their
  * project actually applies. Text is stored per test project and chapter code
  * and aggregated by api/strategyreport into the generated report / PDF.
  *
  * Routes (session based, JSON I/O):
- *   GET  ?action=init&tproject_id=N&chapter=maintainability
+ *   GET  ?action=init&tproject_id=N&chapter=reliability|maintainability
  *        -> { status, context, chapter }
  *   GET  ?action=list&tproject_id=N
  *        -> { status, context, chapters }
@@ -76,7 +76,7 @@ $action = isset($_REQUEST['action']) ? trim((string)$_REQUEST['action']) : '';
 
 /** Chapter codes this API is allowed to store. */
 function schapterCodes() {
-    return array('maintainability');
+    return array('reliability', 'maintainability');
 }
 
 /** Table name handling (respects the optional DB_TABLE_PREFIX). */

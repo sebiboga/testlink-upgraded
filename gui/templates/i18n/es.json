@@ -14124,5 +14124,20 @@
   "exe.requirements": "Requisitos vinculados",
   "exe.reqClickToOpen": "Clic para abrir",
   "exe.reqVersion": "Versión",
-  "exe.reqStatus": "Estado"
+  "exe.reqStatus": "Estado",
+  "ts.relAuthoredTitle": "Notas específicas del proyecto",
+  "ts.relAuthoredHint": "Registre cómo su proyecto prueba la resiliencia, el conmutador por error y la recuperación.",
+  "ts.relTextLabel": "Notas de fiabilidad y recuperación",
+  "ts.relSave": "Guardar notas",
+  "ts.relUpdated": "Actualizado",
+  "ts.relBy": "por",
+  "ts.relEmpty": "Aún no hay notas específicas del proyecto.",
+  "ts.relNoRight": "No tiene permiso para editar estas notas.",
+  "ts.relNoRightBody": "Solo lectura: su rol en el proyecto no permite la edición.",
+  "ts.relNoProject": "Seleccione primero un proyecto de pruebas.",
+  "ts.relLoadError": "No se pudieron cargar las notas.",
+  "ts.relSaved": "Notas guardadas.",
+  "ts.relSaveError": "No se pudieron guardar las notas.",
+  "strat.secChapterNotes": "11. Notas de capítulo redactadas",
+  "strat.chapterNotesEmpty": "Aún no hay notas de capítulo redactadas para este proyecto."
 }

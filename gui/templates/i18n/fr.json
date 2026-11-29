@@ -14124,5 +14124,20 @@
   "exe.requirements": "Exigences liées",
   "exe.reqClickToOpen": "Cliquez pour ouvrir",
   "exe.reqVersion": "Version",
-  "exe.reqStatus": "Statut"
+  "exe.reqStatus": "Statut",
+  "ts.relAuthoredTitle": "Notes spécifiques au projet",
+  "ts.relAuthoredHint": "Indiquez comment votre projet teste la résilience, le basculement et la reprise.",
+  "ts.relTextLabel": "Notes sur la fiabilité et la reprise",
+  "ts.relSave": "Enregistrer les notes",
+  "ts.relUpdated": "Mis à jour",
+  "ts.relBy": "par",
+  "ts.relEmpty": "Aucune note spécifique au projet.",
+  "ts.relNoRight": "Vous n'avez pas le droit de modifier ces notes.",
+  "ts.relNoRightBody": "Lecture seule : votre rôle projet n'autorise pas la modification.",
+  "ts.relNoProject": "Sélectionnez d'abord un projet de test.",
+  "ts.relLoadError": "Impossible de charger les notes.",
+  "ts.relSaved": "Notes enregistrées.",
+  "ts.relSaveError": "Impossible d'enregistrer les notes.",
+  "strat.secChapterNotes": "11. Notes de chapitre rédigées",
+  "strat.chapterNotesEmpty": "Aucune note de chapitre rédigée pour ce projet."
 }

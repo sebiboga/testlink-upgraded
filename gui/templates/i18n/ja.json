@@ -14124,5 +14124,20 @@
   "exe.requirements": "リンクされた要件",
   "exe.reqClickToOpen": "クリックして開く",
   "exe.reqVersion": "バージョン",
-  "exe.reqStatus": "ステータス"
+  "exe.reqStatus": "ステータス",
+  "ts.relAuthoredTitle": "プロジェクト固有のメモ",
+  "ts.relAuthoredHint": "耐障害性、フェイルオーバー、復旧のテスト方法を記録します。",
+  "ts.relTextLabel": "信頼性と復旧のメモ",
+  "ts.relSave": "メモを保存",
+  "ts.relUpdated": "更新日時",
+  "ts.relBy": "作成者",
+  "ts.relEmpty": "プロジェクト固有のメモはまだありません。",
+  "ts.relNoRight": "このメモを編集する権限がありません。",
+  "ts.relNoRightBody": "読み取り専用：プロジェクトロールで編集できません。",
+  "ts.relNoProject": "先にテストプロジェクトを選択してください。",
+  "ts.relLoadError": "メモを読み込めませんでした。",
+  "ts.relSaved": "メモを保存しました。",
+  "ts.relSaveError": "メモを保存できませんでした。",
+  "strat.secChapterNotes": "11. 記入済み章メモ",
+  "strat.chapterNotesEmpty": "このプロジェクトの章メモはまだありません。"
 }

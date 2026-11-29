@@ -14124,5 +14124,20 @@
   "exe.requirements": "Cerințe legate",
   "exe.reqClickToOpen": "Faceți clic pentru a deschide",
   "exe.reqVersion": "Versiune",
-  "exe.reqStatus": "Stare"
+  "exe.reqStatus": "Stare",
+  "ts.relAuthoredTitle": "Note specifice proiectului",
+  "ts.relAuthoredHint": "Consemnați modul în care proiectul testează reziliența, failoverul și recuperarea.",
+  "ts.relTextLabel": "Note privind fiabilitatea și recuperarea",
+  "ts.relSave": "Salvează notele",
+  "ts.relUpdated": "Actualizat",
+  "ts.relBy": "de",
+  "ts.relEmpty": "Nu există încă note specifice proiectului.",
+  "ts.relNoRight": "Nu aveți permisiunea de a edita aceste note.",
+  "ts.relNoRightBody": "Numai citire: rolul din proiect nu permite editarea.",
+  "ts.relNoProject": "Selectați mai întâi un proiect de test.",
+  "ts.relLoadError": "Notele nu au putut fi încărcate.",
+  "ts.relSaved": "Note salvate.",
+  "ts.relSaveError": "Notele nu au putut fi salvate.",
+  "strat.secChapterNotes": "11. Note de capitol redactate",
+  "strat.chapterNotesEmpty": "Nu există încă note de capitol redactate pentru acest proiect."
 }

@@ -14124,5 +14124,20 @@
   "exe.requirements": "Linked requirements",
   "exe.reqClickToOpen": "Click to open",
   "exe.reqVersion": "Version",
-  "exe.reqStatus": "Status"
+  "exe.reqStatus": "Status",
+  "ts.relAuthoredTitle": "Project-specific notes",
+  "ts.relAuthoredHint": "Record how your project tests resilience, failover and recovery.",
+  "ts.relTextLabel": "Reliability & recovery notes",
+  "ts.relSave": "Save notes",
+  "ts.relUpdated": "Updated",
+  "ts.relBy": "by",
+  "ts.relEmpty": "No project-specific notes yet.",
+  "ts.relNoRight": "You do not have permission to edit these notes.",
+  "ts.relNoRightBody": "Read-only: your project role does not allow editing.",
+  "ts.relNoProject": "Select a test project first.",
+  "ts.relLoadError": "Could not load the notes.",
+  "ts.relSaved": "Notes saved.",
+  "ts.relSaveError": "Could not save the notes.",
+  "strat.secChapterNotes": "11. Authored chapter notes",
+  "strat.chapterNotesEmpty": "No authored chapter notes for this project yet."
 }

@@ -14124,5 +14124,20 @@
   "exe.requirements": "Verknupfte Anforderungen",
   "exe.reqClickToOpen": "Klicken zum Öffnen",
   "exe.reqVersion": "Version",
-  "exe.reqStatus": "Status"
+  "exe.reqStatus": "Status",
+  "ts.relAuthoredTitle": "Projektspezifische Notizen",
+  "ts.relAuthoredHint": "Dokumentieren Sie, wie Ihr Projekt Resilienz, Failover und Wiederherstellung testet.",
+  "ts.relTextLabel": "Notizen zu Zuverlässigkeit und Wiederherstellung",
+  "ts.relSave": "Notizen speichern",
+  "ts.relUpdated": "Aktualisiert",
+  "ts.relBy": "von",
+  "ts.relEmpty": "Noch keine projektspezifischen Notizen.",
+  "ts.relNoRight": "Sie dürfen diese Notizen nicht bearbeiten.",
+  "ts.relNoRightBody": "Nur Lesen: Ihre Projektrolle erlaubt keine Bearbeitung.",
+  "ts.relNoProject": "Wählen Sie zuerst ein Testprojekt.",
+  "ts.relLoadError": "Notizen konnten nicht geladen werden.",
+  "ts.relSaved": "Notizen gespeichert.",
+  "ts.relSaveError": "Notizen konnten nicht gespeichert werden.",
+  "strat.secChapterNotes": "11. Verfasste Kapitelnotizen",
+  "strat.chapterNotesEmpty": "Noch keine verfassten Kapitelnotizen für dieses Projekt."
 }

@@ -14124,5 +14124,20 @@
   "exe.requirements": "关联需求",
   "exe.reqClickToOpen": "点击打开",
   "exe.reqVersion": "版本",
-  "exe.reqStatus": "状态"
+  "exe.reqStatus": "状态",
+  "ts.relAuthoredTitle": "项目专属备注",
+  "ts.relAuthoredHint": "记录项目如何测试韧性、故障转移与恢复。",
+  "ts.relTextLabel": "可靠性与恢复备注",
+  "ts.relSave": "保存备注",
+  "ts.relUpdated": "更新于",
+  "ts.relBy": "作者",
+  "ts.relEmpty": "尚无项目专属备注。",
+  "ts.relNoRight": "您无权编辑这些备注。",
+  "ts.relNoRightBody": "只读：您的项目角色不允许编辑。",
+  "ts.relNoProject": "请先选择一个测试项目。",
+  "ts.relLoadError": "无法加载备注。",
+  "ts.relSaved": "备注已保存。",
+  "ts.relSaveError": "无法保存备注。",
+  "strat.secChapterNotes": "11. 已撰写的章节备注",
+  "strat.chapterNotesEmpty": "该项目尚无已撰写的章节备注。"
 }

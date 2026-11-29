@@ -14124,5 +14124,20 @@
   "exe.requirements": "Requisiti collegati",
   "exe.reqClickToOpen": "Clic per aprire",
   "exe.reqVersion": "Versione",
-  "exe.reqStatus": "Stato"
+  "exe.reqStatus": "Stato",
+  "ts.relAuthoredTitle": "Note specifiche del progetto",
+  "ts.relAuthoredHint": "Registra come il tuo progetto verifica resilienza, failover e ripristino.",
+  "ts.relTextLabel": "Note su affidabilità e ripristino",
+  "ts.relSave": "Salva note",
+  "ts.relUpdated": "Aggiornato",
+  "ts.relBy": "da",
+  "ts.relEmpty": "Nessuna nota specifica del progetto.",
+  "ts.relNoRight": "Non hai il permesso di modificare queste note.",
+  "ts.relNoRightBody": "Sola lettura: il tuo ruolo di progetto non consente la modifica.",
+  "ts.relNoProject": "Seleziona prima un progetto di test.",
+  "ts.relLoadError": "Impossibile caricare le note.",
+  "ts.relSaved": "Note salvate.",
+  "ts.relSaveError": "Impossibile salvare le note.",
+  "strat.secChapterNotes": "11. Note di capitolo redatte",
+  "strat.chapterNotesEmpty": "Nessuna nota di capitolo redatta per questo progetto."
 }
