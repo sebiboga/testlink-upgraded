@@ -390,6 +390,49 @@ function execTestResolveContext($db, $user, $tplanId) {
     return [$tplanMgr, $tplanId, $tprojectId, strval($planInfo['name'])];
 }
 
+function execTestRequirements($db, $user, $tprojectId, $tcversionId) {
+    $requirements = [];
+    $tprojectMgr = new testproject($db);
+    $opt = $tprojectMgr->getOptions($tprojectId);
+    $opt = is_null($opt) ? new stdClass() : $opt;
+    $enabled = !empty($opt->requirementsEnabled)
+        && $user->hasRight($db, 'mgt_view_req', $tprojectId);
+    if (!$enabled) {
+        return [$requirements, 0];
+    }
+    try {
+        $tables = tlObjectWithDB::getDBTables(array(
+            'requirements', 'req_versions', 'req_coverage', 'req_specs',
+            'nodes_hierarchy'));
+        $rows = $db->get_recordset(
+            " SELECT REQ.id, REQ.req_doc_id, NHREQ.name AS title," .
+            " NHRS.name AS req_spec_title, REQV.version, REQV.status" .
+            " FROM {$tables['req_coverage']} RCOV" .
+            " JOIN {$tables['requirements']} REQ ON REQ.id = RCOV.req_id" .
+            " JOIN {$tables['nodes_hierarchy']} NHREQ ON NHREQ.id = REQ.id" .
+            " JOIN {$tables['nodes_hierarchy']} NHRS ON NHRS.id = REQ.srs_id" .
+            " JOIN {$tables['req_versions']} REQV ON REQV.id = RCOV.req_version_id" .
+            " WHERE RCOV.tcversion_id = " . intval($tcversionId) .
+            " AND RCOV.is_active = 1" .
+            " ORDER BY REQ.req_doc_id ASC");
+        if (!is_null($rows)) {
+            foreach ($rows as $row) {
+                $requirements[] = [
+                    'id' => intval($row['id']),
+                    'req_doc_id' => strval($row['req_doc_id']),
+                    'title' => strval($row['title']),
+                    'version' => intval($row['version'] ?? 1),
+                    'status' => strval($row['status'] ?? ''),
+                    'req_spec_title' => strval($row['req_spec_title'] ?? ''),
+                ];
+            }
+        }
+    } catch (Exception $e) {
+        $requirements = [];
+    }
+    return [$requirements, 1];
+}
+
 // Live GitHub (or ITS) enrichment of the consolidated Linked Bugs list.
 // getIssue() performs a real network round-trip per bug, so this is the
 // SLOW part of tcDetails. The modern Execute Tests screen calls it in a
@@ -1007,6 +1050,9 @@ if ($action === 'tcDetails') {
         $steps = [];
     }
 
+    list($requirements, $requirementsEnabled) =
+        execTestRequirements($db, $user, $tprojectId, $tcversionId);
+
     // execution-time custom field INPUTS (Refs #791): rendered through the same
     // legacy helper as execSetResults.php (html_table_of_custom_field_inputs),
     // so the input names carry the exact 'custom_field_<type>_<id>_<tcaseId>'
@@ -1348,6 +1394,8 @@ $linkedBugs[$bid] = [
                 $prefix . $glue . ($ext > 0 ? $ext : ''),
         ],
         'steps' => $steps,
+        'requirements' => $requirements,
+        'requirements_enabled' => $requirementsEnabled,
         'exec_cfields_html' => $execCFieldsHtml,
         'exec_cfields' => $execCFields,
         'prior_execution' => $prior,

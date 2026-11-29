@@ -14121,19 +14121,8 @@
   "strat.exportPdf": "Экспорт PDF",
   "strat.secAuthored": "10. Разделы составленной стратегии тестирования",
   "strat.authoredEmpty": "Для этого проекта ещё нет составленного документа стратегии тестирования.",
-  "ts.maintAuthoredTitle": "Заметки проекта",
-  "ts.maintAuthoredHint": "Зафиксируйте, как ваш проект применяет стандарты, обновления и смену платформ.",
-  "ts.maintTextLabel": "Заметки по сопровождаемости и переносимости",
-  "ts.maintSave": "Сохранить заметки",
-  "ts.maintSaved": "Заметки сохранены",
-  "ts.maintSaveError": "Не удалось сохранить заметки",
-  "ts.maintLoadError": "Не удалось загрузить заметки проекта",
-  "ts.maintNoRight": "Только для чтения",
-  "ts.maintNoRightBody": "У вас нет прав на изменение стратегии тестирования этого проекта.",
-  "ts.maintNoProject": "Проект не выбран",
-  "ts.maintUpdated": "Последнее обновление",
-  "ts.maintBy": "автор",
-  "ts.maintEmpty": "Для этого проекта ещё нет сохранённых заметок.",
-  "strat.secChapterNotes": "11. Авторские заметки по разделам",
-  "strat.chapterNotesEmpty": "Для этого проекта ещё нет авторских заметок по разделам."
+  "exe.requirements": "Связанные требования",
+  "exe.reqClickToOpen": "Щёлкните, чтобы открыть",
+  "exe.reqVersion": "Версия",
+  "exe.reqStatus": "Статус"
 }

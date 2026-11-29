@@ -14121,19 +14121,8 @@
   "strat.exportPdf": "Exporter PDF",
   "strat.secAuthored": "10. Sections de la stratégie de test rédigées",
   "strat.authoredEmpty": "Aucun document de stratégie de test rédigé pour ce projet.",
-  "ts.maintAuthoredTitle": "Notes propres au projet",
-  "ts.maintAuthoredHint": "Indiquez comment votre projet applique les normes, les mises à niveau et les changements de plateforme.",
-  "ts.maintTextLabel": "Notes sur la maintenabilité et la portabilité",
-  "ts.maintSave": "Enregistrer les notes",
-  "ts.maintSaved": "Notes enregistrées",
-  "ts.maintSaveError": "Impossible d'enregistrer les notes",
-  "ts.maintLoadError": "Impossible de charger les notes du projet",
-  "ts.maintNoRight": "Lecture seule",
-  "ts.maintNoRightBody": "Vous n'avez pas l'autorisation de modifier la stratégie de test de ce projet.",
-  "ts.maintNoProject": "Aucun projet sélectionné",
-  "ts.maintUpdated": "Dernière mise à jour",
-  "ts.maintBy": "par",
-  "ts.maintEmpty": "Aucune note n'a encore été enregistrée pour ce projet.",
-  "strat.secChapterNotes": "11. Notes de chapitre rédigées",
-  "strat.chapterNotesEmpty": "Aucune note de chapitre n'a encore été rédigée pour ce projet."
+  "exe.requirements": "Exigences liées",
+  "exe.reqClickToOpen": "Cliquez pour ouvrir",
+  "exe.reqVersion": "Version",
+  "exe.reqStatus": "Statut"
 }

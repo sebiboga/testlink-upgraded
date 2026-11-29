@@ -14121,19 +14121,8 @@
   "strat.exportPdf": "PDF exportieren",
   "strat.secAuthored": "10. Verfasste Teststrategie-Abschnitte",
   "strat.authoredEmpty": "Für dieses Projekt ist noch kein verfasstes Teststrategie-Dokument vorhanden.",
-  "ts.maintAuthoredTitle": "Projektspezifische Notizen",
-  "ts.maintAuthoredHint": "Halten Sie fest, wie Ihr Projekt Standards, Upgrades und Plattformwechsel anwendet.",
-  "ts.maintTextLabel": "Notizen zu Wartbarkeit und Portabilität",
-  "ts.maintSave": "Notizen speichern",
-  "ts.maintSaved": "Notizen gespeichert",
-  "ts.maintSaveError": "Notizen konnten nicht gespeichert werden",
-  "ts.maintLoadError": "Projektnotizen konnten nicht geladen werden",
-  "ts.maintNoRight": "Nur Lesen",
-  "ts.maintNoRightBody": "Sie haben keine Berechtigung, die Teststrategie für dieses Projekt zu bearbeiten.",
-  "ts.maintNoProject": "Kein Projekt ausgewählt",
-  "ts.maintUpdated": "Zuletzt aktualisiert",
-  "ts.maintBy": "von",
-  "ts.maintEmpty": "Für dieses Projekt sind noch keine Notizen gespeichert.",
-  "strat.secChapterNotes": "11. Verfasste Kapitelnotizen",
-  "strat.chapterNotesEmpty": "Für dieses Projekt sind noch keine Kapitelnotizen verfasst."
+  "exe.requirements": "Verknupfte Anforderungen",
+  "exe.reqClickToOpen": "Klicken zum Öffnen",
+  "exe.reqVersion": "Version",
+  "exe.reqStatus": "Status"
 }

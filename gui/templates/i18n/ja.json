@@ -14121,19 +14121,8 @@
   "strat.exportPdf": "PDF をエクスポート",
   "strat.secAuthored": "10. 作成されたテスト戦略のセクション",
   "strat.authoredEmpty": "このプロジェクトには作成されたテスト戦略ドキュメントがありません。",
-  "ts.maintAuthoredTitle": "プロジェクト固有のメモ",
-  "ts.maintAuthoredHint": "標準、アップグレード、プラットフォーム移行を自プロジェクトでどう適用するか記録します。",
-  "ts.maintTextLabel": "保守性と移植性のメモ",
-  "ts.maintSave": "メモを保存",
-  "ts.maintSaved": "メモを保存しました",
-  "ts.maintSaveError": "メモを保存できませんでした",
-  "ts.maintLoadError": "プロジェクトのメモを読み込めませんでした",
-  "ts.maintNoRight": "読み取り専用",
-  "ts.maintNoRightBody": "このプロジェクトのテスト戦略を編集する権限がありません。",
-  "ts.maintNoProject": "プロジェクトが選択されていません",
-  "ts.maintUpdated": "最終更新",
-  "ts.maintBy": "作成者",
-  "ts.maintEmpty": "このプロジェクトにはまだメモが保存されていません。",
-  "strat.secChapterNotes": "11. 作成した章のメモ",
-  "strat.chapterNotesEmpty": "このプロジェクトにはまだ作成した章のメモがありません。"
+  "exe.requirements": "リンクされた要件",
+  "exe.reqClickToOpen": "クリックして開く",
+  "exe.reqVersion": "バージョン",
+  "exe.reqStatus": "ステータス"
 }
