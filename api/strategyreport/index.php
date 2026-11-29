@@ -30,6 +30,8 @@
  *   team      users + roles assigned on the project
  *   related   test plans (id/name/active)
  *   signals   coverage of requirements, execution readiness ratio
+ *   authored  project's authored Test Strategy documents and their sections
+ *             (#2101; empty when the caller lacks strategy-document read right)
  *
  * SECURITY
  * Session auth + bffSameOriginGuard + bffEnforceSession; right testplan_metrics
@@ -132,7 +134,7 @@ $tbl = tlObjectWithDB::getDBTables(array(
     'testprojects', 'nodes_hierarchy', 'tcversions', 'testplans', 'builds',
     'platforms', 'keywords', 'req_specs', 'requirements', 'req_coverage',
     'cfield_testprojects', 'user_testproject_roles', 'roles', 'users',
-    'issuetrackers', 'codetrackers',
+    'issuetrackers', 'codetrackers', 'testproject_strategy_docs',
 ));
 
 // 1. resolve the project (opaque 404 when missing) BEFORE any right probe.
@@ -387,6 +389,66 @@ foreach ((array)$rst as $row) {
 }
 
 // ---------------------------------------------------------------------------
+// Authored Test Strategy documents (#2101): aggregate the sections the team
+// wrote in strategyDoc.html into this generated report. Readable with the
+// strategy-document read right; the table may not exist yet on old databases.
+// ---------------------------------------------------------------------------
+$authored = array();
+$canReadStrategyDocs = false;
+foreach (array('mgt_view_tc', 'mgt_modify_tc') as $strategyRight) {
+    if ($user->hasRight($db, $strategyRight, $tprojectId) === 'yes') {
+        $canReadStrategyDocs = true;
+        break;
+    }
+}
+if ($canReadStrategyDocs) {
+    $strategyTable = $tbl['testproject_strategy_docs'];
+    $tableExists = $db->get_recordset(
+        "SHOW TABLES LIKE '" . $db->prepare_string($strategyTable) . "'");
+    if (is_array($tableExists) && count($tableExists) > 0) {
+        $sectionKeys = array('objectives', 'scope', 'approach', 'entry_criteria',
+            'exit_criteria', 'environments', 'tools', 'roles', 'risks');
+        $rsAuthored = $db->get_recordset(
+            'SELECT id, name, status, version, sections, author_id, creation_ts, update_ts' .
+            ' FROM ' . $strategyTable . ' WHERE testproject_id = ' . intval($tprojectId) .
+            ' ORDER BY COALESCE(update_ts, creation_ts) DESC, id ASC');
+        $authorIds = array();
+        foreach ((array)$rsAuthored as $doc) {
+            $authorId = intval($doc['author_id'] ?? 0);
+            if ($authorId > 0) { $authorIds[$authorId] = $authorId; }
+        }
+        $authorLogins = array();
+        if (count($authorIds) > 0) {
+            $rsAuthors = $db->get_recordset(
+                'SELECT id, login FROM ' . $tbl['users'] . ' WHERE id IN (' .
+                implode(',', $authorIds) . ')');
+            foreach ((array)$rsAuthors as $row) {
+                $authorLogins[intval($row['id'])] = (string)$row['login'];
+            }
+        }
+        foreach ((array)$rsAuthored as $doc) {
+            $decoded = json_decode((string)($doc['sections'] ?? ''), true);
+            $sections = array();
+            foreach ($sectionKeys as $key) {
+                $value = is_array($decoded) ? ($decoded[$key] ?? '') : '';
+                $sections[$key] = is_scalar($value) ? (string)$value : '';
+            }
+            $authorId = intval($doc['author_id'] ?? 0);
+            $author = $authorLogins[$authorId] ?? '';
+            $authored[] = array(
+                'id' => intval($doc['id']),
+                'name' => (string)($doc['name'] ?? ''),
+                'status' => (string)($doc['status'] ?? 'draft'),
+                'version' => intval($doc['version'] ?? 0),
+                'author' => $author,
+                'updated' => (string)($doc['update_ts'] ?? $doc['creation_ts'] ?? ''),
+                'sections' => $sections,
+            );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Signals: how many requirements are covered by at least one requirement
 // coverage link, and the automation readiness ratio.
 // ---------------------------------------------------------------------------
@@ -453,4 +515,5 @@ srOut(array(
         'covered_requirements' => $coveredRequirements,
         'automation_pct' => $automationPct,
     ),
+    'authored' => $authored,
 ));

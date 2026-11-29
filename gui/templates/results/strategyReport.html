@@ -92,6 +92,7 @@ table.dataTable tbody td { font-size: 13px; color: #22242a; vertical-align: midd
   <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="strat.refresh">Refresh</span></button>
   <button class="btn-dark" id="btnExportMd"><i class="fa fa-file-code"></i> <span data-i18n="strat.exportMd">Export Markdown</span></button>
   <button class="btn-dark" id="btnExportHtml"><i class="fa fa-file-export"></i> <span data-i18n="strat.exportHtml">Export HTML</span></button>
+  <button class="btn-teal" id="btnExportPdf"><i class="fa fa-file-pdf"></i> <span data-i18n="strat.exportPdf">Export PDF</span></button>
   <button class="btn-dark" id="btnPrint"><i class="fa fa-print"></i> <span data-i18n="strat.print">Print</span></button>
   <span class="spacer"></span>
   <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="strat.close">Close</span></button>
@@ -224,6 +225,11 @@ table.dataTable tbody td { font-size: 13px; color: #22242a; vertical-align: midd
     </ul>
   </div>
 
+  <div class="panel" id="authoredPanel">
+    <h3><i class="fa fa-file-signature"></i><span data-i18n="strat.secAuthored">10. Authored Test Strategy sections</span></h3>
+    <ul id="authoredBody" class="crit"></ul>
+  </div>
+
 </div>
 
 <div class="footer"><span data-i18n="footers.strategyReport"></span><span id="localeSwitcher"></span></div>
@@ -284,8 +290,25 @@ function toast(msg, kind) {
 
 function pct(part, whole) { return whole > 0 ? Math.round(100 * part / whole) : 0; }
 
+function renderAuthored(docs) {
+  var html = '';
+  $.each(docs || [], function (i, doc) {
+    html += '<li><b>' + esc(doc.name) + '</b> <span class="chip">v' + esc(doc.version) + '</span>'
+      + ' &middot; ' + esc(TLi18n.t('sdoc.colAuthor')) + ': ' + esc(doc.author || '-')
+      + ' &middot; ' + esc(TLi18n.t('sdoc.colUpdated')) + ': ' + esc(doc.updated || '-') + '</li>';
+    $.each(doc.sections || {}, function (key, value) {
+      if (String(value || '') !== '') {
+        html += '<li><b>' + esc(TLi18n.t('sdoc.sec_' + key)) + '</b>: ' + esc(value) + '</li>';
+      }
+    });
+  });
+  if (html === '') { html = '<li>' + esc(TLi18n.t('strat.authoredEmpty')) + '</li>'; }
+  $('#authoredBody').html(html);
+}
+
 function renderDoc(d) {
   var ctx = d.context, sc = d.scope, ty = d.types, sig = d.signals;
+  renderAuthored(d.authored || []);
 
   $('#docTitle').text(ctx.name || ('#' + ctx.project_id));
   $('#docPrefix').text(ctx.prefix || '\u2014');
@@ -684,6 +707,23 @@ function buildMarkdown() {
   L.push('- ' + TLi18n.t('strat.ass3'));
   L.push('- ' + TLi18n.t('strat.ass4'));
   L.push('');
+  L.push('## ' + TLi18n.t('strat.secAuthored'));
+  var authoredDocs = d.authored || [];
+  if (authoredDocs.length === 0) {
+    L.push('- ' + TLi18n.t('strat.authoredEmpty'));
+  }
+  $.each(authoredDocs, function (i, doc) {
+    L.push('');
+    L.push('### ' + doc.name + ' (v' + doc.version + ')');
+    L.push('- ' + TLi18n.t('sdoc.colAuthor') + ': ' + (doc.author || '-'));
+    L.push('- ' + TLi18n.t('sdoc.colUpdated') + ': ' + (doc.updated || '-'));
+    $.each(doc.sections || {}, function (key, value) {
+      if (String(value || '') !== '') {
+        L.push('- **' + TLi18n.t('sdoc.sec_' + key) + '**: ' + String(value).replace(/\r?\n/g, ' '));
+      }
+    });
+  });
+  L.push('');
   return L.join('\r\n');
 }
 
@@ -720,6 +760,7 @@ $(function () {
   $('#btnRefresh').on('click', load);
   $('#btnExportMd').on('click', exportMd);
   $('#btnExportHtml').on('click', exportHtml);
+  $('#btnExportPdf').on('click', function () { window.print(); });
   $('#btnPrint').on('click', function () { window.print(); });
   $('#btnClose').on('click', function () { window.close(); });
   TLi18n.load(function () {

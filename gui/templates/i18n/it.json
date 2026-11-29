@@ -14117,5 +14117,8 @@
   "tkc.openTestcase": "Open test case",
   "tkc.noProjectsTitle": "No projects available",
   "tkc.noProjectsBody": "You have no access to any active test project.",
-  "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage"
+  "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
+  "strat.exportPdf": "Esporta PDF",
+  "strat.secAuthored": "10. Sezioni della strategia di test redatte",
+  "strat.authoredEmpty": "Nessun documento di strategia di test redatto per questo progetto."
 }

@@ -14117,5 +14117,8 @@
   "tkc.openTestcase": "Deschide cazul de test",
   "tkc.noProjectsTitle": "Niciun proiect disponibil",
   "tkc.noProjectsBody": "Nu aveți acces la niciun proiect de test activ.",
-  "footers.tcKeywordCoverage": "TestLink 2.0.1 - Acoperirea cu cuvinte cheie a cazurilor de test"
+  "footers.tcKeywordCoverage": "TestLink 2.0.1 - Acoperirea cu cuvinte cheie a cazurilor de test",
+  "strat.exportPdf": "Exportă PDF",
+  "strat.secAuthored": "10. Secțiuni redactate ale strategiei de testare",
+  "strat.authoredEmpty": "Nu există încă un document de strategie de testare redactat pentru acest proiect."
 }
