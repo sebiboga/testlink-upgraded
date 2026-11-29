@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "Заметки для проекта",
   "ts.compatNotesHint": "Запишите, как ваш проект проверяет совместимость с ОС, браузерами и устройствами.",
   "ts.compatNotesLabel": "Заметки о совместимости",
-  "ts.compatNotesSave": "Сохранить заметки"
+  "ts.compatNotesSave": "Сохранить заметки",
+  "ts.objectivesNotesTitle": "Заметки для проекта",
+  "ts.objectivesNotesHint": "Зафиксируйте измеримые цели по качеству, применимые к проекту в этом выпуске.",
+  "ts.objectivesNotesLabel": "Заметки о целях по качеству",
+  "ts.objectivesNotesSave": "Сохранить заметки"
 }

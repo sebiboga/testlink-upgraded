@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "Projektspezifische Notizen",
   "ts.compatNotesHint": "Halte fest, wie dein Projekt die Kompatibilität von Betriebssystemen, Browsern und Geräten testet.",
   "ts.compatNotesLabel": "Kompatibilitätsnotizen",
-  "ts.compatNotesSave": "Notizen speichern"
+  "ts.compatNotesSave": "Notizen speichern",
+  "ts.objectivesNotesTitle": "Projektspezifische Notizen",
+  "ts.objectivesNotesHint": "Halten Sie die für dieses Release geltenden messbaren Qualitätsziele fest.",
+  "ts.objectivesNotesLabel": "Notizen zu Qualitätszielen",
+  "ts.objectivesNotesSave": "Notizen speichern"
 }

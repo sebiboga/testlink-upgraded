@@ -42,3 +42,7 @@ ts.relNoProject
 ts.relLoadError
 ts.relSaved
 ts.relSaveError
+ts.objectivesNotesTitle
+ts.objectivesNotesHint
+ts.objectivesNotesLabel
+ts.objectivesNotesSave

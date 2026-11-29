@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "プロジェクト固有のノート",
   "ts.compatNotesHint": "OS、ブラウザー、デバイスの互換性をどのようにテストしているかを記録します。",
   "ts.compatNotesLabel": "互換性ノート",
-  "ts.compatNotesSave": "ノートを保存"
+  "ts.compatNotesSave": "ノートを保存",
+  "ts.objectivesNotesTitle": "プロジェクト固有のメモ",
+  "ts.objectivesNotesHint": "このリリースに適用する測定可能な品質目標を記録します。",
+  "ts.objectivesNotesLabel": "品質目標のメモ",
+  "ts.objectivesNotesSave": "メモを保存"
 }

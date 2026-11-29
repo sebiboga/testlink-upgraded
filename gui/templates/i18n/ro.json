@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "Note specifice proiectului",
   "ts.compatNotesHint": "Înregistrează modul în care proiectul tău testează compatibilitatea cu sisteme de operare, browsere și dispozitive.",
   "ts.compatNotesLabel": "Note de compatibilitate",
-  "ts.compatNotesSave": "Salvează notele"
+  "ts.compatNotesSave": "Salvează notele",
+  "ts.objectivesNotesTitle": "Note specifice proiectului",
+  "ts.objectivesNotesHint": "Înregistrați obiectivele de calitate măsurabile aplicabile proiectului pentru această versiune.",
+  "ts.objectivesNotesLabel": "Note privind obiectivele de calitate",
+  "ts.objectivesNotesSave": "Salvează notele"
 }

@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "Notas específicas do projeto",
   "ts.compatNotesHint": "Registe como o seu projeto testa a compatibilidade com sistemas operativos, navegadores e dispositivos.",
   "ts.compatNotesLabel": "Notas de compatibilidade",
-  "ts.compatNotesSave": "Guardar notas"
+  "ts.compatNotesSave": "Guardar notas",
+  "ts.objectivesNotesTitle": "Notas específicas do projeto",
+  "ts.objectivesNotesHint": "Registe os objetivos de qualidade mensuráveis aplicáveis ao projeto nesta versão.",
+  "ts.objectivesNotesLabel": "Notas de objetivos de qualidade",
+  "ts.objectivesNotesSave": "Guardar notas"
 }

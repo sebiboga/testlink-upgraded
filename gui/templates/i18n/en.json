@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "Project-specific notes",
   "ts.compatNotesHint": "Record how your project tests OS, browser and device compatibility.",
   "ts.compatNotesLabel": "Compatibility notes",
-  "ts.compatNotesSave": "Save notes"
+  "ts.compatNotesSave": "Save notes",
+  "ts.objectivesNotesTitle": "Project-specific notes",
+  "ts.objectivesNotesHint": "Record the measurable quality objectives your project applies for this release.",
+  "ts.objectivesNotesLabel": "Quality objectives notes",
+  "ts.objectivesNotesSave": "Save notes"
 }

@@ -14239,5 +14239,9 @@
   "ts.compatNotesTitle": "项目专用备注",
   "ts.compatNotesHint": "记录项目如何测试操作系统、浏览器和设备兼容性。",
   "ts.compatNotesLabel": "兼容性备注",
-  "ts.compatNotesSave": "保存备注"
+  "ts.compatNotesSave": "保存备注",
+  "ts.objectivesNotesTitle": "项目专属备注",
+  "ts.objectivesNotesHint": "记录本项目此版本适用的可衡量质量目标。",
+  "ts.objectivesNotesLabel": "质量目标备注",
+  "ts.objectivesNotesSave": "保存备注"
 }
