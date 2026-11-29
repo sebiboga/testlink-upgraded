@@ -35,19 +35,20 @@
  *
  * SECURITY
  * Session auth + bffSameOriginGuard + bffEnforceSession; right testplan_metrics
- * held on the OWNING test project. The owning project is resolved/validated as
- * a positive int; a supplied-but-invalid tproject_id is refused before any
- * right probe. All ids are strictly validated positive integers and never
+ * held on the OWNING test project. Authored strategy sections additionally require
+ * mgt_view_tc OR mgt_modify_tc on that project. The owning project is resolved/
+ * validated as a positive int; a supplied-but-invalid tproject_id is refused before
+ * any right probe. All ids are strictly validated positive integers and never
  * interpolated as strings into SQL.
  *
  * Contract: GET|HEAD ?action=init&tproject_id=P
  *   200 {status, code, context, scope, types, levels, environments, tooling,
- *        team, related, signals}
+ *        team, related, signals, authored}
  *   400 invalid_request | 401 not_authenticated / session_expired
  *   403 no_right | 404 tproject_not_found
  *   405 method_not_allowed
  *
- * Refs #1061, #1925
+ * Refs #1061, #1925, #2101
  */
 
 require_once(__DIR__ . '/../../config.inc.php');
@@ -405,7 +406,15 @@ if ($canReadStrategyDocs) {
     $strategyTable = $tbl['testproject_strategy_docs'];
     $tableExists = $db->get_recordset(
         "SHOW TABLES LIKE '" . $db->prepare_string($strategyTable) . "'");
-    if (is_array($tableExists) && count($tableExists) > 0) {
+    $strategyTableFound = false;
+    foreach ((array)$tableExists as $tableRow) {
+        $tableNames = array_values((array)$tableRow);
+        if (isset($tableNames[0]) && (string)$tableNames[0] === $strategyTable) {
+            $strategyTableFound = true;
+            break;
+        }
+    }
+    if ($strategyTableFound) {
         $sectionKeys = array('objectives', 'scope', 'approach', 'entry_criteria',
             'exit_criteria', 'environments', 'tools', 'roles', 'risks');
         $rsAuthored = $db->get_recordset(

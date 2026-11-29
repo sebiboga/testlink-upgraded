@@ -651,6 +651,7 @@ function load() {
 function buildMarkdown() {
   if (!currentData) { return ''; }
   var d = currentData, ctx = d.context, sc = d.scope, ty = d.types, sig = d.signals;
+  var mdLine = function (v) { return String(v == null ? '' : v).replace(/\r?\n/g, ' '); };
   var L = [];
   L.push('# ' + TLi18n.t('strat.title') + ': ' + (ctx.name || ('#' + ctx.project_id)));
   L.push('');
@@ -714,9 +715,9 @@ function buildMarkdown() {
   }
   $.each(authoredDocs, function (i, doc) {
     L.push('');
-    L.push('### ' + doc.name + ' (v' + doc.version + ')');
-    L.push('- ' + TLi18n.t('sdoc.colAuthor') + ': ' + (doc.author || '-'));
-    L.push('- ' + TLi18n.t('sdoc.colUpdated') + ': ' + (doc.updated || '-'));
+    L.push('### ' + mdLine(doc.name) + ' (v' + mdLine(doc.version) + ')');
+    L.push('- ' + TLi18n.t('sdoc.colAuthor') + ': ' + (mdLine(doc.author) || '-'));
+    L.push('- ' + TLi18n.t('sdoc.colUpdated') + ': ' + (mdLine(doc.updated) || '-'));
     $.each(doc.sections || {}, function (key, value) {
       if (String(value || '') !== '') {
         L.push('- **' + TLi18n.t('sdoc.sec_' + key) + '**: ' + String(value).replace(/\r?\n/g, ' '));

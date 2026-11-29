@@ -49987,3 +49987,4 @@ Refs #1960. Re-verification of the already-committed screen/BFF plus the three d
 - Console/event PASS: DevTools console has 0 Error/Warning messages during the report flow; Event Viewer query `SELECT log_level,COUNT(*) FROM events WHERE fired_at >= UNIX_TIMESTAMP('2026-11-29 08:52:00') GROUP BY log_level` returns only level 16 (AUDIT) ×5, no Error/Warning.
 - Gate PASS: `TLU_REQUIRE_SUITE="Issue #2101" bash ai/verify_test_suites.sh` run after this append.
 - Result: PASS (screenshot `docs/screenshots/issue-2101-authored-sections.png`)
+- Review correction (code review, 2026-11-29): the rights row above is a code-path/API-shape REVIEW, not a full browser PASS — no limited-rights user fixture was exercised. The gate itself at `api/strategyreport/index.php:398-405` was re-checked against `api/strategydoc/index.php:160-165`; treat the negative-permission case as reviewed, not executed.
