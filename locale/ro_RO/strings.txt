@@ -312,3 +312,5 @@ $TLS_href_spec_complexity = "Profilul de complexitate al specificației de test"
 $TLS_link_report_assignment_ageing = "Îmbătrânirea atribuțiilor planului de testare";
 $TLS_link_report_platform_divergence = "Divergența Rezultatelor între Platforme"; // Cross-platform result divergence report (Refs #2097)
 $TLS_link_report_tc_keyword_coverage = "Acoperirea cu cuvinte cheie a cazurilor de test"; // Test case keyword coverage report (Refs #2099)
+
+$TLS_link_requirement_milestones = 'Repere de cerințe';

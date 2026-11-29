@@ -4053,3 +4053,5 @@ $TLS_href_spec_complexity = "Test Specification Complexity Profile"; // Test Spe
 $TLS_link_report_assignment_ageing = "Stárnutí přiřazení testovacího plánu";
 $TLS_link_report_platform_divergence = "Cross-Platform Result Divergence"; // Cross-platform result divergence report (Refs #2097)
 $TLS_link_report_tc_keyword_coverage = "Test Case Keyword Coverage"; // Test case keyword coverage report (Refs #2099)
+
+$TLS_link_requirement_milestones = 'Requirement Milestones';

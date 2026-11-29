@@ -1085,6 +1085,11 @@ if ($show('execution')) {
         $items[] = array('label' => lang_get('href_plan_mstones'),
                          'href' => (string)$u('milestonesView'));
     }
+    if ($u('reqMilestones') !== null && $gm('testplan_metrics') === 'yes'
+        && $countPlans > 0) {
+        $items[] = array('label' => lang_get('link_requirement_milestones'),
+                         'href' => (string)$u('reqMilestones'));
+    }
     if (count($items) > 0) {
         $sections[] = array('key' => 'execution', 'label' => lang_get('testcase_execution'),
                             'icon' => 'fas fa-gamepad', 'items' => $items);
