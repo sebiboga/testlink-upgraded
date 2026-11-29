@@ -14139,5 +14139,9 @@
   "ts.relSaved": "Note salvate.",
   "ts.relSaveError": "Notele nu au putut fi salvate.",
   "strat.secChapterNotes": "11. Note de capitol redactate",
-  "strat.chapterNotesEmpty": "Nu există încă note de capitol redactate pentru acest proiect."
+  "strat.chapterNotesEmpty": "Nu există încă note de capitol redactate pentru acest proiect.",
+  "ts.introNotesHint": "Înregistrați introducerea și contextul specifice proiectului pentru Strategia de Testare.",
+  "ts.introNotesLabel": "Note de introducere",
+  "ts.introNotesSave": "Salvează notele",
+  "ts.introNotesTitle": "Note specifice proiectului"
 }

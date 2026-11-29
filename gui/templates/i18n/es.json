@@ -14139,5 +14139,9 @@
   "ts.relSaved": "Notas guardadas.",
   "ts.relSaveError": "No se pudieron guardar las notas.",
   "strat.secChapterNotes": "11. Notas de capítulo redactadas",
-  "strat.chapterNotesEmpty": "Aún no hay notas de capítulo redactadas para este proyecto."
+  "strat.chapterNotesEmpty": "Aún no hay notas de capítulo redactadas para este proyecto.",
+  "ts.introNotesHint": "Registre la introducción y el contexto específicos de su proyecto para la Estrategia de Pruebas.",
+  "ts.introNotesLabel": "Notas de introducción",
+  "ts.introNotesSave": "Guardar notas",
+  "ts.introNotesTitle": "Notas específicas del proyecto"
 }

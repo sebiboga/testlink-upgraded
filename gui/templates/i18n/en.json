@@ -14139,5 +14139,9 @@
   "ts.relSaved": "Notes saved.",
   "ts.relSaveError": "Could not save the notes.",
   "strat.secChapterNotes": "11. Authored chapter notes",
-  "strat.chapterNotesEmpty": "No authored chapter notes for this project yet."
+  "strat.chapterNotesEmpty": "No authored chapter notes for this project yet.",
+  "ts.introNotesHint": "Record your project's introduction and background for the Test Strategy.",
+  "ts.introNotesLabel": "Introduction notes",
+  "ts.introNotesSave": "Save notes",
+  "ts.introNotesTitle": "Project-specific notes"
 }

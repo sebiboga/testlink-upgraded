@@ -14139,5 +14139,9 @@
   "ts.relSaved": "备注已保存。",
   "ts.relSaveError": "无法保存备注。",
   "strat.secChapterNotes": "11. 已撰写的章节备注",
-  "strat.chapterNotesEmpty": "该项目尚无已撰写的章节备注。"
+  "strat.chapterNotesEmpty": "该项目尚无已撰写的章节备注。",
+  "ts.introNotesHint": "记录项目在测试策略中的介绍和背景。",
+  "ts.introNotesLabel": "介绍备注",
+  "ts.introNotesSave": "保存备注",
+  "ts.introNotesTitle": "项目特定备注"
 }

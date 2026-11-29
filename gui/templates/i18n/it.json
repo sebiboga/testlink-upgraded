@@ -14139,5 +14139,9 @@
   "ts.relSaved": "Note salvate.",
   "ts.relSaveError": "Impossibile salvare le note.",
   "strat.secChapterNotes": "11. Note di capitolo redatte",
-  "strat.chapterNotesEmpty": "Nessuna nota di capitolo redatta per questo progetto."
+  "strat.chapterNotesEmpty": "Nessuna nota di capitolo redatta per questo progetto.",
+  "ts.introNotesHint": "Registra l'introduzione e il contesto specifici del progetto per la strategia di test.",
+  "ts.introNotesLabel": "Note di introduzione",
+  "ts.introNotesSave": "Salva note",
+  "ts.introNotesTitle": "Note specifiche del progetto"
 }

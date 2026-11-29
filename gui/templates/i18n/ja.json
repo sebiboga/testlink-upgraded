@@ -14139,5 +14139,9 @@
   "ts.relSaved": "メモを保存しました。",
   "ts.relSaveError": "メモを保存できませんでした。",
   "strat.secChapterNotes": "11. 記入済み章メモ",
-  "strat.chapterNotesEmpty": "このプロジェクトの章メモはまだありません。"
+  "strat.chapterNotesEmpty": "このプロジェクトの章メモはまだありません。",
+  "ts.introNotesHint": "テスト戦略のために、プロジェクト固有の導入と背景を記録します。",
+  "ts.introNotesLabel": "導入メモ",
+  "ts.introNotesSave": "メモを保存",
+  "ts.introNotesTitle": "プロジェクト固有のメモ"
 }

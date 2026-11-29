@@ -14139,5 +14139,9 @@
   "ts.relSaved": "Notes enregistrées.",
   "ts.relSaveError": "Impossible d'enregistrer les notes.",
   "strat.secChapterNotes": "11. Notes de chapitre rédigées",
-  "strat.chapterNotesEmpty": "Aucune note de chapitre rédigée pour ce projet."
+  "strat.chapterNotesEmpty": "Aucune note de chapitre rédigée pour ce projet.",
+  "ts.introNotesHint": "Consignez l'introduction et le contexte spécifiques à votre projet pour la stratégie de test.",
+  "ts.introNotesLabel": "Notes d'introduction",
+  "ts.introNotesSave": "Enregistrer les notes",
+  "ts.introNotesTitle": "Notes spécifiques au projet"
 }

@@ -14139,5 +14139,9 @@
   "ts.relSaved": "Notizen gespeichert.",
   "ts.relSaveError": "Notizen konnten nicht gespeichert werden.",
   "strat.secChapterNotes": "11. Verfasste Kapitelnotizen",
-  "strat.chapterNotesEmpty": "Noch keine verfassten Kapitelnotizen für dieses Projekt."
+  "strat.chapterNotesEmpty": "Noch keine verfassten Kapitelnotizen für dieses Projekt.",
+  "ts.introNotesHint": "Erfassen Sie die projektspezifische Einleitung und den Hintergrund für die Teststrategie.",
+  "ts.introNotesLabel": "Einleitungsnotizen",
+  "ts.introNotesSave": "Notizen speichern",
+  "ts.introNotesTitle": "Projektspezifische Notizen"
 }
