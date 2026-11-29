@@ -49967,3 +49967,6 @@ Refs #1960. Re-verification of the already-committed screen/BFF plus the three d
 - Event Viewer PASS: after fixture creation, all logins, role-3 denial, filters, modal, CSV, locale and error paths there are 0 new Error and 0 new Warning rows; recorded entries are AUDIT/login/project fixture events only.
 - No bugs found; no GitHub issue needed.
 - Result: PASS (screenshots `docs/screenshots/issue-2099-tc-keyword-coverage-normal.png`, `-filtered.png`, `-detail.png`, `-ro.png`, `-denied.png`)
+
+### Issue #2099 erratum (key count)
+- Correction to 2099.i18n above: the client bundles contain 71 `tkc.*` keys plus `footers.tcKeywordCoverage` (72 keys total), not 72 `tkc.*` keys plus footer. All gates still PASS; docs, wiki, CHANGELOG and ledger now use the corrected count.
