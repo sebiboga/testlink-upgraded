@@ -724,70 +724,27 @@ function get_subtree($id,$filters=null,$opt=null)
 
 
 /**
- * Displays smarty template to show test project info to users.
+ * Legacy compatibility shim (#999): redirects to the modernized Test Project
+ * Information screen. The former Smarty rendering was the testproject branch
+ * of containerView.tpl, which was retired with the legacy archiveData viewer.
  *
- * @param type $smarty [ref] smarty object
+ * @param type $smarty [ref] unused, kept for call-site compatibility
+ * @param type $guiObj unused, kept for call-site compatibility
+ * @param type $template_dir unused, kept for call-site compatibility
  * @param type $id test project
- * @param type $sqlResult [default = '']
- * @param type $action [default = 'update']
- * @param type $modded_item_id [default = 0]
- *
- * @internal revisions
+ * @param type $sqlResult unused, kept for call-site compatibility
+ * @param type $action unused, kept for call-site compatibility
+ * @param type $modded_item_id unused, kept for call-site compatibility
  *
  **/
 function show(&$smarty,$guiObj,$template_dir,$id,$sqlResult='', $action = 'update',$modded_item_id = 0)
 {
-  $gui = $guiObj;
-
-  if (!property_exists($gui, 'uploadOp')) {
-    $gui->uploadOp = null;
-  } 
-
-  $gui->sqlResult = '';
-  $gui->sqlAction = '';
-  if ($sqlResult) {
-    $gui->sqlResult = $sqlResult;
-  }
-
-
-  $p2ow = array('refreshTree' => false, 'user_feedback' => '');
-  foreach ($p2ow as $prop => $value) {
-    if (!property_exists($gui,$prop)) {
-      $gui->$prop = $value;
-    }
-  }
-
-  $safeID = intval($id);
-  $gui->tproject_id = $safeID;
-  $gui->modify_tc_rights = has_rights($this->db,"mgt_modify_tc",$safeID);
-  $gui->mgt_modify_product = has_rights($this->db,"mgt_modify_product");
-
-// CRITIC for import URL
-  $gui->containerID = $safeID;
-
-  $gui->container_data = $this->get_by_id($safeID);
-  $gui->moddedItem = $gui->container_data;
-  $gui->level = 'testproject';
-  $gui->page_title = lang_get('testproject');
-  $gui->refreshTree = property_exists($gui,'refreshTree') ? $gui->refreshTree : false;
-  $gui->attachmentInfos = getAttachmentInfosFrom($this,$safeID);
-   
-  // attachments management on page
-  $gui->fileUploadURL = $_SESSION['basehref'] . $this->getFileUploadRelativeURL($safeID);
-  $gui->delAttachmentURL = $_SESSION['basehref'] . $this->getDeleteAttachmentRelativeURL($safeID);
-  $gui->import_limit = TL_REPOSITORY_MAXFILESIZE;
-  $gui->fileUploadMsg = '';
-  
-  $exclusion = array( 'testcase', 'me', 'testplan' => 'me', 'requirement_spec' => 'me');
-  $gui->canDoExport = count((array)$this->tree_manager->get_children($safeID,$exclusion)) > 0;
-  if ($modded_item_id) {
-    $gui->moddedItem = $this->get_by_id(intval($modded_item_id));
-  }
-  $cfg = getWebEditorCfg('testproject');
-  $gui->testProjectEditorType = $cfg['type'];
-  
-  $smarty->assign('gui', $gui); 
-  $smarty->display($template_dir . 'containerView.tpl');
+  // #999: the legacy test-project container viewer is retired. All remaining
+  // callers (file upload/delete, suite reorder and suite move in
+  // containerEdit.php) used this method to render the testproject branch of
+  // containerView.tpl; that branch is gone. Hand them back to the modern
+  // Test Project Information screen instead of an empty legacy shell.
+  redirect($_SESSION['basehref'] . 'gui/templates/projects/projectInfoView.html?tproject_id=' . intval($id));
 }
 
 

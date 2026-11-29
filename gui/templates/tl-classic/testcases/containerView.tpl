@@ -30,17 +30,11 @@ View test specification containers
 {$tproject_id = $gui->tproject_id}
 
 {$tcImportAction="lib/testcases/tcImport.php?containerID=$container_id"}
-{$importToTProjectAction="$basehref$tcImportAction&amp;bIntoProject=1&amp;useRecursion=1&amp;"}
 {$importToTSuiteAction="$basehref$tcImportAction&amp;useRecursion=1"}
 {$importTestCasesAction="$basehref$tcImportAction"}
 {$tcExportAction="lib/testcases/tcExport.php?tproject_id=$tproject_id&containerID=$container_id&amp;form_token=$ft"}
 {$exportTestCasesAction="$basehref$tcExportAction"}
 
-{$testSpecFullDocAction="lib/results/printDocument.php?type=testspec&level=testproject&allOptionsOn=1&format=0&id=$container_id&form_token=$ft"}
-{$testSpecFullDocAction="$basehref$testSpecFullDocAction"}
-
-{$testSpecFullWordDocAction="lib/results/printDocument.php?type=testspec&level=testproject&allOptionsOn=1&format=4&id=$container_id"}
-{$testSpecFullWordDocAction="$basehref$testSpecFullWordDocAction"}
 
 {$testSuiteDocAction="lib/results/printDocument.php?type=testspec&level=testsuite&allOptionsOn=1&format=0&id=$container_id&form_token=$ft"}
 {$testSuiteDocAction="$basehref$testSuiteDocAction"}
@@ -54,8 +48,6 @@ View test specification containers
 {$tcMantisXMLAction="lib/testcases/tcCreateFromIssueMantisXML.php?containerID=$container_id"}
 {$createTCFromIssueMantisXMLAction="$basehref$tcMantisXMLAction"}
 
-{$dummy="lib/results/testAutomationSpec.php?tproject_id=$tproject_id&amp;form_token=$ft"}
-{$reportTestAutomationAction = "$basehref$dummy&amp;format=fake"}
 
 {include file="inc_head.tpl" openHead="yes"}
 {$ext_location=$smarty.const.TL_EXTJS_RELATIVE_PATH}
@@ -106,73 +98,9 @@ function jsCallDeleteFile(btn, text, o_id)
 {$drawReorderButton=true}
 {$drawReorderButton=false}
 
-{if $gui->level == 'testproject'}
-
-  {if $gui->modify_tc_rights == 'yes'}
-    {$bDownloadOnly=false}
-
-  <span class="clickable" onclick="javascript:toogleShowHide('tproject_control_panel');" title="{$labels.actions}">{$tlImages.cog}</span>
-  <div id="tproject_control_panel" style="display:{$tlCfg->gui->op_area_display->test_spec_container};">
-    <fieldset class="groupBtn">
-    <b>{$labels.testsuite_operations}</b>
-    <form method="post" action="{$basehref}lib/testcases/containerEdit.php">
-
-      {if property_exists($gui,'calledByMethod')} 
-        <input type="hidden" name="calledByMethod" id="calledByMethod" 
-               value="{$gui->calledByMethod}" />
-      {/if}
-
-      <input type="hidden" name="treeFormToken" id="treeFormToken" value="{$ft}" />
-
-      <input type="hidden" name="treeFormToken" id="treeFormToken" value="{$ft}" />
-      <input type="hidden" name="doAction" id="doAction" value="" />
-      <input type="hidden" name="containerID" value="{$gui->container_data.id}" />
-      <input type="hidden" name="containerType" id="containerType" value="{$gui->level}" />
-
-      <button type="submit" name="new_testsuite" id="new_testsuite" onclick="doAction.value='new_testsuite'" title="{$labels.btn_new_testsuite}">{$tlImages.add}</button>
-      
-      <button type="submit" name="reorder_testproject_testsuites_alpha" id="reorder_testproject_testsuites_alpha" onclick="doAction.value='reorder_testproject_testsuites_alpha'" title="{$labels.btn_reorder_testsuites_alpha}">{$tlImages.order_alpha}</button>
-
-      <span onclick="location='{$importToTProjectAction}'" title="{$labels.btn_import_testsuite}">{$tlImages.import}</span>
-
-      {if $gui->canDoExport}
-        <span onclick="location='{$tsuiteExportAction}'" title="{$labels.btn_export_all_testsuites}">{$tlImages.export}</span>
-      {/if}
-
-      <span onclick="window.open('{$testSpecFullDocAction}')" title="{$labels.btn_gen_test_spec_new_window}">{$tlImages.report}</span>
-
-      <span onclick="window.open('{$testSpecFullWordDocAction}')" title="{$labels.btn_gen_test_spec_word}">{$tlImages.report_word}</span>
-
-      <span onclick="location='{$reportTestAutomationAction}'" title="{$labels.btn_report_test_automation}">{$tlImages.report_test_automation}</span>
-
-    </form>
-    </fieldset>
-  </div>
-  {/if}
-
-  <table class="simple" >
-    <tr>
-      <th>{$labels.th_product_name}</th>
-    </tr>
-    <tr>
-      <td>
-      {if $gui->mgt_modify_product == 'yes'}
-        <a href="lib/project/projectView.php"  target="mainframe"
-                title="{$labels.edit_testproject_basic_data}">{$gui->container_data.name|escape}</a>
-      {else}
-         {$gui->container_data.name|escape}
-      {/if}
-      </td>
-    </tr>
-    <tr>
-      <th>{$labels.th_notes}</th>
-    </tr>
-    <tr>
-      <td>{if $gui->testProjectEditorType == 'none'}{$gui->container_data.notes|nl2br}{else}{$gui->container_data.notes}{/if}</td>
-    </tr>
-  </table>
-
-{elseif $gui->level == 'testsuite'}
+{* #999: the retired level=testproject container viewer is hosted now
+   by projects/projectInfoView.html; see testproject.class.php::show(). *}
+{if $gui->level == 'testsuite'}
 
   {if $gui->modify_tc_rights == 'yes' || $gui->sqlResult neq ''}
      {include file="testcases/containerViewTestSuiteTextButtons.inc.tpl"} 
