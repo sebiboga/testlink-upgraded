@@ -70,7 +70,7 @@ if (is_null($user)) {
 }
 
 $action = strtolower(trim((string)($_GET['action'] ?? 'init')));
-if (!in_array($action, array('projects', 'init', 'report'), true)) {
+if (!in_array($action, array('projects', 'plans', 'init', 'report'), true)) {
     rmFail(400, 'invalid_request');
 }
 
@@ -100,6 +100,28 @@ function rmAccessibleProjects($db, $user)
 
 if ($action === 'projects') {
     rmOut(array('status' => 'ok', 'projects' => rmAccessibleProjects($db, $user)));
+}
+
+if ($action === 'plans') {
+    $projectId = rmInt($_GET['tproject_id'] ?? null);
+    if ($projectId <= 0) {
+        rmFail(400, 'invalid_request');
+    }
+    if (!$user->hasRight($db, 'testplan_metrics', $projectId)) {
+        rmOut(array('status' => 'ok', 'projects' => array()));
+    }
+    $plans = array();
+    $accessible = $user->getAccessibleTestPlans($db, $projectId, null,
+        array('output' => 'combo', 'active' => 1));
+    if (is_array($accessible)) {
+        foreach ($accessible as $pid => $pname) {
+            $pid = intval($pid);
+            if ($pid > 0 && $user->hasRight($db, 'testplan_metrics', $projectId, $pid, true)) {
+                $plans[] = array('id' => $pid, 'name' => rmText($pname));
+            }
+        }
+    }
+    rmOut(array('status' => 'ok', 'projects' => $plans));
 }
 
 $tplanId = rmInt($_GET['tplan_id'] ?? null);

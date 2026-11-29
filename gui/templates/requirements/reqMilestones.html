@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Requirement milestone coverage report (TestLink 2.0.1)">
+<title>Requirement Milestones</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar .spacer { flex: 1 1 auto; }
+.toolbar label { color: #bbb; font-size: 12px; margin: 0 2px 0 8px; }
+.toolbar select, .toolbar input { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 110px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.state .spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 13px; padding: 10px 14px; }
+table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: middle; }
+.badge-v { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; }
+.badge-v.passed { background: #1e7a34; }
+.badge-v.executed { background: #2a5fb8; }
+.badge-v.blocked, .badge-v.at_risk { background: #b98a1c; }
+.badge-v.failed, .badge-v.overdue { background: #c0392b; }
+.badge-v.uncovered { background: #6b7280; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+.modal-header { background: #22242a; color: #fff; }
+.modal-header .close { color: #fff; }
+.modal-body h5 { font-size: 14px; font-weight: 700; margin: 0 0 10px; }
+</style>
+</head>
+<body>
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-list-check" style="margin-right:8px;"></i>
+  <span data-i18n="rmst.title">Requirement Milestones</span>
+  <span class="sub" data-i18n="rmst.subtitle">requirement coverage against milestone deadlines</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="rmst.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="rmst.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selProject" data-i18n="rmst.project">Project</label>
+  <select id="selProject"></select>
+  <label for="selPlan" data-i18n="rmst.plan">Test plan</label>
+  <select id="selPlan"></select>
+  <label for="selMilestone" data-i18n="rmst.milestone">Milestone</label>
+  <select id="selMilestone"></select>
+  <label for="selStatus" data-i18n="rmst.status">Verdict</label>
+  <select id="selStatus">
+    <option value="" data-i18n="rmst.allVerdicts">All verdicts</option>
+    <option value="passed" data-i18n="rmst.verdict.passed">Passed</option>
+    <option value="failed" data-i18n="rmst.verdict.failed">Failed</option>
+    <option value="blocked" data-i18n="rmst.verdict.blocked">Blocked</option>
+    <option value="executed" data-i18n="rmst.verdict.executed">Executed</option>
+    <option value="overdue" data-i18n="rmst.verdict.overdue">Overdue</option>
+    <option value="at_risk" data-i18n="rmst.verdict.at_risk">At risk</option>
+    <option value="uncovered" data-i18n="rmst.verdict.uncovered">Uncovered</option>
+  </select>
+  <label for="txtSearch" data-i18n="rmst.search">Search</label>
+  <input id="txtSearch" type="search" maxlength="100">
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="rmst.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="rmst.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="rmst.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="rmst.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rmst.ctxPlan">Test plan</span><span class="v" id="ctxPlan">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rmst.ctxMilestones">Milestones</span><span class="v" id="ctxMilestones">0</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-gauge-high"></i><span data-i18n="rmst.summaryTitle">Coverage summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="rmst.kpiMilestones">Milestones</div><div class="v" id="sMilestones">0</div></div>
+      <div class="card"><div class="k" data-i18n="rmst.kpiRequirements">Requirements in scope</div><div class="v" id="sRequirements">0</div></div>
+      <div class="card good"><div class="k" data-i18n="rmst.kpiCovered">Covered</div><div class="v" id="sCovered">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rmst.kpiUncovered">Uncovered</div><div class="v" id="sUncovered">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rmst.kpiCoverage">Coverage</div><div class="v"><span id="sCoverage">0</span>%</div></div>
+      <div class="card good"><div class="k" data-i18n="rmst.kpiPassRate">Pass rate</div><div class="v"><span id="sPassRate">0</span>%</div></div>
+      <div class="card bad"><div class="k" data-i18n="rmst.kpiFailed">Failed</div><div class="v" id="sFailed">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="rmst.kpiOverdue">Overdue</div><div class="v" id="sOverdue">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rmst.kpiAtRisk">At risk</div><div class="v" id="sAtRisk">0</div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tblRms" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="rmst.tableCaption">Requirement evidence grouped by milestone deadline</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="rmst.colMilestone">Milestone</th>
+          <th scope="col" data-i18n="rmst.colTarget">Target date</th>
+          <th scope="col" data-i18n="rmst.colRequirement">Requirement</th>
+          <th scope="col" data-i18n="rmst.colSpec">Specification</th>
+          <th scope="col" data-i18n="rmst.colCases">Linked cases</th>
+          <th scope="col" data-i18n="rmst.colExecuted">Executed</th>
+          <th scope="col" data-i18n="rmst.colResults">P / F / B</th>
+          <th scope="col" data-i18n="rmst.colDaysLeft">Days left</th>
+          <th scope="col" data-i18n="rmst.colVerdict">Verdict</th>
+          <th scope="col" data-i18n="rmst.colDetail">Detail</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+</main>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+        <h4 class="modal-title" id="detailTitle" data-i18n="rmst.detailTitle">Requirement milestone detail</h4>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer"><button type="button" class="btn-teal" data-dismiss="modal" data-i18n="rmst.close">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer"><span data-i18n="footers.reqMilestones"></span><span id="localeSwitcher"></span></div>
+<div class="toast" id="toast"></div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/reqmilestones/index.php';
+var currentData = null;
+var dt = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function q(name) { return new URLSearchParams(window.location.search).get(name); }
+function stateFor(code, httpStatus) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'rmst.deniedTitle', body: 'rmst.deniedBody' },
+    session_expired: { cls: 'deny', title: 'rmst.deniedTitle', body: 'rmst.expiredBody' },
+    no_right: { cls: 'deny', title: 'rmst.deniedTitle', body: 'rmst.noRightBody' },
+    tplan_not_found: { cls: 'warn', title: 'rmst.notFoundTitle', body: 'rmst.notFoundBody' },
+    project_mismatch: { cls: 'warn', title: 'rmst.notFoundTitle', body: 'rmst.mismatchBody' },
+    invalid_request: { cls: 'warn', title: 'rmst.badRequestTitle', body: 'rmst.badRequestBody' },
+    method_not_allowed: { cls: 'warn', title: 'rmst.badRequestTitle', body: 'rmst.badRequestBody' }
+  };
+  var m = map[code] || { cls: 'warn', title: 'rmst.serverErrorTitle', body: 'rmst.serverErrorBody' };
+  return '<div class="state ' + m.cls + '"><h4>' + esc(TLi18n.t(m.title)) + '</h4><div>'
+       + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div><div class="code">'
+       + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+function isAuthError(code) { return code === 'session_expired' || code === 'not_authenticated'; }
+function handleAjaxFail(xhr) {
+  var payload = null;
+  try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+  var code = payload && payload.code;
+  if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+  showState(stateFor(code, xhr.status));
+}
+function redirectToLogin() {
+  window.location.href = '/login.php?note=expired&destination='
+    + encodeURIComponent(window.location.pathname + window.location.search);
+}
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+function showLoading() {
+  showState('<div class="state"><div class="spinner"></div>' + esc(TLi18n.t('rmst.loading')) + '</div>');
+}
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+function dtLang() {
+  return {
+    search: TLi18n.t('rmst.dtSearch') + ':',
+    zeroRecords: TLi18n.t('rmst.dtZeroRecords'),
+    emptyTable: TLi18n.t('rmst.emptyTable'),
+    info: TLi18n.t('rmst.dtInfo'),
+    infoEmpty: TLi18n.t('rmst.dtInfoEmpty'),
+    infoFiltered: TLi18n.t('rmst.dtInfoFiltered'),
+    lengthMenu: '_MENU_ ' + TLi18n.t('rmst.dtEntries'),
+    paginate: { previous: TLi18n.t('rmst.dtPrevious'), next: TLi18n.t('rmst.dtNext') }
+  };
+}
+function fillOptions($sel, items, allLabel, selected) {
+  $sel.empty();
+  if (allLabel) { $sel.append($('<option>').val('').text(TLi18n.t(allLabel))); }
+  $.each(items || [], function (i, item) {
+    $sel.append($('<option>').val(item.id).text(item.name));
+  });
+  if (selected) { $sel.val(String(selected)); }
+}
+function loadProjects() {
+  return $.ajax({ url: API, data: { action: 'projects' }, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+}
+function loadPlans(projectId) {
+  if (!projectId) { fillOptions($('#selPlan'), [], null); return $.Deferred().resolve({ projects: [] }).promise(); }
+  return $.ajax({ url: API, data: { action: 'plans', tproject_id: projectId }, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+}
+function showBanner(kpis) {
+  var key = 'rmst.banner.noData';
+  var cls = 'info';
+  if (kpis.requirements > 0 && kpis.overdue > 0) { key = 'rmst.banner.overdue'; cls = 'bad'; }
+  else if (kpis.requirements > 0 && kpis.at_risk > 0) { key = 'rmst.banner.atRisk'; cls = 'warn'; }
+  else if (kpis.requirements > 0 && kpis.uncovered > 0) { key = 'rmst.banner.gaps'; cls = 'warn'; }
+  else if (kpis.requirements > 0) { key = 'rmst.banner.ready'; cls = 'good'; }
+  $('#bannerBox').html('<div class="banner ' + cls + '"><i class="fa fa-circle-info"></i><div>'
+    + esc(TLi18n.t(key, kpis)) + '</div></div>');
+}
+function renderSummary(data) {
+  var k = data.kpis || {};
+  $('#ctxProject').text(data.context.tproject_name || '-');
+  $('#ctxPlan').text(data.context.tplan_name || '-');
+  $('#ctxMilestones').text(String((data.context.milestones || []).length));
+  $('#sMilestones').text(String(k.milestones || 0));
+  $('#sRequirements').text(String(k.requirements || 0));
+  $('#sCovered').text(String(k.covered || 0));
+  $('#sUncovered').text(String(k.uncovered || 0));
+  $('#sCoverage').text(String(k.coverage_rate || 0));
+  $('#sPassRate').text(String(k.pass_rate || 0));
+  $('#sFailed').text(String(k.failed || 0));
+  $('#sOverdue').text(String(k.overdue || 0));
+  $('#sAtRisk').text(String(k.at_risk || 0));
+  showBanner(k);
+}
+function renderTable(data) {
+  var rows = data.rows || [];
+  var body = $.map(rows, function (r, idx) {
+    var badge = '<span class="badge-v ' + esc(r.verdict) + '">'
+      + esc(TLi18n.t('rmst.verdict.' + r.verdict, r.verdict)) + '</span>';
+    return [[esc(r.milestone_name), esc(r.target_date),
+      esc(r.req_doc_id) + ' ' + esc(r.req_name), esc(r.spec_doc_id),
+      esc(r.case_count), esc(r.executed),
+      esc(r.passed) + ' / ' + esc(r.failed) + ' / ' + esc(r.blocked),
+      esc(r.days_left), badge,
+      '<button type="button" class="btn-dark btn-detail" data-idx="' + idx + '">'
+      + esc(TLi18n.t('rmst.detail')) + '</button>']];
+  });
+  if (dt) {
+    dt.clear();
+    dt.rows.add(body);
+    dt.draw();
+  } else {
+    dt = $('#tblRms').DataTable({ data: body, language: dtLang(), pageLength: 25,
+      order: [[1, 'asc'], [2, 'asc']] });
+  }
+}
+function showDetail(idx) {
+  var r = (currentData && currentData.rows || [])[idx];
+  if (!r) { return; }
+  var html = '<h5>' + esc(r.req_doc_id) + ' ' + esc(r.req_name) + '</h5>'
+    + '<p><strong>' + esc(TLi18n.t('rmst.colMilestone')) + ':</strong> ' + esc(r.milestone_name)
+    + ' &middot; <strong>' + esc(TLi18n.t('rmst.colTarget')) + ':</strong> ' + esc(r.target_date)
+    + ' &middot; <strong>' + esc(TLi18n.t('rmst.colVerdict')) + ':</strong> '
+    + esc(TLi18n.t('rmst.verdict.' + r.verdict, r.verdict)) + '</p>'
+    + '<table class="table table-condensed table-striped"><thead><tr><th>'
+    + esc(TLi18n.t('rmst.colCases')) + '</th><th>' + esc(TLi18n.t('rmst.detailResult'))
+    + '</th><th>' + esc(TLi18n.t('rmst.detailRun')) + '</th><th>'
+    + esc(TLi18n.t('rmst.detailBuild')) + '</th></tr></thead><tbody>';
+  $.each(r.cases || [], function (i, c) {
+    html += '<tr><td>' + esc(c.name) + '</td><td>'
+      + esc(TLi18n.t('rmst.verdict.' + c.result, c.result)) + '</td><td>'
+      + esc(c.run_date) + '</td><td>' + esc(c.build) + (c.platform ? ' / ' + esc(c.platform) : '')
+      + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  $('#detailBody').html(html);
+  $('#detailModal').modal('show');
+}
+function load() {
+  var planId = $('#selPlan').val();
+  if (!planId) {
+    showState('<div class="state warn"><h4>' + esc(TLi18n.t('rmst.notFoundTitle'))
+      + '</h4><div>' + esc(TLi18n.t('rmst.notFoundBody')) + '</div></div>');
+    return;
+  }
+  showLoading();
+  var params = { action: 'report', tplan_id: planId,
+    tproject_id: $('#selProject').val(),
+    milestone_id: $('#selMilestone').val(),
+    status: $('#selStatus').val(),
+    search: $('#txtSearch').val() };
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200));
+        return;
+      }
+      currentData = data;
+      $('#stateBox').html('');
+      $('#report').show();
+      fillOptions($('#selMilestone'), (data.context.milestones || []).map(function (m) {
+        return { id: m.id, name: m.name };
+      }), 'rmst.allMilestones', data.filters.milestone_id);
+      renderSummary(data);
+      renderTable(data);
+      $('#btnCsv').prop('disabled', !(data.rows && data.rows.length));
+    })
+    .fail(function (xhr) {
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status));
+    });
+}
+function csvCell(v) {
+  var s = String(v === null || v === undefined ? '' : v);
+  if (/^[\s\u0009\u000D\u000A]*[=+\-@]/.test(s)) { s = "'" + s; }
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+function exportCsv() {
+  if (!currentData) { return; }
+  var lines = [csvCell(TLi18n.t('rmst.title')),
+    csvCell(TLi18n.t('rmst.ctxProject')) + ';' + csvCell(currentData.context.tproject_name),
+    csvCell(TLi18n.t('rmst.ctxPlan')) + ';' + csvCell(currentData.context.tplan_name), '',
+    ['rmst.colMilestone', 'rmst.colTarget', 'rmst.colRequirement', 'rmst.colSpec',
+      'rmst.colCases', 'rmst.colExecuted', 'rmst.colResults', 'rmst.colDaysLeft',
+      'rmst.colVerdict'].map(function (k) { return csvCell(TLi18n.t(k)); }).join(';')];
+  $.each(currentData.rows || [], function (i, r) {
+    lines.push([r.milestone_name, r.target_date, r.req_doc_id + ' ' + r.req_name,
+      r.spec_doc_id, r.case_count, r.executed,
+      r.passed + '/' + r.failed + '/' + r.blocked, r.days_left,
+      TLi18n.t('rmst.verdict.' + r.verdict, r.verdict)].map(csvCell).join(';'));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'requirement-milestones-' + ($('#selPlan').val() || 'plan') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  toast(TLi18n.t('rmst.csvDone'));
+}
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#btnCsv').on('click', exportCsv);
+  $('#btnClose').on('click', function () {
+    if (window.opener && !window.opener.closed) { window.close(); }
+    else { window.location.href = '/index.php'; }
+  });
+  $('#tblRms').on('click', '.btn-detail', function () { showDetail(Number($(this).data('idx'))); });
+  $('#selProject').on('change', function () {
+    loadPlans($(this).val()).done(function (data) {
+      fillOptions($('#selPlan'), data.projects || [], null);
+      $('#selMilestone').empty();
+    }).fail(handleAjaxFail);
+  });
+  $('#selPlan').on('change', function () { $('#selMilestone').empty(); load(); });
+  TLi18n.load(function () {
+    TLi18n.apply();
+    document.title = TLi18n.t('rmst.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadProjects().done(function (data) {
+      fillOptions($('#selProject'), data.projects || [], null, q('tproject_id'));
+      loadPlans($('#selProject').val()).done(function (plans) {
+        fillOptions($('#selPlan'), plans.projects || [], null, q('tplan_id'));
+        if ($('#selPlan').val()) { load(); }
+        else { showState('<div class="state warn"><h4>' + esc(TLi18n.t('rmst.notFoundTitle'))
+          + '</h4><div>' + esc(TLi18n.t('rmst.notFoundBody')) + '</div></div>'); }
+      }).fail(handleAjaxFail);
+    }).fail(handleAjaxFail);
+  });
+});
+</script>
+</body>
+</html>
