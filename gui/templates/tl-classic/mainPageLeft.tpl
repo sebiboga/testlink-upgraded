@@ -74,7 +74,10 @@
 
 {$projectView="lib/project/projectView.php"}
 {$usersAssign="gui/templates/usermanagement/usersAssignProject.html?tproject_id="}
-{$cfAssignment="lib/cfields/cfieldsTprojectAssign.php"}
+{* #1004: lib/cfields/cfieldsTprojectAssign.php + cfieldsTprojectAssign.tpl
+   were deleted; the modern assignment screen is used here too. The trailing
+   "=" is kept because the project id is appended by the caller. *}
+{$cfAssignment="gui/templates/cfields/cfieldsAssignView.html?tproject_id="}
 {$keywordsAssignment="lib/keywords/keywordsView.php?tproject_id="}
 {$platformsView="lib/platforms/platformsView.php?tproject_id="}
 {* Refs #966: lib/cfields/cfieldsView.php (Refs #957) and
@@ -137,7 +140,7 @@
     {/if}
     
     {if $gui->grants.cfield_management == "yes"}
-      <a href="{$cfAssignment}" class="list-group-item" style="{$aStyle}">{$labels.href_cfields_tproject_assign}</a>
+      <a href="{$cfAssignment}{$gui->testprojectID}" class="list-group-item" style="{$aStyle}">{$labels.href_cfields_tproject_assign}</a>
     {/if}
     
     {if $gui->grants.keywords_view == "yes"}

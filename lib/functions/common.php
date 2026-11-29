@@ -2173,11 +2173,12 @@ function getActions(&$gui,$baseURL) {
   // enforced by api/cfieldsedit on every route.
   $actions->cfieldsEdit = "/gui/templates/cfields/cfieldsEdit.html?{$ctx}";
   // Custom field assignment to a test project (attach / detach / re-order /
-  // display location / the three booleans), modernized in Refs #1816. Legacy
-  // controller lib/cfields/cfieldsTprojectAssign.php (+ .tpl, 270 lines) is now
-  // a session-guarded 302 shim onto this screen; api/cfieldstproject enforces
-  // cfield_management on the ADDRESSED project (the legacy checkRights() had no
-  // project scope at all) and proves every submitted custom field id.
+  // display location / the three booleans), modernized in Refs #1816. The
+  // legacy controller lib/cfields/cfieldsTprojectAssign.php and its two .tpl
+  // copies were deleted by #1004; api/cfieldstproject is now the only writer
+  // and enforces cfield_management on the ADDRESSED project (the legacy
+  // checkRights() had no project scope at all) and proves every submitted
+  // custom field id.
   $actions->cfieldsTprojectAssign = "/gui/templates/cfields/cfieldsTprojectAssign.html?{$ctx}";
 
   $actions->keywordsView = "/gui/templates/keywords/keywordsView.html?{$ctx}";
