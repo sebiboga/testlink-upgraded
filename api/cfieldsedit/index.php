@@ -9,10 +9,9 @@
  * which rendered the create / edit / delete form of a Custom Field Definition.
  * The modern Custom Field Manager (gui/templates/cfields/cfieldsView.html,
  * Refs #957) only carried an INLINE modal for the same job, so the editor had no
- * deep-linkable screen and no dedicated BFF - and the four legacy deep links
- * (tl-classic/cfields/cfieldsView.tpl:11+54, dashio/cfields/cfieldsTprojectAssign.tpl:80+175,
- * tl-classic/cfields/cfieldsTprojectAssign.tpl:55+144) still rendered the old
- * Smarty page.
+ * deep-linkable screen and no dedicated BFF - and the legacy deep links in
+ * cfieldsTprojectAssign.tpl (both themes, deleted in #1004) still rendered the
+ * old Smarty page.
  *
  * Legacy parity — everything the controller did:
  *   - do_action=create / edit / do_add / do_add_and_assign / do_update / do_delete

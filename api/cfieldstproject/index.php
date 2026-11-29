@@ -2,9 +2,10 @@
 /**
  * api/cfieldstproject — Custom Fields assignment to a test project BFF (Refs #1816)
  *
- * Modernizes the last standalone lib/cfields/* controller:
- *   lib/cfields/cfieldsTprojectAssign.php (270 lines)
- *   gui/templates/dashio/cfields/cfieldsTprojectAssign.tpl (197 lines)
+ * Replaced (and, in #1004, retired) the last standalone lib/cfields/* controller:
+ *   lib/cfields/cfieldsTprojectAssign.php (91-line shim at deletion, formerly
+ *     ~270 lines; deleted in #1004)
+ *   gui/templates/dashio/cfields/cfieldsTprojectAssign.tpl (197 lines, deleted)
  * which managed, for ONE test project, the custom fields that are enabled for
  * it: attach / detach a field, re-order the attached ones, pick the display
  * location and bulk-toggle the three boolean attributes (active / required /

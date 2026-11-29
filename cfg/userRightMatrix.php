@@ -72,9 +72,10 @@ $print_data=array("$print_url/printdata.php" => null,
 
 
 
+// #1004: the cfieldsTprojectAssign entry was removed with the legacy screen;
+// the modern assignment screens enforce rights in their BFFs instead.
 $cf_admin=array("$cf_admin_url/cfieldsEdit.php" => array("cfield_management",),
-                "$cf_admin_url/cfieldsView.php" => array("cfield_view",),
-                "$cf_admin_url/cfieldsTProjectAssign.php" => array("cfield_management",));
+                "$cf_admin_url/cfieldsView.php" => array("cfield_view",));
 
 
 // build rigth matrix

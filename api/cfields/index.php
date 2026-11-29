@@ -37,8 +37,9 @@ if (is_null($user)) {
 // Legacy lib/cfields/cfieldsView.php (removed in #957) lets any user holding EITHER
 // cfield_view OR cfield_management browse the custom-field list (Refs #950).
 // Read routes are therefore gated on $canView. Write routes (POST/PUT/DELETE)
-// and the assignment endpoints stay on $canManage, mirroring
-// lib/cfields/cfieldsEdit.php:494 and lib/cfields/cfieldsTProjectAssign.php:150.
+// and the assignment endpoints stay on $canManage, mirroring the legacy
+// lib/cfields/cfieldsEdit.php:494 and cfieldsTprojectAssign.php:150 checks
+// (both historical; the latter's screen was retired in #1004).
 $canView = $user->hasRight($db, 'cfield_view') || $user->hasRight($db, 'cfield_management');
 $canManage = $user->hasRight($db, 'cfield_management');
 
@@ -375,10 +376,11 @@ if ($method === 'DELETE' && isset($segments[0]) && is_numeric($segments[0])) {
 // ---------------------------------------------------------------------------
 // Assignment of custom fields to a test project.
 //
-// Mirrors lib/cfields/cfieldsTprojectAssign.php. The legacy screen posted the
-// whole form back and diffed the checkboxes against hidden mirror inputs to
-// work out which rows changed; here the client sends the desired state and the
-// diffing happens below, against what is actually stored.
+// Mirrors the retired lib/cfields/cfieldsTprojectAssign.php (deleted in #1004).
+// The legacy screen posted the whole form back and diffed the checkboxes
+// against hidden mirror inputs to work out which rows changed; here the client
+// sends the desired state and the diffing happens below, against what is
+// actually stored.
 // ---------------------------------------------------------------------------
 
 // The modern screens pick a language through TLi18n (short code: 'ro'), which

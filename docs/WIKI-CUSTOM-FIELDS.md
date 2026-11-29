@@ -424,7 +424,7 @@ These are **not** built-in — you must create them as custom fields with the ex
 | `gui/templates/cfields/cfieldsAssignView.html` | Modern assignment screen — link/unlink, order, location, flags + **edit modal** for field definitions |
 | `api/cfields/index.php` | BFF API — GET/POST/PUT/DELETE + meta + assignment endpoints |
 | `lib/cfields/cfieldsEdit.php` | Legacy PHP page (kept for import/export flows) |
-| `lib/cfields/cfieldsTprojectAssign.php` | Assign / Unassign fields to test projects |
+| ~~`lib/cfields/cfieldsTprojectAssign.php`~~ | Retired by #1004 — assignment now lives in `cfieldsAssignView.html` / `cfieldsTprojectAssign.html` and their BFFs |
 | `lib/cfields/cfieldsExport.php` | Export field definitions to XML |
 | `lib/cfields/cfieldsImport.php` | Import field definitions from XML |
 | `lib/functions/cfield_mgr.class.php` | Core class — all business logic and DB operations (3042 lines) |

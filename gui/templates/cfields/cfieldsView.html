@@ -318,12 +318,12 @@ function openEditor(mode, cfId) {
     '&cfield_id=' + (cfId || 0) + '&tproject_id=' + (TPROJECT_ID || 0);
 }
 
-/* Refs #1816: the legacy "Custom Fields - Test Project" screen
-   (lib/cfields/cfieldsTprojectAssign.php) had no live entry point left at all
-   - the only reference in the tree was the dead tl-classic mainPageLeft.tpl -
-   so this button is what makes gui/templates/cfields/cfieldsTprojectAssign.html
-   reachable. It needs no cfield_management right of its own: the BFF enforces
-   the right on the addressed project and renders its own denied state. */
+/* Refs #1816 / #1004: the legacy "Custom Fields - Test Project" screen
+   (lib/cfields/cfieldsTprojectAssign.php + its .tpl copies) was retired and
+   deleted, so this button is what makes
+   gui/templates/cfields/cfieldsTprojectAssign.html reachable. It needs no
+   cfield_management right of its own: the BFF enforces the right on the
+   addressed project and renders its own denied state. */
 function openTprojectAssign() {
   var p = new URLSearchParams(window.location.search);
   window.location.href = '/gui/templates/cfields/cfieldsTprojectAssign.html?tproject_id=' +
