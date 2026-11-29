@@ -14235,5 +14235,9 @@
   "rmst.dtEntries": "entries",
   "rmst.dtPrevious": "Previous",
   "rmst.dtNext": "Next",
-  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines."
+  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines.",
+  "ts.compatNotesTitle": "项目专用备注",
+  "ts.compatNotesHint": "记录项目如何测试操作系统、浏览器和设备兼容性。",
+  "ts.compatNotesLabel": "兼容性备注",
+  "ts.compatNotesSave": "保存备注"
 }

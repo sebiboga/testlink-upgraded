@@ -14235,5 +14235,9 @@
   "rmst.dtEntries": "înregistrări",
   "rmst.dtPrevious": "Anterior",
   "rmst.dtNext": "Următor",
-  "footers.reqMilestones": "Raportul Repere de cerințe — acoperirea cerințelor față de termenele planului de test."
+  "footers.reqMilestones": "Raportul Repere de cerințe — acoperirea cerințelor față de termenele planului de test.",
+  "ts.compatNotesTitle": "Note specifice proiectului",
+  "ts.compatNotesHint": "Înregistrează modul în care proiectul tău testează compatibilitatea cu sisteme de operare, browsere și dispozitive.",
+  "ts.compatNotesLabel": "Note de compatibilitate",
+  "ts.compatNotesSave": "Salvează notele"
 }

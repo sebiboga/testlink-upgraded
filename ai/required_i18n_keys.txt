@@ -29,3 +29,16 @@ ts.maintBy
 ts.maintEmpty
 strat.secChapterNotes
 strat.chapterNotesEmpty
+ts.compatNotesTitle
+ts.compatNotesHint
+ts.compatNotesLabel
+ts.compatNotesSave
+ts.relUpdated
+ts.relBy
+ts.relEmpty
+ts.relNoRight
+ts.relNoRightBody
+ts.relNoProject
+ts.relLoadError
+ts.relSaved
+ts.relSaveError

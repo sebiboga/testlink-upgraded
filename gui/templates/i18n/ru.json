@@ -14235,5 +14235,9 @@
   "rmst.dtEntries": "entries",
   "rmst.dtPrevious": "Previous",
   "rmst.dtNext": "Next",
-  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines."
+  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines.",
+  "ts.compatNotesTitle": "Заметки для проекта",
+  "ts.compatNotesHint": "Запишите, как ваш проект проверяет совместимость с ОС, браузерами и устройствами.",
+  "ts.compatNotesLabel": "Заметки о совместимости",
+  "ts.compatNotesSave": "Сохранить заметки"
 }

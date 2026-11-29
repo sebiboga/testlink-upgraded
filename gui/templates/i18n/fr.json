@@ -14235,5 +14235,9 @@
   "rmst.dtEntries": "entries",
   "rmst.dtPrevious": "Previous",
   "rmst.dtNext": "Next",
-  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines."
+  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines.",
+  "ts.compatNotesTitle": "Notes spécifiques au projet",
+  "ts.compatNotesHint": "Indiquez comment votre projet teste la compatibilité avec les systèmes d'exploitation, les navigateurs et les appareils.",
+  "ts.compatNotesLabel": "Notes de compatibilité",
+  "ts.compatNotesSave": "Enregistrer les notes"
 }

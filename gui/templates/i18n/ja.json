@@ -14235,5 +14235,9 @@
   "rmst.dtEntries": "entries",
   "rmst.dtPrevious": "Previous",
   "rmst.dtNext": "Next",
-  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines."
+  "footers.reqMilestones": "Requirement Milestones report — requirement coverage against test plan milestone deadlines.",
+  "ts.compatNotesTitle": "プロジェクト固有のノート",
+  "ts.compatNotesHint": "OS、ブラウザー、デバイスの互換性をどのようにテストしているかを記録します。",
+  "ts.compatNotesLabel": "互換性ノート",
+  "ts.compatNotesSave": "ノートを保存"
 }
