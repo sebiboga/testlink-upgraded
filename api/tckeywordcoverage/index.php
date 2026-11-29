@@ -280,6 +280,7 @@ foreach ($versions as $v) {
         'suite' => $v['suite'],
         'version' => $v['version'],
         'active' => $v['active'],
+        'summary' => $v['summary'],
         'keywords' => $count,
         'keyword_names' => $count > 0
             ? implode(', ', array_map(function ($k) { return $k['name']; }, $tags)) : '',
