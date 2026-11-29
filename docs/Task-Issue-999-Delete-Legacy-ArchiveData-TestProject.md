@@ -63,6 +63,9 @@ routes. No locale/config section becomes orphaned by this cleanup.
     `projectInfoView.html?tproject_id=1` (previously → `tcEdit.html?tcase_id=1`).
   - `archiveData.php?edit=testcase&id=4&tproject_id=1` → **302** to
     `tcEdit.html?doAction=edit&tcase_id=4&tproject_id=1&tplan_id=0` (unchanged).
+  - `archiveData.php?edit=testproject&print_scope=test_specification&id=1`
+    → **302** to `printTestDoc.html?action=print&type=testspec&level=testproject&...`
+    so the legacy `EP()` print launcher keeps its intent (code-review fix).
   - Legacy `containerEdit.php?doAction=reorder_testproject_testsuites_alpha&containerID=<fixture>`
     → 200 with `location.href='.../projectInfoView.html?tproject_id=<fixture>'`
     and no Smarty fatal.

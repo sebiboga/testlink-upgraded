@@ -19,6 +19,16 @@
 // export and test-spec document launchers from gaps #994-#997.
 if (($_REQUEST['edit'] ?? '') === 'testproject') {
   $tprojectID = intval($_REQUEST['id'] ?? $_REQUEST['tproject_id'] ?? $_REQUEST['tprojectID'] ?? 0);
+  // Legacy EP() (gui/javascript/testlink_library.js) still deep-links here
+  // with print_scope=test_specification. Keep the print intent: the modern
+  // twin is printTestDoc.html, also used by projectInfoView.html (#997).
+  if (($_REQUEST['print_scope'] ?? '') === 'test_specification') {
+    $format = isset($_REQUEST['format']) ? intval($_REQUEST['format']) : 0;
+    header('Location: /gui/templates/testcases/printTestDoc.html?action=print' .
+           '&type=testspec&level=testproject&allOptionsOn=1' .
+           '&id=' . $tprojectID . '&tproject_id=' . $tprojectID . '&format=' . $format);
+    exit;
+  }
   header('Location: /gui/templates/projects/projectInfoView.html?tproject_id=' . $tprojectID);
   exit;
 }
