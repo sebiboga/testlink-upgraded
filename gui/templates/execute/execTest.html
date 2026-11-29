@@ -423,6 +423,67 @@ function openReqWindow(requirementId) {
     'width=800,height=600,resizable=yes,scrollbars=yes');
 }
 
+// Issue #1152: same three legacy actions as exec_tc_relations.inc.tpl.
+function openRelHistory(tcaseId) {
+  window.open('/gui/templates/execute/execHistory.html?tcase_id=' + tcaseId
+    + '&tproject_id=' + ctx.tprojectId, '_blank',
+    'width=800,height=600,resizable=yes,scrollbars=yes');
+}
+
+function openRelExecution(tcaseId, tcversionId) {
+  window.open('/gui/templates/execute/execSetResults.html?tcase_id=' + tcaseId
+    + '&version_id=' + tcversionId + '&level=testcase&id=' + tcaseId
+    + '&tplan_id=' + ctx.tplanId
+    + '&setting_build=' + curBuildId()
+    + '&setting_platform=' + Math.max(0, curPlatformId())
+    + '&caller=exec_feature', '_blank',
+    'width=800,height=600,resizable=yes,scrollbars=yes');
+}
+
+function openRelDesign(tcaseId, tcversionId) {
+  window.open('/gui/templates/testcases/tcView.html?tcase_id=' + tcaseId
+    + '&tcversion_id=' + tcversionId + '&tproject_id=' + ctx.tprojectId,
+    'TestCaseSpec',
+    'width=800,height=600,resizable=yes,scrollbars=yes');
+}
+
+// Legacy execution spec area: test case relations table
+// (exec_test_spec.inc.tpl -> exec_tc_relations.inc.tpl).
+function renderRelationsHtml() {
+  var rels = current.relations || [];
+  if (!rels.length) return '';
+  var h = '<div class="desc-block"><div class="desc-label">'
+    + esc(TLi18n.t('esr.relations')) + '</div>'
+    + '<table class="steps-table"><thead><tr>'
+    + '<th style="width:200px;">' + esc(TLi18n.t('esr.relationIdType')) + '</th>'
+    + '<th>' + esc(TLi18n.t('esr.testCase')) + '</th>'
+    + '</tr></thead><tbody>';
+  rels.forEach(function (rel) {
+    var tcaseId = Number(rel.related_tcase_id) || 0;
+    var versionId = Number(rel.related_tcversion_id) || 0;
+    var extId = rel.related_tcase_full_external_id
+      || rel.related_tcase_external_id || '';
+    h += '<tr><td><span class="ext-id">'
+      + esc(rel.id) + ' / ' + esc(rel.type_localized) + '</span></td><td>'
+      + '<button type="button" class="icon-btn"'
+      + ' title="' + esc(TLi18n.t('esr.execHistory')) + '"'
+      + ' onclick="openRelHistory(' + tcaseId + ');return false;">'
+      + '<i class="fas fa-clock-rotate-left"></i></button>'
+      + '<button type="button" class="icon-btn"'
+      + ' title="' + esc(TLi18n.t('esr.executeRel')) + '"'
+      + ' onclick="openRelExecution(' + tcaseId + ',' + versionId + ');return false;">'
+      + '<i class="fas fa-play-circle"></i></button>'
+      + '<button type="button" class="icon-btn"'
+      + ' title="' + esc(TLi18n.t('esr.designRel')) + '"'
+      + ' onclick="openRelDesign(' + tcaseId + ',' + versionId + ');return false;">'
+      + '<i class="fas fa-pen-to-square"></i></button>'
+      + '<a href="javascript:void(0)" class="req-linked"'
+      + ' onclick="openRelDesign(' + tcaseId + ',' + versionId + ');return false;">'
+      + esc(extId) + ': ' + esc(rel.related_tcase_name) + '</a></td></tr>';
+  });
+  return h + '</tbody></table></div>';
+}
+
 function resetSelection() {
   current = null;
   $('#formBody').hide().empty();
@@ -949,6 +1010,8 @@ function renderForm() {
     h += '<div class="desc-block"><div class="desc-label">' + esc(TLi18n.t('exe.preconditions'))
       + '</div><div class="desc-box">' + esc(v.preconditions) + '</div></div>';
   }
+
+  h += renderRelationsHtml();
 
   if (current.requirements_enabled && (current.requirements || []).length > 0) {
     h += '<div class="desc-block"><div class="desc-label">'

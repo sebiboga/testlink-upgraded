@@ -433,6 +433,85 @@ function execTestRequirements($db, $user, $tprojectId, $tcversionId) {
     return [$requirements, 1];
 }
 
+/**
+ * Test case version relations for the Execute Tests form (legacy
+ * testcase::getTCVersionRelations() + exec_tc_relations.inc.tpl, Refs #1152).
+ * Only configured relation types are returned, with the label chosen from
+ * the source/destination perspective of the executed version. link_status is
+ * passed through because the legacy execution screen displays closed links
+ * too (they only disable relation deletion in tcView).
+ */
+function execTestRelations($db, $tprojectId, $tcversionId) {
+    $relations = [];
+    try {
+        $prefixMgr = new testproject($db);
+        $prefix = $prefixMgr->getTestCasePrefix($tprojectId);
+        $glue = config_get('testcase_cfg')->glue_character;
+        $tables = tlObjectWithDB::getDBTables(array(
+            'testcase_relations', 'nodes_hierarchy', 'tcversions'));
+        $rows = $db->get_recordset(
+            " SELECT TR.id, TR.source_id, TR.destination_id," .
+            "        TR.relation_type, TR.link_status" .
+            " FROM {$tables['testcase_relations']} TR" .
+            " WHERE TR.source_id = " . intval($tcversionId) .
+            "    OR TR.destination_id = " . intval($tcversionId) .
+            " ORDER BY TR.id ASC");
+        if (is_null($rows)) {
+            return $relations;
+        }
+        $cfg = config_get('testcase_cfg');
+        $labels = [];
+        if (isset($cfg->relations) && isset($cfg->relations->type_labels)) {
+            $labels = is_object($cfg->relations->type_labels)
+                ? (array)$cfg->relations->type_labels
+                : $cfg->relations->type_labels;
+        }
+        foreach ($rows as $row) {
+            $typeId = intval($row['relation_type']);
+            if (!isset($labels[$typeId])) {
+                continue;
+            }
+            $isSource = intval($row['source_id']) === intval($tcversionId);
+            $otherVersionId = $isSource
+                ? intval($row['destination_id']) : intval($row['source_id']);
+            $other = $db->fetchFirstRow(
+                "SELECT parent_id FROM {$tables['nodes_hierarchy']}" .
+                " WHERE id = {$otherVersionId}");
+            if (is_null($other) || !isset($other['parent_id'])) {
+                continue;
+            }
+            $otherTcaseId = intval($other['parent_id']);
+            $versionRow = $db->fetchFirstRow(
+                "SELECT tc_external_id FROM {$tables['tcversions']}" .
+                " WHERE id = {$otherVersionId}");
+            $nameRow = $db->fetchFirstRow(
+                "SELECT name FROM {$tables['nodes_hierarchy']}" .
+                " WHERE id = {$otherTcaseId}");
+            $labelKey = $isSource
+                ? $labels[$typeId]['source'] : $labels[$typeId]['destination'];
+            $ext = (is_null($versionRow) || !isset($versionRow['tc_external_id']))
+                ? 0 : intval($versionRow['tc_external_id']);
+            $relations[] = [
+                'id' => intval($row['id']),
+                'relation_type' => $typeId,
+                'type_localized' => lang_get($labelKey),
+                'link_status' => intval($row['link_status'] ?? 1),
+                'is_source' => $isSource ? 1 : 0,
+                'related_tcase_id' => $otherTcaseId,
+                'related_tcversion_id' => $otherVersionId,
+                'related_tcase_external_id' => strval($ext),
+                'related_tcase_full_external_id' =>
+                    $prefix . $glue . $ext,
+                'related_tcase_name' =>
+                    is_null($nameRow) ? '' : strval($nameRow['name']),
+            ];
+        }
+    } catch (Exception $e) {
+        $relations = [];
+    }
+    return $relations;
+}
+
 // Live GitHub (or ITS) enrichment of the consolidated Linked Bugs list.
 // getIssue() performs a real network round-trip per bug, so this is the
 // SLOW part of tcDetails. The modern Execute Tests screen calls it in a
@@ -1053,6 +1132,9 @@ if ($action === 'tcDetails') {
     list($requirements, $requirementsEnabled) =
         execTestRequirements($db, $user, $tprojectId, $tcversionId);
 
+    // legacy exec_tc_relations.inc.tpl data (Refs #1152)
+    $relations = execTestRelations($db, $tprojectId, $tcversionId);
+
     // execution-time custom field INPUTS (Refs #791): rendered through the same
     // legacy helper as execSetResults.php (html_table_of_custom_field_inputs),
     // so the input names carry the exact 'custom_field_<type>_<id>_<tcaseId>'
@@ -1394,6 +1476,7 @@ $linkedBugs[$bid] = [
                 $prefix . $glue . ($ext > 0 ? $ext : ''),
         ],
         'steps' => $steps,
+        'relations' => $relations,
         'requirements' => $requirements,
         'requirements_enabled' => $requirementsEnabled,
         'exec_cfields_html' => $execCFieldsHtml,
