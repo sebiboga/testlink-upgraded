@@ -45,8 +45,8 @@ generation timestamp) and eleven panels:
 ## Actions
 
 * **Refresh** — reloads the report from the BFF.
-* **Export Markdown** — downloads `strategy-report-<project>.md`.
-* **Export HTML** — downloads a standalone `strategy-report-<project>.html`.
+* **Export Markdown** — downloads `test-strategy-<project_id>.md`.
+* **Export HTML** — downloads a standalone `test-strategy-<project_id>.html`.
 * **Export PDF** — opens the browser print dialog; choose *Save as PDF*. Print CSS
   hides the toolbar/header/footer and gives each panel a printed border.
 * **Print** — opens the same browser print dialog over the report.
