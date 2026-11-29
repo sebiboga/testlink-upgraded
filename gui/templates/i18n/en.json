@@ -14120,5 +14120,20 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
   "strat.exportPdf": "Export PDF",
   "strat.secAuthored": "10. Authored Test Strategy sections",
-  "strat.authoredEmpty": "No authored Test Strategy document for this project yet."
+  "strat.authoredEmpty": "No authored Test Strategy document for this project yet.",
+  "ts.maintAuthoredTitle": "Project-specific notes",
+  "ts.maintAuthoredHint": "Record how your project applies standards, upgrades and platform moves.",
+  "ts.maintTextLabel": "Maintainability & portability notes",
+  "ts.maintSave": "Save notes",
+  "ts.maintSaved": "Notes saved",
+  "ts.maintSaveError": "Could not save notes",
+  "ts.maintLoadError": "Could not load project notes",
+  "ts.maintNoRight": "Read-only",
+  "ts.maintNoRightBody": "You do not have permission to edit the test strategy for this project.",
+  "ts.maintNoProject": "No project selected",
+  "ts.maintUpdated": "Last updated",
+  "ts.maintBy": "by",
+  "ts.maintEmpty": "No notes have been saved for this project yet.",
+  "strat.secChapterNotes": "11. Authored chapter notes",
+  "strat.chapterNotesEmpty": "No authored chapter notes for this project yet."
 }

@@ -14120,5 +14120,20 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
   "strat.exportPdf": "Exportar PDF",
   "strat.secAuthored": "10. Secciones de la estrategia de pruebas redactadas",
-  "strat.authoredEmpty": "Aún no hay un documento de estrategia de pruebas redactado para este proyecto."
+  "strat.authoredEmpty": "Aún no hay un documento de estrategia de pruebas redactado para este proyecto.",
+  "ts.maintAuthoredTitle": "Notas específicas del proyecto",
+  "ts.maintAuthoredHint": "Registre cómo su proyecto aplica estándares, actualizaciones y cambios de plataforma.",
+  "ts.maintTextLabel": "Notas de mantenibilidad y portabilidad",
+  "ts.maintSave": "Guardar notas",
+  "ts.maintSaved": "Notas guardadas",
+  "ts.maintSaveError": "No se pudieron guardar las notas",
+  "ts.maintLoadError": "No se pudieron cargar las notas del proyecto",
+  "ts.maintNoRight": "Solo lectura",
+  "ts.maintNoRightBody": "No tiene permiso para editar la estrategia de pruebas de este proyecto.",
+  "ts.maintNoProject": "No hay ningún proyecto seleccionado",
+  "ts.maintUpdated": "Última actualización",
+  "ts.maintBy": "por",
+  "ts.maintEmpty": "Todavía no se han guardado notas para este proyecto.",
+  "strat.secChapterNotes": "11. Notas de capítulo redactadas",
+  "strat.chapterNotesEmpty": "Todavía no hay notas de capítulo redactadas para este proyecto."
 }

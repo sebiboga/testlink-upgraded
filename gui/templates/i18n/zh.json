@@ -14120,5 +14120,20 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
   "strat.exportPdf": "导出 PDF",
   "strat.secAuthored": "10. 已编写的测试策略章节",
-  "strat.authoredEmpty": "此项目尚无已编写的测试策略文档。"
+  "strat.authoredEmpty": "此项目尚无已编写的测试策略文档。",
+  "ts.maintAuthoredTitle": "项目专属备注",
+  "ts.maintAuthoredHint": "记录您的项目如何应用标准、升级和平台迁移。",
+  "ts.maintTextLabel": "可维护性与可移植性备注",
+  "ts.maintSave": "保存备注",
+  "ts.maintSaved": "备注已保存",
+  "ts.maintSaveError": "无法保存备注",
+  "ts.maintLoadError": "无法加载项目备注",
+  "ts.maintNoRight": "只读",
+  "ts.maintNoRightBody": "您没有权限编辑此项目的测试策略。",
+  "ts.maintNoProject": "未选择项目",
+  "ts.maintUpdated": "最后更新",
+  "ts.maintBy": "作者",
+  "ts.maintEmpty": "此项目尚未保存任何备注。",
+  "strat.secChapterNotes": "11. 已编写的章节备注",
+  "strat.chapterNotesEmpty": "此项目尚无已编写的章节备注。"
 }

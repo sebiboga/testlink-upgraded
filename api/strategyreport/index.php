@@ -43,7 +43,7 @@
  *
  * Contract: GET|HEAD ?action=init&tproject_id=P
  *   200 {status, code, context, scope, types, levels, environments, tooling,
- *        team, related, signals, authored}
+ *        team, related, signals, authored, chapters}
  *   400 invalid_request | 401 not_authenticated / session_expired
  *   403 no_right | 404 tproject_not_found
  *   405 method_not_allowed
@@ -136,6 +136,7 @@ $tbl = tlObjectWithDB::getDBTables(array(
     'platforms', 'keywords', 'req_specs', 'requirements', 'req_coverage',
     'cfield_testprojects', 'user_testproject_roles', 'roles', 'users',
     'issuetrackers', 'codetrackers', 'testproject_strategy_docs',
+    'testproject_strategy_chapters',
 ));
 
 // 1. resolve the project (opaque 404 when missing) BEFORE any right probe.
@@ -458,6 +459,41 @@ if ($canReadStrategyDocs) {
 }
 
 // ---------------------------------------------------------------------------
+// Authored chapter text (#2130): per-project notes written on the static
+// strategy chapter pages. Same read-right + table-probe pattern as the authored
+// document sections above; old databases simply contribute an empty list.
+// ---------------------------------------------------------------------------
+$chapters = array();
+if ($canReadStrategyDocs) {
+    $chapterTable = $tbl['testproject_strategy_chapters'];
+    $chapterTableRows = $db->get_recordset(
+        "SHOW TABLES LIKE '" . $db->prepare_string($chapterTable) . "'");
+    $chapterTableFound = false;
+    foreach ((array)$chapterTableRows as $tableRow) {
+        $tableNames = array_values((array)$tableRow);
+        if (isset($tableNames[0]) && (string)$tableNames[0] === $chapterTable) {
+            $chapterTableFound = true;
+            break;
+        }
+    }
+    if ($chapterTableFound) {
+        $rsChapters = $db->get_recordset(
+            'SELECT c.chapter_code, c.text, c.update_ts, c.creation_ts, u.login AS author' .
+            ' FROM ' . $chapterTable . ' c LEFT JOIN ' . $tbl['users'] . ' u ON u.id = c.author_id' .
+            ' WHERE c.testproject_id = ' . intval($tprojectId) .
+            ' ORDER BY c.chapter_code ASC');
+        foreach ((array)$rsChapters as $row) {
+            $chapters[] = array(
+                'code' => (string)($row['chapter_code'] ?? ''),
+                'text' => (string)($row['text'] ?? ''),
+                'author' => (string)($row['author'] ?? ''),
+                'updated' => (string)($row['update_ts'] ?? $row['creation_ts'] ?? ''),
+            );
+        }
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Signals: how many requirements are covered by at least one requirement
 // coverage link, and the automation readiness ratio.
 // ---------------------------------------------------------------------------
@@ -525,4 +561,5 @@ srOut(array(
         'automation_pct' => $automationPct,
     ),
     'authored' => $authored,
+    'chapters' => $chapters,
 ));

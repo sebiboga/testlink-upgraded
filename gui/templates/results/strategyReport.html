@@ -230,6 +230,11 @@ table.dataTable tbody td { font-size: 13px; color: #22242a; vertical-align: midd
     <ul id="authoredBody" class="crit"></ul>
   </div>
 
+  <div class="panel" id="chapterNotesPanel">
+    <h3><i class="fa fa-pen-to-square"></i><span data-i18n="strat.secChapterNotes">11. Authored chapter notes</span></h3>
+    <ul id="chapterNotesBody" class="crit"></ul>
+  </div>
+
 </div>
 
 <div class="footer"><span data-i18n="footers.strategyReport"></span><span id="localeSwitcher"></span></div>
@@ -306,9 +311,28 @@ function renderAuthored(docs) {
   $('#authoredBody').html(html);
 }
 
+function chapterTitle(code) {
+  var map = { maintainability: 'ts.chapterMaintainability' };
+  return TLi18n.t(map[code] || code);
+}
+
+function renderChapterNotes(chapters) {
+  var html = '';
+  $.each(chapters || [], function (i, ch) {
+    if (String(ch.text || '') === '') { return; }
+    html += '<li><b>' + esc(chapterTitle(ch.code)) + '</b> &middot; '
+      + esc(TLi18n.t('sdoc.colAuthor')) + ': ' + esc(ch.author || '-')
+      + ' &middot; ' + esc(TLi18n.t('sdoc.colUpdated')) + ': ' + esc(ch.updated || '-') + '</li>';
+    html += '<li>' + esc(ch.text).replace(/\r?\n/g, '<br>') + '</li>';
+  });
+  if (html === '') { html = '<li>' + esc(TLi18n.t('strat.chapterNotesEmpty')) + '</li>'; }
+  $('#chapterNotesBody').html(html);
+}
+
 function renderDoc(d) {
   var ctx = d.context, sc = d.scope, ty = d.types, sig = d.signals;
   renderAuthored(d.authored || []);
+  renderChapterNotes(d.chapters || []);
 
   $('#docTitle').text(ctx.name || ('#' + ctx.project_id));
   $('#docPrefix').text(ctx.prefix || '\u2014');
@@ -723,6 +747,21 @@ function buildMarkdown() {
         L.push('- **' + TLi18n.t('sdoc.sec_' + key) + '**: ' + String(value).replace(/\r?\n/g, ' '));
       }
     });
+  });
+  L.push('');
+  L.push('## ' + TLi18n.t('strat.secChapterNotes'));
+  var chapters = (d.chapters || []).filter(function (ch) {
+    return String(ch.text || '') !== '';
+  });
+  if (chapters.length === 0) {
+    L.push('- ' + TLi18n.t('strat.chapterNotesEmpty'));
+  }
+  $.each(chapters, function (i, ch) {
+    L.push('');
+    L.push('### ' + mdLine(chapterTitle(ch.code)));
+    L.push('- ' + TLi18n.t('sdoc.colAuthor') + ': ' + (mdLine(ch.author) || '-'));
+    L.push('- ' + TLi18n.t('sdoc.colUpdated') + ': ' + (mdLine(ch.updated) || '-'));
+    L.push(String(ch.text).replace(/\r?\n/g, ' '));
   });
   L.push('');
   return L.join('\r\n');

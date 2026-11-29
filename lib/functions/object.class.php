@@ -303,6 +303,7 @@ abstract class tlObject implements iSerialization
                     'tc_webhooks',
                     'tc_solr_config',
                     'testproject_strategy_docs',
+                    'testproject_strategy_chapters',
                     'test_closure',
                     'lessons_learned',
                     'role_rights',

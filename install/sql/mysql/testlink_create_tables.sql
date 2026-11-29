@@ -672,6 +672,24 @@ CREATE TABLE /*prefix*/testproject_strategy_docs (
 
 
 # ---------------------------------------------------------------------------
+# Authored Test Strategy chapter text - project-scoped notes for the static
+# strategy chapters (Refs #2130). 1.9.20 ships no chapter authoring at all.
+# ---------------------------------------------------------------------------
+CREATE TABLE /*prefix*/testproject_strategy_chapters (
+  `id` int(10) unsigned NOT NULL auto_increment,
+  `testproject_id` int(10) unsigned NOT NULL default '0',
+  `chapter_code` varchar(64) NOT NULL default '',
+  `text` text,
+  `author_id` int(10) unsigned default NULL,
+  `creation_ts` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `update_ts` datetime default NULL,
+  PRIMARY KEY  (`id`),
+  UNIQUE KEY `uq_schapter_project_code` (`testproject_id`,`chapter_code`),
+  KEY `idx_schapter_project` (`testproject_id`)
+) DEFAULT CHARSET=utf8;
+
+
+# ---------------------------------------------------------------------------
 # Exploratory Testing Sessions - project-scoped registry of exploratory
 # sessions / test charters (Refs #1934 / #1071). Net-new module: 1.9.20 has
 # no exploratory-testing entity at all.
