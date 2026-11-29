@@ -49970,3 +49970,6 @@ Refs #1960. Re-verification of the already-committed screen/BFF plus the three d
 
 ### Issue #2099 erratum (key count)
 - Correction to 2099.i18n above: the client bundles contain 71 `tkc.*` keys plus `footers.tcKeywordCoverage` (72 keys total), not 72 `tkc.*` keys plus footer. All gates still PASS; docs, wiki, CHANGELOG and ledger now use the corrected count.
+
+### Issue #2099 bug-tracking addendum
+- Bug #2100 was filed with the `bug` label for the pre-fix BFF `IN (?,?,...)` SQL error (MariaDB 1064 / two DATABASE ERROR rows), fixed by integer-only ID list assembly and verified error-free; issue closed as completed.

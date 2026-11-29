@@ -53,4 +53,5 @@ Security: `bffSameOriginGuard()` + `bffEnforceSession()`, integer-only IDs, `htm
 - BFF contract verified for `projects`, `init`, `report`, `detail`, HEAD, anonymous 401, role-3 403, invalid 400, unknown project 404, unknown tcversion 404 and POST 403/405.
 - Browser-verified EN/RO: ASIDE launcher, normal/filtered/detail/CSV/refresh/close states, DataTables search, empty filters, anonymous redirect and role-3 no-right card.
 - Suite `Issue #2099`: BFF contract, metrics, filters, browser states, modal, CSV, RO locale, permissions, errors, i18n and Event Viewer all PASS; suite gate reports 34 PASS / 0 FAIL / 0 SKIP.
+- Bug #2100 (initial BFF SQL emitted literal `?` placeholders in an `IN (...)` clause, causing MariaDB 1064 and two DATABASE ERROR rows) was filed with the `bug` label, fixed by integer-only ID list assembly, browser-reverified and closed.
 - PHP lint, JSON validation, i18n coverage and suite gates pass. Event Viewer has 0 new Error/Warning rows after all tests.
