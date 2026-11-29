@@ -13,6 +13,16 @@ header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
+set_exception_handler(function ($e) {
+    if (!headers_sent()) {
+        header('Content-Type: application/json; charset=utf-8');
+        http_response_code(500);
+    }
+    echo json_encode(array('status' => 'error', 'code' => 'internal_error',
+                           'message' => 'internal_error'));
+    exit;
+});
+
 function rmOut($payload, $code = null)
 {
     if ($code !== null) {
@@ -222,7 +232,8 @@ $sql = "SELECT m.id AS milestone_id, m.name AS milestone_name, " .
        "FROM {$tbl['milestones']} m " .
        "JOIN {$tbl['testplan_tcversions']} tpt ON tpt.testplan_id = m.testplan_id " .
        "JOIN {$tbl['tcversions']} tv ON tv.id = tpt.tcversion_id " .
-       "JOIN {$tbl['nodes_hierarchy']} tcn ON tcn.id = tv.parent_id " .
+       "JOIN {$tbl['nodes_hierarchy']} tvh ON tvh.id = tv.id " .
+       "JOIN {$tbl['nodes_hierarchy']} tcn ON tcn.id = tvh.parent_id " .
        "JOIN {$tbl['req_coverage']} rc ON rc.tcversion_id = tv.id AND rc.is_active = 1 " .
        "JOIN {$tbl['requirements']} r ON r.id = rc.req_id " .
        "JOIN {$tbl['nodes_hierarchy']} rn ON rn.id = r.id " .
