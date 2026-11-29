@@ -20,13 +20,14 @@ strategy-document read right (`mgt_view_tc` OR `mgt_modify_tc`).
 **Tracking issue:** [#1925](https://github.com/sebiboga/testlink-upgraded/issues/1925)
 (enhancement [#1061](https://github.com/sebiboga/testlink-upgraded/issues/1061)).
 Authored-section aggregation and PDF export: [#2101](https://github.com/sebiboga/testlink-upgraded/issues/2101).
+Chapter-note authoring/aggregation for Maintainability & Portability: [#2130](https://github.com/sebiboga/testlink-upgraded/issues/2130).
 
 ---
 
 ## Overview
 
 The screen is a single report document with a context header (project name + prefix +
-generation timestamp) and eleven panels:
+generation timestamp) and eleven numbered panels:
 
 | # | Panel | Content |
 |---|---|---|
@@ -41,6 +42,7 @@ generation timestamp) and eleven panels:
 | 8 | **Related test plans & artifacts** | DataTable: plan id, name, active state |
 | 9 | **Assumptions, constraints & dependencies** | static, project-generic assumptions list |
 | 10 | **Authored Test Strategy sections** | documents authored in the strategy-document editor, with name/version/author/updated and the nine section texts copied verbatim from `testproject_strategy_docs` |
+| 11 | **Authored chapter notes** | text authored in the Maintainability & Portability chapter editor, with author and updated timestamp from `testproject_strategy_chapters` |
 
 ## Actions
 
@@ -66,15 +68,25 @@ report access itself is unchanged. A project with no authored documents shows th
 localized empty state. The same documents are appended to the Markdown export after
 section 9, so HTML export carries them too.
 
+Panel 11 is populated by the additive `chapters[]` array from the same BFF. It reads
+`testproject_strategy_chapters` for the addressed project (again with a lazy-table
+probe) and returns `code`, `text`, `author` and `updated`; an older database with no
+table yields `[]`. Chapter 28 is authored on the existing
+`gui/templates/strategy/nfrMaintainability.html` screen through
+`api/strategychapter/index.php`, which enforces the same strategy-document read/write
+right and stores text per test project. Panel 11 and its Markdown section are printed
+by the existing PDF path.
+
 ## BFF contract
 
 `GET|HEAD api/strategyreport/index.php?action=init&tproject_id=<id>`
 
 Success (`200`): `{ status, code: "ok", context, scope, types, levels[],
 environments[], tooling {issue_trackers[], code_trackers[]}, team[], related
-{test_plans[]}, signals {covered_requirements, automation_pct}, authored[] }`.
+{test_plans[]}, signals {covered_requirements, automation_pct}, authored[], chapters[] }`.
 Each `authored[]` entry is `{ id, name, status, version, author, updated, sections:
-{objectives, scope, exit_criteria, ...} }`.
+{objectives, scope, exit_criteria, ...} }`; each `chapters[]` entry is
+`{ code, text, author, updated }`.
 
 Error codes: `400 invalid_request` (missing/invalid `tproject_id`, unknown action),
 `401 not_authenticated`, `403 no_right` (no `testplan_metrics` on the project),
@@ -90,13 +102,17 @@ positive integers. `action` defaults to `init`.
 * Tracker not configured → *None configured* text.
 * No team rows → DataTable empty message.
 * No authored documents → "No authored Test Strategy document for this project yet."
+* No chapter notes → localized panel 11 empty state.
 
 ## i18n
 
-86 + 7 + 3 `strat.*` keys and `footers.strategyReport` in **all 10** client bundles
+98 `strat.*` keys and `footers.strategyReport` in **all 10** client bundles
 (validated with `ai/verify_i18n_coverage.sh`, 9/9 PASS), plus
 `$TLS_link_report_strategy_report` in all 19 server locale bundles. No hardcoded
-strings. Panel headings reuse the existing `sdoc.sec_*` keys.
+strings. Panel headings use `strat.sec*` keys while authored-document section labels
+reuse `sdoc.sec_*`; the 15 keys added for
+#2130 (13 `ts.maint*`, `strat.secChapterNotes`, `strat.chapterNotesEmpty`) are present
+in every bundle.
 
 ## Wiring
 
@@ -110,3 +126,6 @@ strings. Panel headings reuse the existing `sdoc.sec_*` keys.
 
 Root cause, approach, rejected alternatives and verification details for #2101:
 [`Bugfix-Issue-2101-Test-Strategy-Report-Authored-Sections-PDF.md`](Bugfix-Issue-2101-Test-Strategy-Report-Authored-Sections-PDF.md).
+
+Same details for the chapter-note editor and report panel 11 (#2130):
+[`Bugfix-Issue-2130-Authored-Maintainability-Chapter.md`](Bugfix-Issue-2130-Authored-Maintainability-Chapter.md).
