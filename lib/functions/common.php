@@ -2842,6 +2842,10 @@ function getActions(&$gui,$baseURL) {
   $actions->platformDivergence =
     "/gui/templates/results/platformDivergence.html?{$ctx}";
 
+  // Refs #2099: Test Case Keyword Coverage (net-new project report).
+  $actions->tcKeywordCoverage =
+    "/gui/templates/results/tcKeywordCoverage.html?{$ctx}";
+
   // Refs #1984: Test Plan Estimated vs Actual Execution Effort report
   // (net-new screen). TestLink stores the per-version estimate and the actual
   // run duration but no screen ever compares them; this answers "which

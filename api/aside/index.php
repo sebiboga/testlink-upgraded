@@ -422,6 +422,10 @@ if ($tplan_id > 0) {
                 // Refs #2097: conflicting latest results across plan platforms.
                 $hrefR = '/gui/templates/results/platformDivergence.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_tc_keyword_coverage') {
+                // Refs #2099: designed test cases with/without design keywords.
+                $hrefR = '/gui/templates/results/tcKeywordCoverage.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_effort') {
                 // Refs #1984: Test Plan Estimated vs Actual Execution Effort
                 // (which tests run over budget, and how far off the estimate).

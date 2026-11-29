@@ -962,6 +962,15 @@ $tlCfg->reports_list['platform_divergence'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2099: Test Case Keyword Coverage (net-new project report). Shows which
+// designed test cases carry keywords and which ones are still untagged.
+$tlCfg->reports_list['tc_keyword_coverage'] = array(
+	'title' => 'link_report_tc_keyword_coverage',
+	'url' => 'gui/templates/results/tcKeywordCoverage.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Add custom configuration
 clearstatcache();
 $f2inc = TL_ABS_PATH . 'cfg/custom_reports.cfg.php';
