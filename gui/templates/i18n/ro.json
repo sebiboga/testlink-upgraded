@@ -14120,5 +14120,9 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Acoperirea cu cuvinte cheie a cazurilor de test",
   "strat.exportPdf": "Exportă PDF",
   "strat.secAuthored": "10. Secțiuni redactate ale strategiei de testare",
-  "strat.authoredEmpty": "Nu există încă un document de strategie de testare redactat pentru acest proiect."
+  "strat.authoredEmpty": "Nu există încă un document de strategie de testare redactat pentru acest proiect.",
+  "exe.requirements": "Cerințe legate",
+  "exe.reqClickToOpen": "Faceți clic pentru a deschide",
+  "exe.reqVersion": "Versiune",
+  "exe.reqStatus": "Stare"
 }

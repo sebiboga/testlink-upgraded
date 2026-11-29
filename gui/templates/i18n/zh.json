@@ -14120,5 +14120,9 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
   "strat.exportPdf": "导出 PDF",
   "strat.secAuthored": "10. 已编写的测试策略章节",
-  "strat.authoredEmpty": "此项目尚无已编写的测试策略文档。"
+  "strat.authoredEmpty": "此项目尚无已编写的测试策略文档。",
+  "exe.requirements": "关联需求",
+  "exe.reqClickToOpen": "点击打开",
+  "exe.reqVersion": "版本",
+  "exe.reqStatus": "状态"
 }

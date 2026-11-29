@@ -14120,5 +14120,9 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
   "strat.exportPdf": "Экспорт PDF",
   "strat.secAuthored": "10. Разделы составленной стратегии тестирования",
-  "strat.authoredEmpty": "Для этого проекта ещё нет составленного документа стратегии тестирования."
+  "strat.authoredEmpty": "Для этого проекта ещё нет составленного документа стратегии тестирования.",
+  "exe.requirements": "Связанные требования",
+  "exe.reqClickToOpen": "Щёлкните, чтобы открыть",
+  "exe.reqVersion": "Версия",
+  "exe.reqStatus": "Статус"
 }

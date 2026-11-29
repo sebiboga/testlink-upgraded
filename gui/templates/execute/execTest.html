@@ -46,6 +46,12 @@ table.tc-list tbody tr.selected { background: #d9f3f1; box-shadow: inset 3px 0 0
 .desc-block { margin-bottom: 12px; }
 .desc-label { font-size: 11px; font-weight: 700; color: #22242a; text-transform: uppercase; letter-spacing: .5px; margin-bottom: 3px; }
 .desc-box { border: 1px solid #eee; border-radius: 6px; background: #fafafa; padding: 8px 12px; font-size: 13px; color: #333; white-space: pre-wrap; }
+.reqs-box { white-space: normal; }
+.req-item { padding: 2px 0; }
+.req-spec { color: #666; font-weight: 600; }
+.req-linked { color: #2563eb; text-decoration: none; }
+.req-linked:hover { text-decoration: underline; }
+.req-status { color: #888; font-size: 11.5px; margin-left: 6px; }
 .exec-cf-block .cf-inputs { border: 1px solid #eee; border-radius: 6px; background: #fafafa; padding: 8px 12px; font-size: 13px; color: #333; }
 .exec-cf-block table { border-collapse: collapse; margin: 0; }
 .exec-cf-block table tr td { padding: 4px 8px 4px 0; vertical-align: middle; }
@@ -409,6 +415,12 @@ function openExport() {
     + '&tsuite_id=0'
     + '&tcversionSet=' + encodeURIComponent(ids.join(','));
   window.open(url, '_blank', 'width=860,height=680');
+}
+
+function openReqWindow(requirementId) {
+  window.open('/gui/templates/requirements/reqView.html?id=' + requirementId
+    + '&tproject_id=' + ctx.tprojectId, 'Requirement',
+    'width=800,height=600,resizable=yes,scrollbars=yes');
 }
 
 function resetSelection() {
@@ -936,6 +948,26 @@ function renderForm() {
   if (v.preconditions) {
     h += '<div class="desc-block"><div class="desc-label">' + esc(TLi18n.t('exe.preconditions'))
       + '</div><div class="desc-box">' + esc(v.preconditions) + '</div></div>';
+  }
+
+  if (current.requirements_enabled && (current.requirements || []).length > 0) {
+    h += '<div class="desc-block"><div class="desc-label">'
+      + esc(TLi18n.t('exe.requirements')) + '</div><div class="desc-box reqs-box">';
+    current.requirements.forEach(function (rq) {
+      var reqId = Number(rq.id) || 0;
+      h += '<div class="req-item">'
+        + (rq.req_spec_title
+            ? '<span class="req-spec">' + esc(rq.req_spec_title) + ' : </span>' : '')
+        + '<a href="javascript:void(0)" class="req-linked"'
+        + ' onclick="openReqWindow(' + reqId + ');return false;"'
+        + ' title="' + esc(TLi18n.t('exe.reqClickToOpen')) + '">'
+        + esc(rq.req_doc_id) + ' : ' + esc(rq.title)
+        + ' [' + esc(TLi18n.t('exe.reqVersion')) + ' ' + esc(rq.version) + ']</a>'
+        + (rq.status ? '<span class="req-status">'
+            + esc(TLi18n.t('exe.reqStatus')) + ' ' + esc(rq.status) + '</span>' : '')
+        + '</div>';
+    });
+    h += '</div></div>';
   }
 
   // execution-time custom fields (Refs #791): the BFF returns the legacy-rendered

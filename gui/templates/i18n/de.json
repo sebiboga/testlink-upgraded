@@ -14120,5 +14120,9 @@
   "footers.tcKeywordCoverage": "TestLink 2.0.1 - Test Case Keyword Coverage",
   "strat.exportPdf": "PDF exportieren",
   "strat.secAuthored": "10. Verfasste Teststrategie-Abschnitte",
-  "strat.authoredEmpty": "Für dieses Projekt ist noch kein verfasstes Teststrategie-Dokument vorhanden."
+  "strat.authoredEmpty": "Für dieses Projekt ist noch kein verfasstes Teststrategie-Dokument vorhanden.",
+  "exe.requirements": "Verknupfte Anforderungen",
+  "exe.reqClickToOpen": "Klicken zum Öffnen",
+  "exe.reqVersion": "Version",
+  "exe.reqStatus": "Status"
 }

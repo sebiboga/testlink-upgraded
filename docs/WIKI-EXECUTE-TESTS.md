@@ -332,3 +332,39 @@ Viewer clean (no new Error/Warning rows).
 Screenshots: `docs/screenshots/issue-793-save-and-next-before.png` (before,
 only Save execution + Reset) and `docs/screenshots/issue-793-save-and-next-after.png`
 (after, four-button save row).
+
+## Linked Requirements section restored (Gap #1151, Refs #1151)
+
+Legacy `gui/templates/dashio/execute/include/exec_test_spec.inc.tpl:171-188`
+rendered a **Requirements** table inside the test-case spec area of the Set
+Results screen: spec name, `req_doc_id : title [Version N]`, a
+`openLinkedReqWindow()` link and the requirement version. The 2.0.1 Execute
+Tests detail panel had no such block and `api/execute/index.php?action=tcDetails`
+never queried `req_coverage`.
+
+**Implementation:** the BFF now exposes `requirements` and
+`requirements_enabled` in `tcDetails`. `execTestRequirements()` joins active
+`req_coverage` rows for the version to `requirements`, `req_versions`,
+`req_specs` and `nodes_hierarchy`, ordered by `req_doc_id`, and is gated by the
+project's `requirementsEnabled` option plus `mgt_view_req` (same contract as
+`api/execsetresults/index.php`'s requirements helper). Each row carries `id`,
+`req_doc_id`, `title`, `version`, `status` and `req_spec_title`. The detail
+panel renders a Dashio `LINKED REQUIREMENTS` card after SUMMARY/PRECONDITIONS
+when the project has requirements and at least one active link; each row shows
+the spec, the version, the raw status code and a clickable
+`req_doc_id : title [Version N]`. Clicking opens the modern
+`requirements/reqView.html?id=<id>&tproject_id=<project>` popup (the legacy
+`openLinkedReqWindow` helper no longer exists). Four new labels
+(`exe.requirements`, `exe.reqClickToOpen`, `exe.reqVersion`, `exe.reqStatus`)
+were added to all 10 client bundles using existing translated strings.
+
+**Verification (suite `Task — Issue #1151`, PASS):** fixture project EXET1151
+(id 10), plan 18, build 1, Case A1 (tc 12 / version 13) with two active links
+(`EXT-REQ-1` status V, `EXT-REQ-2` status D). BFF answered HTTP 200 with two
+rows; the panel rendered both links with `Click to open` tooltips; clicking
+`EXT-REQ-1` opened `reqView.html?id=21&tproject_id=10` showing IDENTIFIER
+`EXT-REQ-1`, STATUS `Valid`, COVERAGE 100% (1/1). Case A2 (no links) rendered
+no block. Sibling `execSetResults.html` regression unchanged. Console had no
+feature errors, Event Viewer had only informational rows. `php -l`,
+`node --check`, all 10 i18n bundles via `json.tool` and
+`ai/verify_i18n_coverage.sh` (9/9 PASS) clean.
