@@ -1,9 +1,10 @@
 # Test Strategy Report — Modernized Screen
 
 A net-new, project-scoped **Test Strategy Report**: a generated strategy document
-assembled entirely from the project's existing artifacts (scope, test types &
-levels, environments, tooling, team, related plans and computed readiness), rendered
-in the Dashio look & feel and exportable to Markdown, HTML or paper.
+assembled from the project's existing artifacts (scope, test types & levels,
+environments, tooling, team, related plans, computed readiness and project-authored
+strategy sections), rendered in the Dashio look & feel and exportable to Markdown,
+HTML, PDF (browser print) or paper.
 
 1.9.20 shipped only a *static* Test Strategy reference hub (the `strategy/*.html`
 chapters) — it never generated a project-specific strategy document. This screen is
@@ -14,16 +15,18 @@ by a plain-PHP REST BFF.
 **URL:** `gui/templates/results/strategyReport.html?tproject_id=<id>[&tplan_id=<id>]`
 **BFF API:** `api/strategyreport/index.php?action=init&tproject_id=<id>`
 **Rights:** `testplan_metrics` on the **owning** project (opaque 404 for a missing
-project, before the right probe).
+project, before the right probe). Authored sections additionally require the
+strategy-document read right (`mgt_view_tc` OR `mgt_modify_tc`).
 **Tracking issue:** [#1925](https://github.com/sebiboga/testlink-upgraded/issues/1925)
 (enhancement [#1061](https://github.com/sebiboga/testlink-upgraded/issues/1061)).
+Authored-section aggregation and PDF export: [#2101](https://github.com/sebiboga/testlink-upgraded/issues/2101).
 
 ---
 
 ## Overview
 
 The screen is a single report document with a context header (project name + prefix +
-generation timestamp) and ten panels:
+generation timestamp) and eleven panels:
 
 | # | Panel | Content |
 |---|---|---|
@@ -37,16 +40,31 @@ generation timestamp) and ten panels:
 | 7 | **Team & responsibilities** | DataTable: login, name, project-role, derived from `user_testproject_roles` |
 | 8 | **Related test plans & artifacts** | DataTable: plan id, name, active state |
 | 9 | **Assumptions, constraints & dependencies** | static, project-generic assumptions list |
+| 10 | **Authored Test Strategy sections** | documents authored in the strategy-document editor, with name/version/author/updated and the nine section texts copied verbatim from `testproject_strategy_docs` |
 
 ## Actions
 
 * **Refresh** — reloads the report from the BFF.
 * **Export Markdown** — downloads `strategy-report-<project>.md`.
 * **Export HTML** — downloads a standalone `strategy-report-<project>.html`.
-* **Print** — opens the browser print dialog over the report.
+* **Export PDF** — opens the browser print dialog; choose *Save as PDF*. Print CSS
+  hides the toolbar/header/footer and gives each panel a printed border.
+* **Print** — opens the same browser print dialog over the report.
 * **Close** — returns to the previous page.
 * **Locale switcher** — header language selector (i18n via `TLi18n`, persisted per
   `?locale=` / `localStorage`).
+
+## Authored sections
+
+Panel 10 is populated by the additive `authored[]` payload from
+`api/strategyreport/index.php`. It reads the project's `testproject_strategy_docs`
+rows (with a lazy-table existence probe), decodes the JSON section blob into the same
+nine canonical keys used by `api/strategydoc/index.php`, and resolves author logins in
+one batched query. Without the strategy-document read right the array is empty, so the
+report never leaks authored text to a viewer who cannot open the document editor;
+report access itself is unchanged. A project with no authored documents shows the
+localized empty state. The same documents are appended to the Markdown export after
+section 9, so HTML export carries them too.
 
 ## BFF contract
 
@@ -54,7 +72,9 @@ generation timestamp) and ten panels:
 
 Success (`200`): `{ status, code: "ok", context, scope, types, levels[],
 environments[], tooling {issue_trackers[], code_trackers[]}, team[], related
-{test_plans[]}, signals {covered_requirements, automation_pct} }`.
+{test_plans[]}, signals {covered_requirements, automation_pct}, authored[] }`.
+Each `authored[]` entry is `{ id, name, status, version, author, updated, sections:
+{objectives, scope, exit_criteria, ...} }`.
 
 Error codes: `400 invalid_request` (missing/invalid `tproject_id`, unknown action),
 `401 not_authenticated`, `403 no_right` (no `testplan_metrics` on the project),
@@ -69,13 +89,14 @@ positive integers. `action` defaults to `init`.
 * Missing right → "insufficient rights" state card.
 * Tracker not configured → *None configured* text.
 * No team rows → DataTable empty message.
+* No authored documents → "No authored Test Strategy document for this project yet."
 
 ## i18n
 
-86 + 7 `strat.*` keys and `footers.strategyReport` in **all 10** client bundles
+86 + 7 + 3 `strat.*` keys and `footers.strategyReport` in **all 10** client bundles
 (validated with `ai/verify_i18n_coverage.sh`, 9/9 PASS), plus
 `$TLS_link_report_strategy_report` in all 19 server locale bundles. No hardcoded
-strings.
+strings. Panel headings reuse the existing `sdoc.sec_*` keys.
 
 ## Wiring
 
@@ -84,3 +105,8 @@ strings.
 * `api/aside/index.php` → Reports branch building the screen href with
   `tproject_id` + `tplan_id`.
 * `lib/functions/common.php` → `$actions->strategyReport`.
+
+## Fix documentation
+
+Root cause, approach, rejected alternatives and verification details for #2101:
+[`Bugfix-Issue-2101-Test-Strategy-Report-Authored-Sections-PDF.md`](Bugfix-Issue-2101-Test-Strategy-Report-Authored-Sections-PDF.md).
