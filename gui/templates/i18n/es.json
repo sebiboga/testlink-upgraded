@@ -14177,6 +14177,7 @@
   "rmst.verdict.overdue": "Overdue",
   "rmst.verdict.at_risk": "At risk",
   "rmst.verdict.uncovered": "Uncovered",
+  "rmst.verdict.not_run": "Not run",
   "rmst.contextTitle": "Report context",
   "rmst.ctxProject": "Test project",
   "rmst.ctxPlan": "Test plan",

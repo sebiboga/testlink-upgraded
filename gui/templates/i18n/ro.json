@@ -14177,6 +14177,7 @@
   "rmst.verdict.overdue": "Întârziat",
   "rmst.verdict.at_risk": "Risc",
   "rmst.verdict.uncovered": "Neacoperit",
+  "rmst.verdict.not_run": "Neexecutat",
   "rmst.contextTitle": "Contextul raportului",
   "rmst.ctxProject": "Proiect de test",
   "rmst.ctxPlan": "Plan de test",

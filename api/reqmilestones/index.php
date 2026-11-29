@@ -295,9 +295,9 @@ if (is_array($rawRows)) {
         }
         $execTs = (string)$raw['exec_ts'];
         $inside = false;
-        if ($execTs !== '' && $start !== '' && $target !== '') {
+        if ($execTs !== '') {
             $day = substr($execTs, 0, 10);
-            $inside = $day >= $start && $day <= $target;
+            $inside = ($start === '' || $day >= $start) && ($target === '' || $day <= $target);
         }
         if ($inside) {
             $status = strtolower((string)$raw['exec_status']);
