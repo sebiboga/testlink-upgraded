@@ -368,3 +368,46 @@ no block. Sibling `execSetResults.html` regression unchanged. Console had no
 feature errors, Event Viewer had only informational rows. `php -l`,
 `node --check`, all 10 i18n bundles via `json.tool` and
 `ai/verify_i18n_coverage.sh` (9/9 PASS) clean.
+
+## Test-case relations section restored (Gap #1152, Refs #1152)
+
+Legacy `gui/templates/dashio/execute/include/exec_test_spec.inc.tpl:88-94`
+included `exec_tc_relations.inc.tpl` in the test-case spec area whenever
+`$args_relations` was non-empty. That template rendered `id / type_localized`
+plus history, execution and design icons and the related case's
+`fullExternalID: name`; the data came from
+`testcase::getTCVersionRelations()` (`lib/functions/testcase.class.php:7997-8082`).
+The modern `execTest.html` detail panel had no such block and
+`api/execute/index.php?action=tcDetails` never queried `testcase_relations`.
+Before the fix, a fixture case with an open outgoing and a closed incoming
+relation produced a 200 BFF response with 16 keys but no `relations`, and no
+relations text in the DOM.
+
+**Implementation:** `execTestRelations()` in `api/execute/index.php` now reads
+`testcase_relations` rows where the executed tcversion is the source or
+destination (`ORDER BY id ASC`), skips relation types absent from
+`testcase_cfg->relations->type_labels`, picks the `source`/`destination` label
+from the executed version's perspective, resolves the other version's owning
+test case through `nodes_hierarchy`, and returns `id`, `relation_type`,
+`type_localized`, `link_status`, `is_source`, related tcase/tcversion ids,
+`related_tcase_external_id`, `related_tcase_full_external_id` (project prefix +
+glue + external id, as legacy `getPrefix` does) and `related_tcase_name`.
+`tcDetails` adds `relations` to its success payload. `renderRelationsHtml()` in
+`gui/templates/execute/execTest.html` renders a Dashio card between
+preconditions and linked requirements, with one row per relation and the three
+legacy actions: `execHistory.html`, `execSetResults.html` (current build and
+platform, `caller=exec_feature`) and `tcView.html`. All visible strings reuse
+the already-translated `esr.*` keys, so no locale bundle was changed.
+
+**Verification (suite `Task — Issue #1152`, PASS):** fixture REL1152 (project
+23 / plan 24 / build 4) with case A (26/27) → B (29/30) open `RELATED`, C
+(32/33) → A closed `BLOCKS_DEPENDS`, and an unconfigured type-99 row A → D
+(35/36). BFF returned exactly 2 configured relations for A (labels `is related
+to` and `depends on`, full ids `REL1-2`/`REL1-3`), 1 for B, 1 for C, and none
+for D. Browser snapshots showed the relations card with both rows on A, one
+row on B, no card on D; icon URLs were verified with a `window.open` spy.
+Screenshot: `docs/screenshots/issue-1152-exectest-relations.png`. Code review
+found and fixed the zero-`tc_external_id` full-id formatting edge case.
+`php -l`, inline JS `node --check`, `ai/verify_i18n_coverage.sh` and
+`TLU_REQUIRE_SUITE="Issue #1152" bash ai/verify_test_suites.sh` (34 PASS /
+0 FAIL) all passed; no new Error/Warning events were logged by the feature.
