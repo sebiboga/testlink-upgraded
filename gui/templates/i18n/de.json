@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "Erfassen Sie die projektspezifische Einleitung und den Hintergrund für die Teststrategie.",
   "ts.introNotesLabel": "Einleitungsnotizen",
   "ts.introNotesSave": "Notizen speichern",
-  "ts.introNotesTitle": "Projektspezifische Notizen"
+  "ts.introNotesTitle": "Projektspezifische Notizen",
+  "ts.maintAuthoredTitle": "Projektspezifische Notizen",
+  "ts.maintAuthoredHint": "Halten Sie fest, wie Ihr Projekt Standards, Upgrades und Plattformwechsel anwendet.",
+  "ts.maintTextLabel": "Notizen zu Wartbarkeit und Portabilität",
+  "ts.maintSave": "Notizen speichern",
+  "ts.maintSaved": "Notizen gespeichert",
+  "ts.maintSaveError": "Notizen konnten nicht gespeichert werden",
+  "ts.maintLoadError": "Projektnotizen konnten nicht geladen werden",
+  "ts.maintNoRight": "Nur Lesen",
+  "ts.maintNoRightBody": "Sie haben keine Berechtigung, die Teststrategie für dieses Projekt zu bearbeiten.",
+  "ts.maintNoProject": "Kein Projekt ausgewählt",
+  "ts.maintUpdated": "Zuletzt aktualisiert",
+  "ts.maintBy": "von",
+  "ts.maintEmpty": "Für dieses Projekt sind noch keine Notizen gespeichert."
 }

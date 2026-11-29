@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "Înregistrați introducerea și contextul specifice proiectului pentru Strategia de Testare.",
   "ts.introNotesLabel": "Note de introducere",
   "ts.introNotesSave": "Salvează notele",
-  "ts.introNotesTitle": "Note specifice proiectului"
+  "ts.introNotesTitle": "Note specifice proiectului",
+  "ts.maintAuthoredTitle": "Note specifice proiectului",
+  "ts.maintAuthoredHint": "Consemnați modul în care proiectul dumneavoastră aplică standardele, actualizările și schimbările de platformă.",
+  "ts.maintTextLabel": "Note privind mentenabilitatea și portabilitatea",
+  "ts.maintSave": "Salvează notele",
+  "ts.maintSaved": "Note salvate",
+  "ts.maintSaveError": "Notele nu au putut fi salvate",
+  "ts.maintLoadError": "Notele proiectului nu au putut fi încărcate",
+  "ts.maintNoRight": "Doar citire",
+  "ts.maintNoRightBody": "Nu aveți permisiunea de a edita strategia de testare pentru acest proiect.",
+  "ts.maintNoProject": "Niciun proiect selectat",
+  "ts.maintUpdated": "Ultima actualizare",
+  "ts.maintBy": "de",
+  "ts.maintEmpty": "Nu există încă note salvate pentru acest proiect."
 }

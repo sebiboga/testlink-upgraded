@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "Registre la introducción y el contexto específicos de su proyecto para la Estrategia de Pruebas.",
   "ts.introNotesLabel": "Notas de introducción",
   "ts.introNotesSave": "Guardar notas",
-  "ts.introNotesTitle": "Notas específicas del proyecto"
+  "ts.introNotesTitle": "Notas específicas del proyecto",
+  "ts.maintAuthoredTitle": "Notas específicas del proyecto",
+  "ts.maintAuthoredHint": "Registre cómo su proyecto aplica estándares, actualizaciones y cambios de plataforma.",
+  "ts.maintTextLabel": "Notas de mantenibilidad y portabilidad",
+  "ts.maintSave": "Guardar notas",
+  "ts.maintSaved": "Notas guardadas",
+  "ts.maintSaveError": "No se pudieron guardar las notas",
+  "ts.maintLoadError": "No se pudieron cargar las notas del proyecto",
+  "ts.maintNoRight": "Solo lectura",
+  "ts.maintNoRightBody": "No tiene permiso para editar la estrategia de pruebas de este proyecto.",
+  "ts.maintNoProject": "No hay ningún proyecto seleccionado",
+  "ts.maintUpdated": "Última actualización",
+  "ts.maintBy": "por",
+  "ts.maintEmpty": "Todavía no se han guardado notas para este proyecto."
 }

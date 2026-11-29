@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "テスト戦略のために、プロジェクト固有の導入と背景を記録します。",
   "ts.introNotesLabel": "導入メモ",
   "ts.introNotesSave": "メモを保存",
-  "ts.introNotesTitle": "プロジェクト固有のメモ"
+  "ts.introNotesTitle": "プロジェクト固有のメモ",
+  "ts.maintAuthoredTitle": "プロジェクト固有のメモ",
+  "ts.maintAuthoredHint": "標準、アップグレード、プラットフォーム移行を自プロジェクトでどう適用するか記録します。",
+  "ts.maintTextLabel": "保守性と移植性のメモ",
+  "ts.maintSave": "メモを保存",
+  "ts.maintSaved": "メモを保存しました",
+  "ts.maintSaveError": "メモを保存できませんでした",
+  "ts.maintLoadError": "プロジェクトのメモを読み込めませんでした",
+  "ts.maintNoRight": "読み取り専用",
+  "ts.maintNoRightBody": "このプロジェクトのテスト戦略を編集する権限がありません。",
+  "ts.maintNoProject": "プロジェクトが選択されていません",
+  "ts.maintUpdated": "最終更新",
+  "ts.maintBy": "作成者",
+  "ts.maintEmpty": "このプロジェクトにはまだメモが保存されていません。"
 }

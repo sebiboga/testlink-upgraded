@@ -1,0 +1,31 @@
+# Required i18n keys — checked by ai/verify_i18n_coverage.sh.
+#
+# Every non-comment line below must be present as a non-empty string in en.json
+# AND in every locale bundle. Blank lines and lines starting with # are ignored.
+#
+# WHY THIS FILE EXISTS — issue #2131. Commit f21665fb7 (#2130) added the 15 keys
+# below to all 10 bundles; commit a021fc580 (#1151) rewrote the tail of every
+# bundle and removed them again. The coverage gate compared the nine translated
+# bundles against en.json — the reference had lost the same keys, so all counts
+# stayed equal and the gate reported 9/9 PASS. Pinning keys in this manifest
+# makes a reference-level deletion fail the gate.
+#
+# Append keys here whenever a screen or fix must never silently lose its labels.
+# Keep the list small: it is a guardrail for known regressions, not a duplicate
+# of the ~14k keys already in en.json.
+
+ts.maintAuthoredTitle
+ts.maintAuthoredHint
+ts.maintTextLabel
+ts.maintSave
+ts.maintSaved
+ts.maintSaveError
+ts.maintLoadError
+ts.maintNoRight
+ts.maintNoRightBody
+ts.maintNoProject
+ts.maintUpdated
+ts.maintBy
+ts.maintEmpty
+strat.secChapterNotes
+strat.chapterNotesEmpty

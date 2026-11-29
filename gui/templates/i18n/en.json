@@ -14143,5 +14143,18 @@
   "ts.introNotesHint": "Record your project's introduction and background for the Test Strategy.",
   "ts.introNotesLabel": "Introduction notes",
   "ts.introNotesSave": "Save notes",
-  "ts.introNotesTitle": "Project-specific notes"
+  "ts.introNotesTitle": "Project-specific notes",
+  "ts.maintAuthoredTitle": "Project-specific notes",
+  "ts.maintAuthoredHint": "Record how your project applies standards, upgrades and platform moves.",
+  "ts.maintTextLabel": "Maintainability & portability notes",
+  "ts.maintSave": "Save notes",
+  "ts.maintSaved": "Notes saved",
+  "ts.maintSaveError": "Could not save notes",
+  "ts.maintLoadError": "Could not load project notes",
+  "ts.maintNoRight": "Read-only",
+  "ts.maintNoRightBody": "You do not have permission to edit the test strategy for this project.",
+  "ts.maintNoProject": "No project selected",
+  "ts.maintUpdated": "Last updated",
+  "ts.maintBy": "by",
+  "ts.maintEmpty": "No notes have been saved for this project yet."
 }
