@@ -1010,6 +1010,12 @@ function renderForm() {
     h += '<div class="desc-block"><div class="desc-label">' + esc(TLi18n.t('exe.preconditions'))
       + '</div><div class="desc-box">' + esc(v.preconditions) + '</div></div>';
   }
+  if ((current.keywords || []).length > 0) {
+    h += '<div class="desc-block"><div class="desc-label">' + esc(TLi18n.t('exe.keywords'))
+      + '</div><div class="desc-box">' + current.keywords.map(function (kw) {
+        return esc(kw.keyword);
+      }).join(', ') + '</div></div>';
+  }
 
   h += renderRelationsHtml();
 

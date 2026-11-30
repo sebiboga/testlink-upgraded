@@ -14130,6 +14130,7 @@
   "strat.secAuthored": "10. Authored Test Strategy sections",
   "strat.authoredEmpty": "No authored Test Strategy document for this project yet.",
   "exe.requirements": "Linked requirements",
+  "exe.keywords": "Keywords",
   "exe.reqClickToOpen": "Click to open",
   "exe.reqVersion": "Version",
   "exe.reqStatus": "Status",

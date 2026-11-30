@@ -14130,6 +14130,7 @@
   "strat.secAuthored": "10. 已编写的测试策略章节",
   "strat.authoredEmpty": "此项目尚无已编写的测试策略文档。",
   "exe.requirements": "关联需求",
+  "exe.keywords": "关键词",
   "exe.reqClickToOpen": "点击打开",
   "exe.reqVersion": "版本",
   "exe.reqStatus": "状态",

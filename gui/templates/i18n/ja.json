@@ -14130,6 +14130,7 @@
   "strat.secAuthored": "10. 作成されたテスト戦略のセクション",
   "strat.authoredEmpty": "このプロジェクトには作成されたテスト戦略ドキュメントがありません。",
   "exe.requirements": "リンクされた要件",
+  "exe.keywords": "キーワード",
   "exe.reqClickToOpen": "クリックして開く",
   "exe.reqVersion": "バージョン",
   "exe.reqStatus": "ステータス",

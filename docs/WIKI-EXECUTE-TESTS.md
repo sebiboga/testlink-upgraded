@@ -411,3 +411,39 @@ found and fixed the zero-`tc_external_id` full-id formatting edge case.
 `php -l`, inline JS `node --check`, `ai/verify_i18n_coverage.sh` and
 `TLU_REQUIRE_SUITE="Issue #1152" bash ai/verify_test_suites.sh` (34 PASS /
 0 FAIL) all passed; no new Error/Warning events were logged by the feature.
+
+## Keywords section restored in Execute Tests (Gap #1153, Refs #1153)
+
+Legacy `gui/templates/dashio/execute/include/exec_test_spec.inc.tpl:156-165`
+printed a bold `keywords` label followed by the comma-separated names from
+`args_keywords` (fed by `exec_show_tc_exec.inc.tpl:508`, `args_keywords=$gui->kw`).
+The keywords are test-case-version-scoped through `testcase_keywords` and are
+read by `testcase::get_keywords()` / `get_keywords_map()`
+(`lib/functions/testcase.class.php:3575`, `:3643`). The modern
+`execTest.html` detail panel and `api/execute/index.php?action=tcDetails` had
+no keyword path at all: before the fix a 200 tcDetails response had no
+`keywords` key and the browser snapshot showed SUMMARY only.
+
+**Implementation:** `api/execute/index.php` now calls
+`get_keywords_map($tcaseId, $tcversionId, ['output' => 'kwfull'])` inside the
+existing rights-guarded `tcDetails` handler and adds a `keywords` array of
+`{id, keyword}` to the success payload; null/empty/error results degrade to
+`[]`. `renderForm()` in `gui/templates/execute/execTest.html` renders a Dashio
+`desc-block` between PRECONDITIONS and relations when the array is non-empty,
+with each name HTML-escaped and joined by `, ` as in the legacy template. The
+new `exe.keywords` label was added to all 10 locale bundles.
+
+**Verification (suite `Task — Issue #1153`, PASS):** fixture project 1 / plan 2 /
+build 7 with case 4 v1 `smoke, regression`, v2 `smoke, version-two-only`, plus
+untagged case 7. BFF payloads were `["smoke","regression"]`,
+`["smoke","version-two-only"]` and `[]`; browser snapshots showed the
+localized `KEYWORDS` row on both versions (including after the version-switch
+confirmation dialog), no row on the untagged case, and nothing lost from the
+summary/steps/execution form. `php -l`, extracted inline JS `node --check`,
+`python3 -m json.tool` on all 10 bundles, `bash ai/verify_i18n_coverage.sh`
+(9/9 PASS, 0 missing) and `TLU_REQUIRE_SUITE="Issue #1153" bash
+ai/verify_test_suites.sh` (34 PASS / 0 FAIL) all passed. Browser console had no
+feature errors and the Event Viewer held only the informational login AUDIT
+row. Code review APPROVE.
+
+Screenshot: `docs/screenshots/issue-1153-exectest-keywords.png`.

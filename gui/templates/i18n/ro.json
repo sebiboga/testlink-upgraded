@@ -14130,6 +14130,7 @@
   "strat.secAuthored": "10. Secțiuni redactate ale strategiei de testare",
   "strat.authoredEmpty": "Nu există încă un document de strategie de testare redactat pentru acest proiect.",
   "exe.requirements": "Cerințe legate",
+  "exe.keywords": "Cuvinte cheie",
   "exe.reqClickToOpen": "Faceți clic pentru a deschide",
   "exe.reqVersion": "Versiune",
   "exe.reqStatus": "Stare",

@@ -1132,6 +1132,22 @@ if ($action === 'tcDetails') {
     list($requirements, $requirementsEnabled) =
         execTestRequirements($db, $user, $tprojectId, $tcversionId);
 
+    $keywords = [];
+    try {
+        $kwRows = $tcaseMgr->get_keywords_map($tcaseId, $tcversionId,
+            ['output' => 'kwfull']);
+        if (is_array($kwRows)) {
+            foreach ($kwRows as $kwRow) {
+                $keywords[] = [
+                    'id' => intval($kwRow['keyword_id']),
+                    'keyword' => strval($kwRow['keyword']),
+                ];
+            }
+        }
+    } catch (\Throwable $e) {
+        $keywords = [];
+    }
+
     // legacy exec_tc_relations.inc.tpl data (Refs #1152)
     $relations = execTestRelations($db, $tprojectId, $tcversionId);
 
@@ -1476,6 +1492,7 @@ $linkedBugs[$bid] = [
                 $prefix . $glue . ($ext > 0 ? $ext : ''),
         ],
         'steps' => $steps,
+        'keywords' => $keywords,
         'relations' => $relations,
         'requirements' => $requirements,
         'requirements_enabled' => $requirementsEnabled,

@@ -14130,6 +14130,7 @@
   "strat.secAuthored": "10. Seções da estratégia de testes elaboradas",
   "strat.authoredEmpty": "Ainda não há um documento de estratégia de testes elaborado para este projeto.",
   "exe.requirements": "Requisitos vinculados",
+  "exe.keywords": "Palavras-chave",
   "exe.reqClickToOpen": "Clique para abrir",
   "exe.reqVersion": "Versão",
   "exe.reqStatus": "Status",

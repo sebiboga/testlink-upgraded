@@ -14130,6 +14130,7 @@
   "strat.secAuthored": "10. Verfasste Teststrategie-Abschnitte",
   "strat.authoredEmpty": "Für dieses Projekt ist noch kein verfasstes Teststrategie-Dokument vorhanden.",
   "exe.requirements": "Verknupfte Anforderungen",
+  "exe.keywords": "Schlüsselwörter",
   "exe.reqClickToOpen": "Klicken zum Öffnen",
   "exe.reqVersion": "Version",
   "exe.reqStatus": "Status",
