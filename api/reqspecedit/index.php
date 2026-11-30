@@ -116,16 +116,21 @@ function reqSpecProjectName($db, $tprojectId) {
 }
 
 /**
- * Address the test project. Rights are checked on the ADDRESSED id before it
- * is resolved (no existence oracle for unentitled callers).
+ * Address the test project. The required right is checked on the ADDRESSED id
+ * before it is resolved (no existence oracle for unentitled callers).
  */
-function reqSpecNeedProject($tprojectId) {
+function reqSpecNeedProject($tprojectId, $requiredRight = 'view') {
     global $db, $user, $tprojectMgr;
     if ($tprojectId <= 0) {
         fail(400, 'invalid_request', 'Invalid test project id');
     }
-    if (!canViewReqSpec($user, $db, $tprojectId)) {
-        fail(403, 'no_right', 'You are not authorized on this test project');
+    $allowed = ($requiredRight === 'manage')
+        ? canManageReqSpec($user, $db, $tprojectId)
+        : canViewReqSpec($user, $db, $tprojectId);
+    if (!$allowed) {
+        fail(403, 'no_right', $requiredRight === 'manage'
+            ? 'You have no right to create or edit requirement specifications'
+            : 'You are not authorized on this test project');
     }
     $info = $tprojectMgr->get_by_id($tprojectId);
     if (!$info) {
@@ -209,12 +214,8 @@ if ($method === 'GET' || $method === 'HEAD') {
         fail(400, 'invalid_request', 'Unknown action');
     }
     $tprojectId = intval($_REQUEST['tproject_id'] ?? 0);
-    reqSpecNeedProject($tprojectId);
-
-    // The legacy screen required mgt_view_req AND mgt_modify_req.
-    if (!canManageReqSpec($user, $db, $tprojectId)) {
-        fail(403, 'no_right', 'You have no right to create or edit requirement specifications');
-    }
+    // Legacy screen required mgt_view_req AND mgt_modify_req; gate before resolve.
+    reqSpecNeedProject($tprojectId, 'manage');
 
     $specId = intval($_REQUEST['spec_id'] ?? 0);
     $spec = null;
@@ -261,10 +262,7 @@ if ($tprojectId <= 0) {
     fail(400, 'invalid_request', 'Invalid test project id');
 }
 // Right is checked on the addressed project BEFORE it is resolved.
-if (!canManageReqSpec($user, $db, $tprojectId)) {
-    fail(403, 'no_right', 'You have no right to create or edit requirement specifications');
-}
-reqSpecNeedProject($tprojectId);
+reqSpecNeedProject($tprojectId, 'manage');
 
 $specId  = intval($BODY['spec_id'] ?? 0);
 $parentId = intval($BODY['parent_id'] ?? 0);
