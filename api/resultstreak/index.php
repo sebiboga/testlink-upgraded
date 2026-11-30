@@ -63,6 +63,12 @@ function rstCsvCell($value)
     return str_replace(array("\r", "\n"), array(' ', ' '), $s);
 }
 
+function rstCsvLabel($labels, $key, $fallback)
+{
+    return isset($labels[$key]) && is_string($labels[$key]) && $labels[$key] !== ''
+        ? rstDecode($labels[$key]) : $fallback;
+}
+
 function rstStatus($raw)
 {
     $state = strtolower(trim((string)$raw));
@@ -121,7 +127,8 @@ function rstVersionInfo($db, $tbl, $tcversionId, $prefix, &$cache, &$pathCache)
 function rstEmptyCase($vid)
 {
     return array(
-        'tcversion_id' => $vid, 'runs' => 0, 'flips' => 0,
+        'tcversion_id' => $vid, 'platform_id' => 0, 'platform_name' => '',
+        'runs' => 0, 'flips' => 0,
         'passed' => 0, 'failed' => 0, 'blocked' => 0, 'not_run' => 0,
         'current_streak' => 0, 'longest_streak' => 0, 'streak_status' => '',
         'first_status' => '', 'last_status' => '',
@@ -149,12 +156,21 @@ $action = strtolower(trim((string)(isset($_GET['action']) ? $_GET['action'] : 'i
 if (!in_array($action, array('init', 'report', 'detail', 'csv'), true)) {
     rstFail(400, 'invalid_request', 'Unknown action');
 }
+$locale = trim((string)(isset($_GET['locale']) ? $_GET['locale'] : 'en'));
+if (!preg_match('/^[a-z]{2}(?:_[A-Z]{2})?$/', $locale)) { $locale = 'en'; }
+$csvLabels = array();
+$csvPath = __DIR__ . '/../../gui/templates/i18n/' . $locale . '.json';
+if (is_file($csvPath)) {
+    $decoded = json_decode((string)file_get_contents($csvPath), true);
+    if (is_array($decoded)) { $csvLabels = $decoded; }
+}
 $tplanId = rstPositiveInt(isset($_GET['tplan_id']) ? $_GET['tplan_id'] : null);
 $assertedProjectId = rstPositiveInt(isset($_GET['tproject_id']) ? $_GET['tproject_id'] : null);
 $rawBuild = trim((string)(isset($_GET['build_id']) ? $_GET['build_id'] : '0'));
 $rawPlatform = trim((string)(isset($_GET['platform_id']) ? $_GET['platform_id'] : '0'));
 $verdictFilter = strtolower(trim((string)(isset($_GET['verdict']) ? $_GET['verdict'] : 'all')));
 $detailVersionId = rstPositiveInt(isset($_GET['tcversion_id']) ? $_GET['tcversion_id'] : null);
+$detailPlatformId = rstPositiveInt(isset($_GET['streak_platform_id']) ? $_GET['streak_platform_id'] : null);
 if (!preg_match('/^[0-9]+$/', $rawBuild) || !preg_match('/^[0-9]+$/', $rawPlatform)) {
     rstFail(400, 'invalid_request', 'Invalid filter');
 }
@@ -238,8 +254,22 @@ $assignRs = $db->get_recordset(
     "SELECT DISTINCT tcversion_id, platform_id FROM {$tbl['testplan_tcversions']}" .
     " WHERE testplan_id = " . $tplanId);
 if (!is_array($assignRs)) { $assignRs = array(); }
+$assignPlatforms = array();
+foreach ($assignRs as $a) {
+    $vid = intval($a['tcversion_id']);
+    $assignedPlatformId = intval($a['platform_id']);
+    if ($platformId > 0 && $assignedPlatformId !== 0 && $assignedPlatformId !== $platformId) {
+        continue;
+    }
+    if (!isset($assignPlatforms[$vid])) { $assignPlatforms[$vid] = array(); }
+    $assignPlatforms[$vid][$assignedPlatformId] = true;
+}
 $assigned = array();
-foreach ($assignRs as $a) { $assigned[intval($a['tcversion_id'])] = true; }
+foreach ($assignPlatforms as $vid => $platformIds) {
+    foreach (array_keys($platformIds) as $assignedPlatformId) {
+        $assigned[$vid . ':' . intval($assignedPlatformId)] = true;
+    }
+}
 
 $where = " WHERE e.testplan_id = " . $tplanId;
 if ($buildId > 0) { $where .= " AND e.build_id = " . $buildId; }
@@ -262,14 +292,27 @@ $prefix = (is_array($prefixRow) && count($prefixRow) > 0)
 $versionCache = array();
 $pathCache = array();
 $cases = array();
-foreach (array_keys($assigned) as $vid) { $cases[$vid] = rstEmptyCase($vid); }
+foreach (array_keys($assigned) as $key) {
+    $parts = explode(':', $key);
+    $cases[$key] = rstEmptyCase(intval($parts[0]));
+    $cases[$key]['platform_id'] = intval($parts[1]);
+}
 foreach ($execRs as $e) {
     $vid = intval($e['tcversion_id']);
-    if (!isset($cases[$vid])) {
-        $assigned[$vid] = true;
-        $cases[$vid] = rstEmptyCase($vid);
+    $platformIdRow = intval($e['platform_id']);
+    if ($platformIdRow === 0 && isset($assignPlatforms[$vid])) {
+        $nonZero = array_filter(array_keys($assignPlatforms[$vid]));
+        if (count($nonZero) === 1) { $platformIdRow = intval(reset($nonZero)); }
     }
-    $item = &$cases[$vid];
+    $key = $vid . ':' . $platformIdRow;
+    if (!isset($cases[$key])) {
+        $assigned[$key] = true;
+        $cases[$key] = rstEmptyCase($vid);
+        $cases[$key]['platform_id'] = $platformIdRow;
+        $cases[$key]['platform_name'] = isset($platformNames[$platformIdRow])
+            ? $platformNames[$platformIdRow] : '';
+    }
+    $item = &$cases[$key];
     $state = rstStatus($e['status']);
     $ts = (string)($e['execution_ts'] ?? '');
     if ($item['runs'] > 0 && $item['last_status'] !== $state) { $item['flips']++; }
@@ -289,7 +332,6 @@ foreach ($execRs as $e) {
     $item['runs']++;
     $item[$state]++;
     $buildIdRow = intval($e['build_id']);
-    $platformIdRow = intval($e['platform_id']);
     if (isset($buildNames[$buildIdRow])) { $item['builds'][$buildNames[$buildIdRow]] = true; }
     if (isset($platformNames[$platformIdRow])) { $item['platforms'][$platformNames[$platformIdRow]] = true; }
     $testerId = intval($e['tester_id']);
@@ -305,6 +347,17 @@ foreach ($execRs as $e) {
         'notes' => rstText($e['notes']),
     );
     unset($item);
+}
+
+foreach ($cases as $key => $item) {
+    if ($item['runs'] > 0 || $item['platform_id'] !== 0) { continue; }
+    $vid = intval($item['tcversion_id']);
+    foreach ($cases as $other) {
+        if (intval($other['tcversion_id']) === $vid && $other['runs'] > 0) {
+            unset($cases[$key]);
+            break;
+        }
+    }
 }
 
 $rows = array();
@@ -329,9 +382,17 @@ foreach ($cases as $item) {
     sort($platformNamesRow);
     $testers = array_keys($item['testers']);
     sort($testers);
+    $platformName = (string)$item['platform_name'];
+    if ($platformName === '' && intval($item['platform_id']) > 0 &&
+        isset($platformNames[intval($item['platform_id'])])) {
+        $platformName = $platformNames[intval($item['platform_id'])];
+    }
     $rows[] = array(
         'tcversion_id' => $vid,
-        'test_case' => $info['external_id'] . ' ' . $info['tcase_name'],
+        'platform_id' => intval($item['platform_id']),
+        'platform_name' => $platformName,
+        'test_case' => $info['external_id'] . ' ' . $info['tcase_name'] .
+            ($platformName !== '' ? ' (' . $platformName . ')' : ''),
         'tcase_name' => $info['tcase_name'],
         'external_id' => $info['external_id'],
         'version' => $info['version'],
@@ -418,7 +479,8 @@ if ($verdictFilter !== 'all') {
 
 if ($action === 'detail') {
     foreach ($rows as $r) {
-        if ($r['tcversion_id'] === $detailVersionId) {
+        if ($r['tcversion_id'] === $detailVersionId &&
+            $r['platform_id'] === $detailPlatformId) {
             rstOut(array('status' => 'ok', 'code' => 200, 'context' => $context,
                          'item' => $r, 'executions' => $r['evidence']));
         }
@@ -432,12 +494,24 @@ if ($action === 'csv') {
     header('Content-Disposition: attachment; filename="execution-result-streak.csv"');
     echo "\xEF\xBB\xBF";
     $out = fopen('php://output', 'w');
-    fputcsv($out, array('test_case', 'version', 'suite', 'runs', 'current_streak',
-        'longest_streak', 'streak_status', 'last_status', 'flips', 'pass_rate',
-        'verdict'), ';');
+    fputcsv($out, array(
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.test_case', 'test_case')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.platform', 'platform')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.version', 'version')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.suite', 'suite')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.runs', 'runs')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.current_streak', 'current_streak')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.longest_streak', 'longest_streak')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.streak_status', 'streak_status')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.last_status', 'last_status')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.flips', 'flips')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.pass_rate', 'pass_rate')),
+        rstCsvCell(rstCsvLabel($csvLabels, 'rst.csv.verdict', 'verdict')),
+    ), ';');
     foreach ($rows as $r) {
         fputcsv($out, array(
-            rstCsvCell($r['test_case']), $r['version'], rstCsvCell($r['suite']),
+            rstCsvCell($r['test_case']), rstCsvCell($r['platform_name']),
+            $r['version'], rstCsvCell($r['suite']),
             $r['runs'], $r['current_streak'], $r['longest_streak'],
             $r['streak_status'], $r['last_status'], $r['flips'], $r['pass_rate'],
             $r['verdict'],

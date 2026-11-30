@@ -107,8 +107,8 @@ td.tc a, td.tc span.link { color: #259b93; font-weight: 700; text-decoration: no
 </div>
 
 <div class="kpis" id="kpis" style="display:none;">
-  <div class="kpi teal"><div class="v" id="kpiAssigned">0</div><div class="l" data-i18n="rst.kpiAssigned">Assigned versions</div></div>
-  <div class="kpi"><div class="v" id="kpiExecuted">0</div><div class="l" data-i18n="rst.kpiExecuted">Executed versions</div></div>
+  <div class="kpi teal"><div class="v" id="kpiAssigned">0</div><div class="l" data-i18n="rst.kpiAssignedRows">Assigned version/platform rows</div></div>
+  <div class="kpi"><div class="v" id="kpiExecuted">0</div><div class="l" data-i18n="rst.kpiExecutedRows">Executed version/platform rows</div></div>
   <div class="kpi"><div class="v" id="kpiExecutions">0</div><div class="l" data-i18n="rst.kpiExecutions">Executions in scope</div></div>
   <div class="kpi alert"><div class="v" id="kpiFailure">0</div><div class="l" data-i18n="rst.kpiFailure">Failure streaks</div></div>
   <div class="kpi alert"><div class="v" id="kpiBlocked">0</div><div class="l" data-i18n="rst.kpiBlocked">Blocked streaks</div></div>
@@ -203,7 +203,8 @@ function filterParams(action) {
     tproject_id: tproject_id,
     build_id: parseInt($('#buildFilter').val(), 10) || 0,
     platform_id: parseInt($('#platformFilter').val(), 10) || 0,
-    verdict: $('#verdictFilter').val() || 'all'
+    verdict: $('#verdictFilter').val() || 'all',
+    locale: typeof TLi18n !== 'undefined' && TLi18n.getLocale ? TLi18n.getLocale() : 'en'
   };
 }
 function fillSelect($sel, items, allKey, allFallback) {
@@ -322,7 +323,7 @@ function renderTable() {
   var emptyText = t('rst.empty', 'No test cases match this filter.');
   $('#reportArea').append('<div class="section"><div class="section-head">' +
     '<i class="fa fa-fire"></i> ' + esc(t('rst.casesTitle', 'Assigned test cases by result streak')) +
-    '<span class="bmeta">' + esc(t('rst.rowCountCases', 'Test cases')) + ': ' + STATE.rows.length +
+    '<span class="bmeta">' + esc(t('rst.rowCountRows', 'Test case/platform rows')) + ': ' + STATE.rows.length +
     '</span></div><div class="section-body"><table id="dtCases" class="flat" style="width:100%"></table></div></div>');
   STATE.dtCases = $('#dtCases').DataTable({
     data: STATE.rows,
@@ -330,9 +331,12 @@ function renderTable() {
       { title: t('rst.colCase', 'Test case'), data: 'test_case', className: 'tc',
         render: function(data, type, row) {
           if (type !== 'display') { return data; }
-          return '<span class="link" data-vid="' + esc(row.tcversion_id) + '">' + esc(data) + '</span>';
+          return '<span class="link" data-vid="' + esc(row.tcversion_id) +
+            '" data-pid="' + esc(row.platform_id) + '">' + esc(data) + '</span>';
         } },
       { title: t('rst.colSuite', 'Suite'), data: 'suite',
+        render: function(data) { return esc(data || '-'); } },
+      { title: t('rst.colPlatform', 'Platform'), data: 'platform_name',
         render: function(data) { return esc(data || '-'); } },
       { title: t('rst.colRuns', 'Runs'), data: 'runs' },
       { title: t('rst.colCurrentStreak', 'Current streak'), data: 'current_streak' },
@@ -349,16 +353,19 @@ function renderTable() {
       { title: t('rst.colLastTs', 'Last execution'), data: 'last_ts',
         render: function(data) { return esc(data); } }
     ],
-    order: [[3, 'desc'], [4, 'desc'], [0, 'asc']],
+    order: [[4, 'desc'], [5, 'desc'], [0, 'asc']],
     pageLength: 25,
     language: dtLanguage(emptyText)
   });
-  $('#dtCases').on('click', '.link', function() { showDetails(parseInt($(this).attr('data-vid'), 10)); });
+  $('#dtCases').on('click', '.link', function() {
+    showDetails(parseInt($(this).attr('data-vid'), 10), parseInt($(this).attr('data-pid'), 10) || 0);
+  });
 }
-function showDetails(vid) {
+function showDetails(vid, pid) {
   var detailSeq = ++STATE.detailSeq;
   var p = filterParams('detail');
   p.tcversion_id = vid;
+  p.streak_platform_id = pid || 0;
   $('#detailBody').html('<i class="fa fa-circle-notch"></i> ' +
     esc(t('common.loading', 'Loading...')));
   $('#detailModal').modal('show');
