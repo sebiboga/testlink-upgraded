@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "项目专属备注",
   "ts.scopeNotesHint": "记录项目中商定的范围内和范围外领域以及排除项。",
   "ts.scopeNotesLabel": "范围备注",
-  "ts.scopeNotesSave": "保存备注"
-,
+  "ts.scopeNotesSave": "保存备注",
   "footers.resultStreak": "TestLink 2.0.1 - Execution Result Streak",
   "rst.allBuilds": "所有构建",
   "rst.allPlatforms": "所有平台",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "判定",
   "rst.kpiAssignedRows": "已分配版本 / 平台",
   "rst.rowCountRows": "测试用例 / 平台",
-  "rst.kpiExecutedRows": "已执行版本 / 平台"
+  "rst.kpiExecutedRows": "已执行版本 / 平台",
+  "ts.approachNotesTitle": "项目特定说明",
+  "ts.approachNotesHint": "记录为项目商定的测试方法、技术和优先级。",
+  "ts.approachNotesLabel": "测试方法说明",
+  "ts.approachNotesSave": "保存说明"
 }

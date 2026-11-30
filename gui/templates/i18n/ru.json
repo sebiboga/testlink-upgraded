@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "Примечания проекта",
   "ts.scopeNotesHint": "Запишите согласованные для проекта области внутри и вне объёма работ, а также исключения.",
   "ts.scopeNotesLabel": "Примечания по объёму работ",
-  "ts.scopeNotesSave": "Сохранить примечания"
-,
+  "ts.scopeNotesSave": "Сохранить примечания",
   "footers.resultStreak": "TestLink 2.0.1 - Execution Result Streak",
   "rst.allBuilds": "Все сборки",
   "rst.allPlatforms": "Все платформы",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "Вердикт",
   "rst.kpiAssignedRows": "Назначенные версии / Платформа",
   "rst.rowCountRows": "Тест-кейсы / Платформа",
-  "rst.kpiExecutedRows": "Выполненные версии / Платформа"
+  "rst.kpiExecutedRows": "Выполненные версии / Платформа",
+  "ts.approachNotesTitle": "Примечания по проекту",
+  "ts.approachNotesHint": "Зафиксируйте согласованный для вашего проекта подход к тестированию, методы и приоритеты.",
+  "ts.approachNotesLabel": "Примечания по подходу к тестированию",
+  "ts.approachNotesSave": "Сохранить примечания"
 }

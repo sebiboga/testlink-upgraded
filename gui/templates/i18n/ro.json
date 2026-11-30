@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "Note specifice proiectului",
   "ts.scopeNotesHint": "Înregistrează domeniile incluse și excluse convenite pentru proiectul tău și excluderile aferente.",
   "ts.scopeNotesLabel": "Note privind domeniul",
-  "ts.scopeNotesSave": "Salvează notele"
-,
+  "ts.scopeNotesSave": "Salvează notele",
   "footers.resultStreak": "TestLink 2.0.1 - Şirul rezultatelor execuţiei",
   "rst.allBuilds": "Toate build-urile",
   "rst.allPlatforms": "Toate platformele",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "Verdict",
   "rst.kpiAssignedRows": "Versiuni atribuite / Platformă",
   "rst.rowCountRows": "Cazuri de test / Platformă",
-  "rst.kpiExecutedRows": "Versiuni executate / Platformă"
+  "rst.kpiExecutedRows": "Versiuni executate / Platformă",
+  "ts.approachNotesTitle": "Note specifice proiectului",
+  "ts.approachNotesHint": "Înregistrați abordarea de testare, tehnicile și prioritățile agreate pentru proiectul dvs.",
+  "ts.approachNotesLabel": "Note despre abordarea de testare",
+  "ts.approachNotesSave": "Salvează notele"
 }
