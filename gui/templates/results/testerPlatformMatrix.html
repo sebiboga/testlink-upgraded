@@ -796,18 +796,20 @@ $(function () {
   $('#selBuild').on('change', loadReport);
   $('#selPlatform').on('change', loadReport);
   $(document).on('click', '.cell[data-p]', function () {
-    var p = $(this).attr('data-p');
+    var $cell = $(this);
+    var p = $cell.attr('data-p');
+    var s = $cell.attr('data-s');
     $('#selPlatform').val(String(p));
     toast(TLi18n.t('tpm.detailText', {
-      tester: $(this).closest('tr').find('.tester-name').text(),
+      tester: $cell.closest('tr').find('.tester-name').text(),
       platform: platformLabel(p, currentData ? currentData.platforms : []),
-      executed: $(this).find('.cell-frac').text().split('/')[0],
-      assigned: $(this).find('.cell-frac').text().split('/')[1],
+      executed: $cell.find('.cell-frac').text().split('/')[0],
+      assigned: $cell.find('.cell-frac').text().split('/')[1],
       passRate: (function () {
-        var key = String($(this).closest('tr').index()) + ':' + String(p);
+        var key = String(s) + ':' + String(p);
         var cell = cellIndex(currentData ? currentData.cells : [])[key];
         return cell ? (parseFloat(cell.pass_rate) || 0).toFixed(1)
-          : $(this).find('.cell-cov').text().replace('%', '');
+          : $cell.find('.cell-cov').text().replace('%', '');
       })()
     }));
     loadReport();

@@ -228,9 +228,17 @@ if ($action === 'init') {
                           'active' => intval($r['active']) ? true : false,
                           'is_open' => intval($r['is_open']) ? true : false);
     }
-    $platformRows = (array)$db->get_recordset(
-        "SELECT id, name FROM {$tbl['platforms']} WHERE testproject_id = " . $tpid .
-        " ORDER BY name ASC, id ASC");
+    if ($requestedPlanId > 0) {
+        $platformRows = (array)$db->get_recordset(
+            "SELECT p.id AS id, p.name AS name FROM {$tbl['platforms']} p " .
+            "INNER JOIN {$tbl['testplan_platforms']} tpp ON tpp.platform_id = p.id " .
+            "WHERE p.testproject_id = " . $tpid . " AND tpp.testplan_id = " . $requestedPlanId .
+            " AND tpp.active = 1 ORDER BY p.name ASC, p.id ASC");
+    } else {
+        $platformRows = (array)$db->get_recordset(
+            "SELECT id, name FROM {$tbl['platforms']} WHERE testproject_id = " . $tpid .
+            " ORDER BY name ASC, id ASC");
+    }
     $platforms = array();
     foreach ($platformRows as $r) {
         $platforms[] = array('id' => intval($r['id']), 'name' => tpmDecode($r['name']));
