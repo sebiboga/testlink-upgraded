@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "Notas específicas do projeto",
   "ts.scopeNotesHint": "Registe as áreas incluídas e excluídas acordadas para o seu projeto e as respetivas exclusões.",
   "ts.scopeNotesLabel": "Notas de âmbito",
-  "ts.scopeNotesSave": "Guardar notas"
-,
+  "ts.scopeNotesSave": "Guardar notas",
   "footers.resultStreak": "TestLink 2.0.1 - Execution Result Streak",
   "rst.allBuilds": "Todos os builds",
   "rst.allPlatforms": "Todas as plataformas",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "Veredito",
   "rst.kpiAssignedRows": "Versões atribuídas / Plataforma",
   "rst.rowCountRows": "Casos de teste / Plataforma",
-  "rst.kpiExecutedRows": "Versões executadas / Plataforma"
+  "rst.kpiExecutedRows": "Versões executadas / Plataforma",
+  "ts.approachNotesTitle": "Notas específicas do projeto",
+  "ts.approachNotesHint": "Registe a abordagem de teste, as técnicas e as prioridades acordadas para o seu projeto.",
+  "ts.approachNotesLabel": "Notas da abordagem de teste",
+  "ts.approachNotesSave": "Guardar notas"
 }

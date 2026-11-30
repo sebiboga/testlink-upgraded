@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "Projektspezifische Notizen",
   "ts.scopeNotesHint": "Halte fest, welche Bereiche für dein Projekt im und außerhalb des Geltungsbereichs liegen und welche Ausschlüsse gelten.",
   "ts.scopeNotesLabel": "Umfangsnotizen",
-  "ts.scopeNotesSave": "Notizen speichern"
-,
+  "ts.scopeNotesSave": "Notizen speichern",
   "footers.resultStreak": "TestLink 2.0.1 - Execution Result Streak",
   "rst.allBuilds": "Alle Builds",
   "rst.allPlatforms": "Alle Plattformen",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "Urteil",
   "rst.kpiAssignedRows": "Zugewiesene Versionen / Plattform",
   "rst.rowCountRows": "Testfälle / Plattform",
-  "rst.kpiExecutedRows": "Ausgeführte Versionen / Plattform"
+  "rst.kpiExecutedRows": "Ausgeführte Versionen / Plattform",
+  "ts.approachNotesTitle": "Projektspezifische Notizen",
+  "ts.approachNotesHint": "Erfassen Sie den für Ihr Projekt vereinbarten Testansatz, die Techniken und Prioritäten.",
+  "ts.approachNotesLabel": "Notizen zum Testansatz",
+  "ts.approachNotesSave": "Notizen speichern"
 }

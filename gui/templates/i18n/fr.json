@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "Notes spécifiques au projet",
   "ts.scopeNotesHint": "Indiquez les domaines inclus et exclus convenus pour votre projet, ainsi que les exclusions.",
   "ts.scopeNotesLabel": "Notes de périmètre",
-  "ts.scopeNotesSave": "Enregistrer les notes"
-,
+  "ts.scopeNotesSave": "Enregistrer les notes",
   "footers.resultStreak": "TestLink 2.0.1 - Execution Result Streak",
   "rst.allBuilds": "Tous les builds",
   "rst.allPlatforms": "Toutes les plateformes",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "Verdict",
   "rst.kpiAssignedRows": "Versions affectées / Plateforme",
   "rst.rowCountRows": "Cas de test / Plateforme",
-  "rst.kpiExecutedRows": "Versions exécutées / Plateforme"
+  "rst.kpiExecutedRows": "Versions exécutées / Plateforme",
+  "ts.approachNotesTitle": "Notes spécifiques au projet",
+  "ts.approachNotesHint": "Consignez l’approche de test, les techniques et les priorités convenues pour votre projet.",
+  "ts.approachNotesLabel": "Notes sur l’approche de test",
+  "ts.approachNotesSave": "Enregistrer les notes"
 }

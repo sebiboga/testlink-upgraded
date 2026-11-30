@@ -14357,8 +14357,7 @@
   "ts.scopeNotesTitle": "プロジェクト固有のメモ",
   "ts.scopeNotesHint": "プロジェクトで合意した対象範囲と対象外の領域、および除外事項を記録します。",
   "ts.scopeNotesLabel": "範囲のメモ",
-  "ts.scopeNotesSave": "メモを保存"
-,
+  "ts.scopeNotesSave": "メモを保存",
   "footers.resultStreak": "TestLink 2.0.1 - Execution Result Streak",
   "rst.allBuilds": "すべてのビルド",
   "rst.allPlatforms": "すべてのプラットフォーム",
@@ -14459,5 +14458,9 @@
   "rst.csv.verdict": "判定",
   "rst.kpiAssignedRows": "割り当てバージョン / プラットフォーム",
   "rst.rowCountRows": "テストケース / プラットフォーム",
-  "rst.kpiExecutedRows": "実行済みバージョン / プラットフォーム"
+  "rst.kpiExecutedRows": "実行済みバージョン / プラットフォーム",
+  "ts.approachNotesTitle": "プロジェクト固有のメモ",
+  "ts.approachNotesHint": "プロジェクトで合意されたテストアプローチ、手法、優先順位を記録します。",
+  "ts.approachNotesLabel": "テストアプローチのメモ",
+  "ts.approachNotesSave": "メモを保存"
 }
