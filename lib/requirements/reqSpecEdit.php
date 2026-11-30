@@ -180,6 +180,29 @@ function reqSpecEditRedirectToModernEdit($args)
 {
   $specId = intval($args->req_spec_id);
   $tprojectId = intval($args->tproject_id);
+  $parentId = intval($args->parentID);
+
+  // Legacy deep links often omit tproject_id and rely on session context,
+  // which may be empty on a fresh login. Resolve from the addressed entity so
+  // the modern screen receives the required tproject_id.
+  if ($tprojectId <= 0) {
+    $db = isset($GLOBALS['db']) ? $GLOBALS['db'] : null;
+    if ($db) {
+      if ($specId > 0) {
+        $rs = $db->get_recordset(
+          'SELECT testproject_id FROM req_specs WHERE id=' . intval($specId) . ' LIMIT 1');
+        if ($rs && isset($rs[0]['testproject_id'])) {
+          $tprojectId = intval($rs[0]['testproject_id']);
+        }
+      } elseif ($args->doAction === 'createChild' && $parentId > 0) {
+        $rs = $db->get_recordset(
+          'SELECT testproject_id FROM req_specs WHERE id=' . intval($parentId) . ' LIMIT 1');
+        if ($rs && isset($rs[0]['testproject_id'])) {
+          $tprojectId = intval($rs[0]['testproject_id']);
+        }
+      }
+    }
+  }
 
   tLog('reqSpecEdit.php: doAction=' . $args->doAction .
        ' is modernized - redirecting to reqSpecEdit.html.' .
@@ -196,7 +219,6 @@ function reqSpecEditRedirectToModernEdit($args)
   {
     $ctx[] = 'spec_id=' . $specId;
   }
-  $parentId = intval($args->parentID);
   if($args->doAction === 'createChild' && $parentId > 0)
   {
     $ctx[] = 'parent_id=' . $parentId;
