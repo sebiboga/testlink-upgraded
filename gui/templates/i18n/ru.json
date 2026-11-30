@@ -9450,8 +9450,8 @@
   "ts.chapterTrainingDesc": "Обучение, необходимое для тестировщиков и пользователей по системе и инструментам тестирования.",
   "ts.chapterTypes": "Типы тестирования",
   "ts.chapterTypesDesc": "Функциональные и нефункциональные типы: производительность, безопасность, удобство использования, регрессия, совместимость.",
-  "ts.chapterUsability": "Usability Testing",
-  "ts.chapterUsabilityDesc": "user experience and intuitiveness",
+  "ts.chapterUsability": "Тестирование удобства использования",
+  "ts.chapterUsabilityDesc": "удобство использования и интуитивность",
   "ts.communicationC1Title": "Отчётность",
   "ts.communicationC1a": "Ежедневные/еженедельные отчёты о статусе во время выполнения.",
   "ts.communicationC1b": "Дашборды метрик с данными pass/fail в реальном времени.",
@@ -14340,5 +14340,9 @@
   "tpm.verdict.no_data": "Нет данных",
   "tpm.verdict.not_started": "Не начато",
   "tpm.noPlatform": "Без платформы",
-  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Матрица выполнения тестировщики × платформы (Refs #2136)"
+  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Матрица выполнения тестировщики × платформы (Refs #2136)",
+  "ts.useNotesTitle": "Заметки для проекта",
+  "ts.useNotesHint": "Запишите, как ваш проект проверяет удобство использования на основе задач с целевыми пользователями, обучаемость и удовлетворённость.",
+  "ts.useNotesLabel": "Заметки об удобстве использования",
+  "ts.useNotesSave": "Сохранить заметки"
 }

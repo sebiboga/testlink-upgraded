@@ -9450,8 +9450,8 @@
   "ts.chapterTrainingDesc": "テスターとユーザーに必要なシステムおよびテストツールに関するトレーニング。",
   "ts.chapterTypes": "テストタイプ",
   "ts.chapterTypesDesc": "機能的および非機能的テストタイプ：パフォーマンス、セキュリティ、使いやすさ、リグレッション、互換性。",
-  "ts.chapterUsability": "Usability Testing",
-  "ts.chapterUsabilityDesc": "user experience and intuitiveness",
+  "ts.chapterUsability": "ユーザビリティテスト",
+  "ts.chapterUsabilityDesc": "ユーザーエクスペリエンスと直感性",
   "ts.communicationC1Title": "レポート",
   "ts.communicationC1a": "実行中の毎日/毎週のステータスレポート。",
   "ts.communicationC1b": "ライブのpass/failデータを備えたメトリクスダッシュボード。",
@@ -14340,5 +14340,9 @@
   "tpm.verdict.no_data": "データなし",
   "tpm.verdict.not_started": "未着手",
   "tpm.noPlatform": "プラットフォームなし",
-  "footers.testerPlatformMatrix": "TestLink 2.0.1 - テスター × プラットフォーム 実行・マトリックス (Refs #2136)"
+  "footers.testerPlatformMatrix": "TestLink 2.0.1 - テスター × プラットフォーム 実行・マトリックス (Refs #2136)",
+  "ts.useNotesTitle": "プロジェクト固有のノート",
+  "ts.useNotesHint": "ターゲットユーザーによるタスクベースのテスト、学習しやすさ、満足度をどのように確認しているかを記録します。",
+  "ts.useNotesLabel": "ユーザビリティノート",
+  "ts.useNotesSave": "ノートを保存"
 }

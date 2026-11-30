@@ -14340,5 +14340,9 @@
   "tpm.verdict.no_data": "Fără date",
   "tpm.verdict.not_started": "Neînceput",
   "tpm.noPlatform": "Fără platformă",
-  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Matrice de execuție tester × platformă a planului de testare (Refs #2136)"
+  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Matrice de execuție tester × platformă a planului de testare (Refs #2136)",
+  "ts.useNotesTitle": "Note specifice proiectului",
+  "ts.useNotesHint": "Înregistrează modul în care proiectul tău testează uzabilitatea bazată pe sarcini cu utilizatori țintă, învățare și satisfacție.",
+  "ts.useNotesLabel": "Note de utilizabilitate",
+  "ts.useNotesSave": "Salvează notele"
 }

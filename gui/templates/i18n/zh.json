@@ -9450,8 +9450,8 @@
   "ts.chapterTrainingDesc": "测试人员和用户需要的系统和测试工具方面的培训。",
   "ts.chapterTypes": "测试类型",
   "ts.chapterTypesDesc": "功能性和非功能性测试类型：性能、安全性、可用性、回归、兼容性。",
-  "ts.chapterUsability": "Usability Testing",
-  "ts.chapterUsabilityDesc": "user experience and intuitiveness",
+  "ts.chapterUsability": "可用性测试",
+  "ts.chapterUsabilityDesc": "用户体验与直观性",
   "ts.communicationC1Title": "报告",
   "ts.communicationC1a": "执行期间的每日/每周状态报告。",
   "ts.communicationC1b": "带有实时通过/失败数据的度量仪表盘。",
@@ -14340,5 +14340,9 @@
   "tpm.verdict.no_data": "无数据",
   "tpm.verdict.not_started": "未开始",
   "tpm.noPlatform": "无平台",
-  "footers.testerPlatformMatrix": "TestLink 2.0.1 - 测试人员 × 平台执行矩阵 (Refs #2136)"
+  "footers.testerPlatformMatrix": "TestLink 2.0.1 - 测试人员 × 平台执行矩阵 (Refs #2136)",
+  "ts.useNotesTitle": "项目专用备注",
+  "ts.useNotesHint": "记录项目如何通过目标用户任务测试、易学性和满意度来验证易用性。",
+  "ts.useNotesLabel": "易用性备注",
+  "ts.useNotesSave": "保存备注"
 }

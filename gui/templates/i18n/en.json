@@ -14340,5 +14340,9 @@
   "tpm.verdict.no_data": "No data",
   "tpm.verdict.not_started": "Not started",
   "tpm.noPlatform": "No platform",
-  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Test Plan Tester x Platform Execution Matrix (Refs #2136)"
+  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Test Plan Tester x Platform Execution Matrix (Refs #2136)",
+  "ts.useNotesTitle": "Project-specific notes",
+  "ts.useNotesHint": "Record how your project tests task-based usability with target users, learnability and satisfaction goals.",
+  "ts.useNotesLabel": "Usability notes",
+  "ts.useNotesSave": "Save notes"
 }

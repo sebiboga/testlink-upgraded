@@ -9450,8 +9450,8 @@
   "ts.chapterTrainingDesc": "Formation nécessaire pour les testeurs et utilisateurs sur le système et les outils de test.",
   "ts.chapterTypes": "Types de Test",
   "ts.chapterTypesDesc": "Types fonctionnels et non fonctionnels : performance, sécurité, utilisabilité, régression, compatibilité.",
-  "ts.chapterUsability": "Usability Testing",
-  "ts.chapterUsabilityDesc": "user experience and intuitiveness",
+  "ts.chapterUsability": "Tests d'utilisabilité",
+  "ts.chapterUsabilityDesc": "expérience utilisateur et intuitivité",
   "ts.communicationC1Title": "Rapports",
   "ts.communicationC1a": "Rapports d'état quotidiens/hebdomadaires pendant l'exécution.",
   "ts.communicationC1b": "Dashboards de métriques avec données pass/fail en direct.",
@@ -14340,5 +14340,9 @@
   "tpm.verdict.no_data": "Aucune donnée",
   "tpm.verdict.not_started": "Non commencé",
   "tpm.noPlatform": "Sans plateforme",
-  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Matrice de d’exécution testeur × plateforme (Refs #2136)"
+  "footers.testerPlatformMatrix": "TestLink 2.0.1 - Matrice de d’exécution testeur × plateforme (Refs #2136)",
+  "ts.useNotesTitle": "Notes spécifiques au projet",
+  "ts.useNotesHint": "Indiquez comment votre projet teste l'utilisabilité par tâches avec les utilisateurs cibles, l'apprentissage et la satisfaction.",
+  "ts.useNotesLabel": "Notes d'utilisabilité",
+  "ts.useNotesSave": "Enregistrer les notes"
 }
