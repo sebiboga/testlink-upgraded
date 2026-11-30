@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "Versiones asignadas / Plataforma",
   "rst.rowCountRows": "Casos de prueba / Plataforma",
   "rst.kpiExecutedRows": "Versiones ejecutadas / Plataforma",
-  "ts.approachNotesTitle": "Notas específicas del proyecto",
-  "ts.approachNotesHint": "Registre el enfoque de pruebas, las técnicas y las prioridades acordadas para su proyecto.",
-  "ts.approachNotesLabel": "Notas del enfoque de pruebas",
-  "ts.approachNotesSave": "Guardar notas"
+  "exe.bulkMode": "Modo masivo",
+  "exe.bulkTitle": "Ejecución masiva de la suite",
+  "exe.bulkSuite": "Suite",
+  "exe.bulkSelected": "Seleccionado",
+  "exe.bulkCurrentResult": "Resultado actual",
+  "exe.bulkSharedStatus": "Aplicar estado a todos los seleccionados",
+  "exe.bulkNotes": "Notas / descripción compartidas",
+  "exe.bulkCustomFields": "Campos personalizados compartidos de ejecución",
+  "exe.bulkSaveAll": "Guardar todas las ejecuciones",
+  "exe.bulkSaved": "Se guardaron {saved} ejecución(es); se omitieron {skipped} resultado(s) no ejecutados.",
+  "exe.bulkNoSelection": "Seleccione al menos un caso de prueba y un resultado.",
+  "exe.bulkClosedBuild": "La compilación está cerrada; no se pueden guardar ejecuciones.",
+  "exe.bulkChoose": "Elegir resultado"
 }

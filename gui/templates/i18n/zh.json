@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "已分配版本 / 平台",
   "rst.rowCountRows": "测试用例 / 平台",
   "rst.kpiExecutedRows": "已执行版本 / 平台",
-  "ts.approachNotesTitle": "项目特定说明",
-  "ts.approachNotesHint": "记录为项目商定的测试方法、技术和优先级。",
-  "ts.approachNotesLabel": "测试方法说明",
-  "ts.approachNotesSave": "保存说明"
+  "exe.bulkMode": "批量模式",
+  "exe.bulkTitle": "测试套件批量执行",
+  "exe.bulkSuite": "套件",
+  "exe.bulkSelected": "已选择",
+  "exe.bulkCurrentResult": "当前结果",
+  "exe.bulkSharedStatus": "将结果应用到所有选中项",
+  "exe.bulkNotes": "共享备注 / 描述",
+  "exe.bulkCustomFields": "共享执行自定义字段",
+  "exe.bulkSaveAll": "保存所有执行",
+  "exe.bulkSaved": "已保存 {saved} 条执行，跳过 {skipped} 条未运行结果。",
+  "exe.bulkNoSelection": "请至少选择一个测试用例和结果。",
+  "exe.bulkClosedBuild": "构建已关闭，无法保存执行。",
+  "exe.bulkChoose": "选择结果"
 }

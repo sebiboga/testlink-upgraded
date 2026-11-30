@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "Versiuni atribuite / Platformă",
   "rst.rowCountRows": "Cazuri de test / Platformă",
   "rst.kpiExecutedRows": "Versiuni executate / Platformă",
-  "ts.approachNotesTitle": "Note specifice proiectului",
-  "ts.approachNotesHint": "Înregistrați abordarea de testare, tehnicile și prioritățile agreate pentru proiectul dvs.",
-  "ts.approachNotesLabel": "Note despre abordarea de testare",
-  "ts.approachNotesSave": "Salvează notele"
+  "exe.bulkMode": "Mod masiv",
+  "exe.bulkTitle": "Execuție în masă a suitei",
+  "exe.bulkSuite": "Suite",
+  "exe.bulkSelected": "Selectat",
+  "exe.bulkCurrentResult": "Rezultat curent",
+  "exe.bulkSharedStatus": "Aplică starea tuturor celor selectate",
+  "exe.bulkNotes": "Note / descriere comună",
+  "exe.bulkCustomFields": "Câmpuri personalizate comune de execuție",
+  "exe.bulkSaveAll": "Salvează toate execuțiile",
+  "exe.bulkSaved": "Salvate {saved} execuție/i, omise {skipped} rezultate neexecutate.",
+  "exe.bulkNoSelection": "Selectați cel puțin un caz de test și un rezultat.",
+  "exe.bulkClosedBuild": "Build-ul este închis; execuțiile nu pot fi salvate.",
+  "exe.bulkChoose": "Alege rezultatul"
 }

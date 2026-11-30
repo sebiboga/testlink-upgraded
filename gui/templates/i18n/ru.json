@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "Назначенные версии / Платформа",
   "rst.rowCountRows": "Тест-кейсы / Платформа",
   "rst.kpiExecutedRows": "Выполненные версии / Платформа",
-  "ts.approachNotesTitle": "Примечания по проекту",
-  "ts.approachNotesHint": "Зафиксируйте согласованный для вашего проекта подход к тестированию, методы и приоритеты.",
-  "ts.approachNotesLabel": "Примечания по подходу к тестированию",
-  "ts.approachNotesSave": "Сохранить примечания"
+  "exe.bulkMode": "Пакетный режим",
+  "exe.bulkTitle": "Пакетное выполнение набора тестов",
+  "exe.bulkSuite": "Набор",
+  "exe.bulkSelected": "Выбрано",
+  "exe.bulkCurrentResult": "Текущий результат",
+  "exe.bulkSharedStatus": "Применить статус ко всем выбранным",
+  "exe.bulkNotes": "Общие заметки / описание",
+  "exe.bulkCustomFields": "Общие настраиваемые поля выполнения",
+  "exe.bulkSaveAll": "Сохранить все выполнения",
+  "exe.bulkSaved": "Сохранено выполнений: {saved}, пропущено результатов «Не запущено»: {skipped}.",
+  "exe.bulkNoSelection": "Выберите хотя бы один тестовый случай и результат.",
+  "exe.bulkClosedBuild": "Сборка закрыта; выполнения нельзя сохранить.",
+  "exe.bulkChoose": "Выберите результат"
 }

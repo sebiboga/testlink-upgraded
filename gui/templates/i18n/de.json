@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "Zugewiesene Versionen / Plattform",
   "rst.rowCountRows": "Testfälle / Plattform",
   "rst.kpiExecutedRows": "Ausgeführte Versionen / Plattform",
-  "ts.approachNotesTitle": "Projektspezifische Notizen",
-  "ts.approachNotesHint": "Erfassen Sie den für Ihr Projekt vereinbarten Testansatz, die Techniken und Prioritäten.",
-  "ts.approachNotesLabel": "Notizen zum Testansatz",
-  "ts.approachNotesSave": "Notizen speichern"
+  "exe.bulkMode": "Stapelmodus",
+  "exe.bulkTitle": "Stapelausführung der Testsuite",
+  "exe.bulkSuite": "Suite",
+  "exe.bulkSelected": "Ausgewählt",
+  "exe.bulkCurrentResult": "Aktuelles Ergebnis",
+  "exe.bulkSharedStatus": "Status auf alle Ausgewählten anwenden",
+  "exe.bulkNotes": "Gemeinsame Notizen / Beschreibung",
+  "exe.bulkCustomFields": "Gemeinsame benutzerdefinierte Ausführungsfelder",
+  "exe.bulkSaveAll": "Alle Ausführungen speichern",
+  "exe.bulkSaved": "{saved} Ausführung(en) gespeichert, {skipped} nicht-ausgeführt-Ergebnis(se) übersprungen.",
+  "exe.bulkNoSelection": "Wählen Sie mindestens einen Testfall und ein Ergebnis aus.",
+  "exe.bulkClosedBuild": "Build ist geschlossen; Ausführungen können nicht gespeichert werden.",
+  "exe.bulkChoose": "Ergebnis wählen"
 }

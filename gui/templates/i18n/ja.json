@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "割り当てバージョン / プラットフォーム",
   "rst.rowCountRows": "テストケース / プラットフォーム",
   "rst.kpiExecutedRows": "実行済みバージョン / プラットフォーム",
-  "ts.approachNotesTitle": "プロジェクト固有のメモ",
-  "ts.approachNotesHint": "プロジェクトで合意されたテストアプローチ、手法、優先順位を記録します。",
-  "ts.approachNotesLabel": "テストアプローチのメモ",
-  "ts.approachNotesSave": "メモを保存"
+  "exe.bulkMode": "一括モード",
+  "exe.bulkTitle": "テストスイート一括実行",
+  "exe.bulkSuite": "スイート",
+  "exe.bulkSelected": "選択",
+  "exe.bulkCurrentResult": "現在の結果",
+  "exe.bulkSharedStatus": "選択中のすべてに結果を適用",
+  "exe.bulkNotes": "共通メモ / 説明",
+  "exe.bulkCustomFields": "共通実行カスタムフィールド",
+  "exe.bulkSaveAll": "すべての実行を保存",
+  "exe.bulkSaved": "{saved} 件の実行を保存し、{skipped} 件の未実行結果をスキップしました。",
+  "exe.bulkNoSelection": "少なくとも1つのテストケースと結果を選択してください。",
+  "exe.bulkClosedBuild": "ビルドが閉じられているため、実行を保存できません。",
+  "exe.bulkChoose": "結果を選択"
 }

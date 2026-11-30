@@ -123,6 +123,16 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
 .toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
 .toast.err { background: #e6605e; }
 @media (max-width: 1100px) { .layout { flex-direction: column; } .left-pane, .right-pane { width: 100%; min-width: 0; } }
+.bulk-panel { background: #fff; border: 1px solid #e2e5ea; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.bulk-controls { padding: 12px 16px; background: #fafbfc; border-bottom: 1px solid #eee; }
+.bulk-row { margin: 0 0 10px; font-size: 13px; color: #444; }
+.bulk-row > label { display: inline-block; min-width: 190px; font-weight: 600; }
+.bulk-status-btn { margin: 0 3px; padding: 5px 11px; border: 1px solid #d8dce3; border-radius: 4px; background: #f4f6f9; color: #444; cursor: pointer; }
+.bulk-status-btn.active { background: #25b6d2; border-color: #1fa0b9; color: #fff; }
+.bulk-table { width: 100%; border-collapse: collapse; }
+.bulk-table td, .bulk-table th { padding: 7px 10px; border-bottom: 1px solid #f0f0f0; text-align: left; font-size: 13px; }
+.bulk-suite td { background: #eaf7f8; font-weight: 700; color: #16666e; }
+.bulk-table select { padding: 4px 6px; border: 1px solid #d8dce3; border-radius: 4px; }
 </style>
 </head>
 <body>
@@ -144,6 +154,30 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
   <input type="text" id="txtSearch" data-i18n-placeholder="exe.searchPlaceholder" placeholder="Search test case..." style="min-width:180px;">
   <button class="btn-teal" onclick="loadList()"><i class="fa fa-rotate"></i> <span data-i18n="exe.refresh">Refresh</span></button>
   <button class="btn-teal" id="btnExport" onclick="openExport()"><i class="fa fa-download"></i> <span data-i18n="exe.export">Export</span></button>
+  <button class="btn-teal" id="btnBulkMode" onclick="toggleBulkMode()"><i class="fa fa-layer-group"></i> <span data-i18n="exe.bulkMode">Bulk mode</span></button>
+</div>
+
+<div class="bulk-panel" id="bulkPanel" style="display:none;margin:12px 24px;">
+  <div class="pane-head" style="border-radius:6px 6px 0 0;"><i class="fa fa-layer-group" style="color:#4ECDC4;margin-right:8px;"></i><span data-i18n="exe.bulkTitle">Testsuite bulk execution</span><span class="count" id="bulkCount"></span></div>
+  <div class="bulk-controls" id="bulkControls">
+    <div class="bulk-row"><label data-i18n="exe.bulkSharedStatus">Apply status to all selected</label> <span id="bulkStatusButtons"></span></div>
+    <div class="bulk-row"><label for="bulkNotes" data-i18n="exe.bulkNotes">Shared notes / description</label><textarea id="bulkNotes" rows="3" style="width:100%;box-sizing:border-box;"></textarea></div>
+    <div class="bulk-row"><label for="bulkDuration" data-i18n="exe.executionDuration">Execution duration (min)</label> <input type="number" id="bulkDuration" min="0" step="0.5" style="width:100px;"></div>
+    <div class="bulk-row" id="bulkCfRow" style="display:none;"><label data-i18n="exe.bulkCustomFields">Shared execution custom fields</label><div id="bulkCFields"></div></div>
+    <div class="bulk-row"><button class="btn-teal" id="btnBulkSave" onclick="saveBulkExecution()"><i class="fa fa-save"></i> <span data-i18n="exe.bulkSaveAll">Save all executions</span></button></div>
+  </div>
+  <div id="bulkWarn" class="warnbox" style="display:none;"></div>
+  <div style="max-height:55vh;overflow-y:auto;background:#fff;">
+    <table class="tc-list bulk-table">
+      <thead><tr>
+        <th data-i18n="exe.bulkSelected">Selected</th>
+        <th data-i18n="exe.colTestCase">Test Case</th>
+        <th data-i18n="exe.bulkCurrentResult">Current result</th>
+        <th data-i18n="exe.bulkChoose">Choose result</th>
+      </tr></thead>
+      <tbody id="bulkRows"></tbody>
+    </table>
+  </div>
 </div>
 
 <div class="ro-banner" id="roBanner"></div>
@@ -256,6 +290,7 @@ var initData = null;
 var listItems = [];
 var current = null; // selected case details
 var roMode = false;
+var bulkMode = false;
 
 $(function () {
   TLi18n.load(function () {
@@ -299,6 +334,7 @@ function boot() {
       if (r.status !== 'ok') { showError(r.message || TLi18n.t('exe.errInit')); return; }
       initData = r;
       roMode = !r.grants.can_execute;
+      $('#btnBulkMode').toggle(!roMode);
       document.title = r.tplan.name + ' - ' + TLi18n.t('exe.header');
       $('#planBadge').text(r.tplan.name);
       $('#projName').text(r.tproject.name);
@@ -563,6 +599,130 @@ function renderList() {
   $('#tcRows tr').off('click').on('click', function () {
     openCase(parseInt($(this).data('tcid'), 10), parseInt($(this).data('tcvid'), 10));
   });
+  if (bulkMode) renderBulk();
+}
+
+function toggleBulkMode() {
+  bulkMode = !bulkMode;
+  $('#layout').toggle(!bulkMode);
+  $('#bulkPanel').toggle(bulkMode);
+  $('#btnBulkMode').toggleClass('active', bulkMode);
+  if (bulkMode) { renderBulk(); } else { renderList(); }
+}
+
+function bulkStatusOptions(selected) {
+  var h = '<option value="n"' + (selected === 'n' ? ' selected' : '') + '>'
+    + esc((statusLabelFor('n') || {label: TLi18n.t('exe.neverExecuted')}).label) + '</option>';
+  ((initData && initData.statuses) || []).forEach(function (st) {
+    if (st.suffix === 'all' || st.code === 'n') return;
+    h += '<option value="' + esc(st.code) + '"' + (selected === st.code ? ' selected' : '') + '>'
+      + esc(st.label) + '</option>';
+  });
+  return h;
+}
+
+function renderBulk() {
+  if (!bulkMode) return;
+  var sb = '';
+  statusCodesForForm().forEach(function (code) {
+    var st = statusLabelFor(code);
+    sb += '<button type="button" class="bulk-status-btn" data-code="' + esc(code) + '">'
+      + esc(st ? st.label : code) + '</button>';
+  });
+  $('#bulkStatusButtons').html(sb);
+
+  var groups = {}, order = [];
+  visibleItems().forEach(function (it) {
+    var key = String(it.tsuite_id) + ':' + (it.tsuite_path || '');
+    if (!groups[key]) { groups[key] = []; order.push(key); }
+    groups[key].push(it);
+  });
+  var h = '';
+  order.forEach(function (key) {
+    var items = groups[key];
+    h += '<tr class="bulk-suite"><td colspan="4">'
+      + esc(TLi18n.t('exe.bulkSuite')) + ': '
+      + esc(items[0].tsuite_path || ('' + items[0].tsuite_id)) + '</td></tr>';
+    items.forEach(function (it) {
+      var code = itemStatus(it) || 'n';
+      h += '<tr data-tcid="' + it.tcase_id + '" data-tcvid="' + it.tcversion_id + '">';
+      h += '<td><input type="checkbox" class="bulk-chk" data-tcvid="' + it.tcversion_id + '" checked></td>';
+      h += '<td><span class="ext-id">' + esc(it.full_external_id) + '</span> '
+        + esc(it.tcase_name) + ' <span style="color:#bbb;font-size:11px;">v' + it.version + '</span></td>';
+      h += '<td>' + renderBadge(itemStatus(it)) + '</td>';
+      h += '<td><select class="bulk-status-select" data-tcvid="' + it.tcversion_id + '"'
+        + (roMode ? ' disabled' : '') + '>' + bulkStatusOptions(code) + '</select></td></tr>';
+    });
+  });
+  $('#bulkRows').html(h);
+  $('#bulkCount').text('(' + visibleItems().length + ')');
+  $('#bulkNotes').prop('disabled', roMode);
+  $('#bulkDuration').prop('disabled', roMode);
+  $('#btnBulkSave').prop('disabled', roMode);
+  var build = currentBuildObj();
+  var closed = !build || !build.executable;
+  $('#bulkWarn').toggle(closed).html(closed ? esc(TLi18n.t('exe.bulkClosedBuild')) : '');
+  $('#btnBulkSave').prop('disabled', roMode || closed);
+  $('#bulkStatusButtons .bulk-status-btn').off('click').on('click', function () {
+    var code = $(this).data('code');
+    $('.bulk-status-select').val(code);
+    $('#bulkStatusButtons .bulk-status-btn').removeClass('active');
+    $(this).addClass('active');
+  });
+  loadBulkFields();
+}
+
+function loadBulkFields() {
+  var rows = visibleItems();
+  if (rows.length === 0) {
+    $('#bulkCfRow').hide();
+    return;
+  }
+  $.get(API + '?action=bulkFields&tplan_id=' + ctx.tplanId
+        + '&tcase_id=' + rows[0].tcase_id)
+    .done(function (r) {
+      if (r.status === 'ok' && r.html) {
+        $('#bulkCFields').html(r.html);
+        $('#bulkCfRow').show();
+      } else {
+        $('#bulkCFields').empty();
+        $('#bulkCfRow').hide();
+      }
+    })
+    .fail(function () { $('#bulkCfRow').hide(); });
+}
+
+function saveBulkExecution() {
+  var items = [], statuses = {}, versions = {};
+  listItems.forEach(function (it) { versions[it.tcversion_id] = it.version; });
+  $('#bulkRows .bulk-chk:checked').each(function () {
+    var tcvId = parseInt($(this).data('tcvid'), 10);
+    var $row = $(this).closest('tr');
+    statuses[tcvId] = $row.find('.bulk-status-select').val();
+    items.push({tcversion_id: tcvId, tcase_id: parseInt($row.data('tcid'), 10),
+                version_number: versions[tcvId] || 1});
+  });
+  if (items.length === 0) {
+    toast(TLi18n.t('exe.bulkNoSelection'), true);
+    return;
+  }
+  var payload = {
+    tplan_id: ctx.tplanId, build_id: curBuildId(), platform_id: curPlatformId(),
+    items: items, statuses: statuses, notes: $('#bulkNotes').val() || '',
+    execution_duration: $('#bulkDuration').val() || ''
+  };
+  $('#bulkCFields').find('input,textarea,select').each(function () {
+    if (this.name) payload[this.name] = $(this).val();
+  });
+  $.ajax({
+    url: API + '?action=saveBulk', method: 'POST',
+    headers: {'X-Requested-With': 'XMLHttpRequest'},
+    contentType: 'application/json', data: JSON.stringify(payload)
+  }).done(function (r) {
+    if (r.status !== 'ok') { toast(r.message || TLi18n.t('exe.errSave'), true); return; }
+    toast(TLi18n.t('exe.bulkSaved', {saved: r.saved, skipped: r.skipped}));
+    loadList();
+  }).fail(function (xhr) { toast(apiErr(xhr, 'exe.errSave'), true); });
 }
 
 // items of listItems matching the current search text + result filter

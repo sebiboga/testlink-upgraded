@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "Versions affectées / Plateforme",
   "rst.rowCountRows": "Cas de test / Plateforme",
   "rst.kpiExecutedRows": "Versions exécutées / Plateforme",
-  "ts.approachNotesTitle": "Notes spécifiques au projet",
-  "ts.approachNotesHint": "Consignez l’approche de test, les techniques et les priorités convenues pour votre projet.",
-  "ts.approachNotesLabel": "Notes sur l’approche de test",
-  "ts.approachNotesSave": "Enregistrer les notes"
+  "exe.bulkMode": "Mode groupé",
+  "exe.bulkTitle": "Exécution groupée de la suite",
+  "exe.bulkSuite": "Suite",
+  "exe.bulkSelected": "Sélectionné",
+  "exe.bulkCurrentResult": "Résultat actuel",
+  "exe.bulkSharedStatus": "Appliquer le statut à toutes les sélections",
+  "exe.bulkNotes": "Notes / description partagées",
+  "exe.bulkCustomFields": "Champs personnalisés d’exécution partagés",
+  "exe.bulkSaveAll": "Enregistrer toutes les exécutions",
+  "exe.bulkSaved": "{saved} exécution(s) enregistrée(s), {skipped} résultat(s) non exécuté(s) ignoré(s).",
+  "exe.bulkNoSelection": "Sélectionnez au moins un cas de test et un résultat.",
+  "exe.bulkClosedBuild": "Le build est fermé ; les exécutions ne peuvent pas être enregistrées.",
+  "exe.bulkChoose": "Choisir un résultat"
 }

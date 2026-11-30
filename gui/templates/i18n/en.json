@@ -14459,8 +14459,17 @@
   "rst.kpiAssignedRows": "Assigned versions / Platform",
   "rst.rowCountRows": "Test cases / Platform",
   "rst.kpiExecutedRows": "Executed versions / Platform",
-  "ts.approachNotesTitle": "Project-specific notes",
-  "ts.approachNotesHint": "Record the test approach, techniques and priorities agreed for your project.",
-  "ts.approachNotesLabel": "Test approach notes",
-  "ts.approachNotesSave": "Save notes"
+  "exe.bulkMode": "Bulk mode",
+  "exe.bulkTitle": "Testsuite bulk execution",
+  "exe.bulkSuite": "Suite",
+  "exe.bulkSelected": "Selected",
+  "exe.bulkCurrentResult": "Current result",
+  "exe.bulkSharedStatus": "Apply status to all selected",
+  "exe.bulkNotes": "Shared notes / description",
+  "exe.bulkCustomFields": "Shared execution custom fields",
+  "exe.bulkSaveAll": "Save all executions",
+  "exe.bulkSaved": "Saved {saved} execution(s), skipped {skipped} not-run result(s).",
+  "exe.bulkNoSelection": "Select at least one test case and choose a result.",
+  "exe.bulkClosedBuild": "Build is closed; executions cannot be saved.",
+  "exe.bulkChoose": "Choose result"
 }

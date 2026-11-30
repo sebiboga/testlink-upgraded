@@ -798,8 +798,8 @@ if ($action === 'tcList') {
         'testplan_tcversions', 'nodes_hierarchy', 'tcversions', 'executions'));
 
     $sql = "SELECT NHTC.id AS tcase_id, NHTC.name AS tcase_name," .
-           " NHTS.id AS tsuite_id, TPTCV.tcversion_id," .
-           " TCV.version, TCV.active, TCV.tc_external_id, TCV.importance," .
+           " NHTS.id AS tsuite_id, NHTS.name AS tsuite_name," .
+           " TPTCV.tcversion_id, TCV.version, TCV.active, TCV.tc_external_id, TCV.importance," .
            " TCV.execution_type" .
            " FROM {$tables['testplan_tcversions']} TPTCV" .
            " JOIN {$tables['nodes_hierarchy']} NHTCV" .
@@ -867,6 +867,11 @@ if ($action === 'tcList') {
         }
     }
 
+    $suiteNameMap = [];
+    foreach ($tcGroups as $g) {
+        $suiteNameMap[intval($g['latest']['tsuite_id'])] =
+            strval($g['latest']['tsuite_name'] ?? '');
+    }
     // suite paths (for grouping display), resolved through the tree manager
     $pathMap = [];
     try {
