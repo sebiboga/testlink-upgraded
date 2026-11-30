@@ -9401,7 +9401,7 @@
   "ts.chapterCfgDesc": "Cómo se controlan y versionan los cambios en requisitos, código y artefactos de prueba.",
   "ts.chapterComm": "Comunicación e Informes de Estado",
   "ts.chapterCommDesc": "Cómo se reportan el progreso y resultados a las partes interesadas y con qué frecuencia.",
-  "ts.chapterCompatibility": "Compatibility Testing",
+  "ts.chapterCompatibility": "Pruebas de compatibilidad",
   "ts.chapterCompatibilityDesc": "OS, browser and device matrix",
   "ts.chapterDefects": "Gestión de Defectos",
   "ts.chapterDefectsDesc": "Cómo se reportan, priorizan, rastrean y cierran los defectos; esquemas de severidad y prioridad.",

@@ -50150,3 +50150,10 @@ Refs #1960. Re-verification of the already-committed screen/BFF plus the three d
 - Gates: `php -l` clean for `api/testerplatformmatrix/index.php`, `api/aside/index.php`, `api/resultsnav/index.php`, `cfg/reports.cfg.php`, `lib/functions/common.php`; extracted inline JS `node --check` clean; `python3 -m json.tool` OK for all 10 bundles; `bash ai/verify_i18n_coverage.sh` PASS (14335 keys/bundle, 9/9, 0 missing); subagent code review before each of the three commits, fixes applied where required.
 - Screenshots: `docs/screenshots/issue-2136-normal.png`, `issue-2136-build-filter.png`, `issue-2136-platform-filter.png`, `issue-2136-romanian.png`, `issue-2136-cell-detail.png`.
 - Result: PASS
+
+## Regression — Issue #2135: Compatibility chapter title untranslated in 8 locales
+- Precondition: app `http://localhost:8082`, admin session; project 22 `TPM2136`; `ts.chapterCompatibility` measured in all 10 client bundles before the fix: only `ro.json` was localized, 8 non-English bundles plus `en.json` used `Compatibility Testing`.
+- Steps: (1) save a compatibility chapter note through `POST /api/strategychapter/index.php?action=save&tproject_id=22&chapter=compatibility` (HTTP 200); (2) open `gui/templates/results/strategyReport.html?locale=de&tproject_id=22` and inspect panel 11; (3) inspect the eight updated values in their JSON bundles; (4) run the JSON and i18n gates.
+- Expected: panel 11 uses the German translated title with no English fallback, and every non-English bundle carries a real translation consistent with existing terminology.
+- Actual (measured, PASS): German report tail rendered `Kompatibilitätstests · Letzter Autor: admin · Aktualisiert: 2026-11-30 00:40:58` plus the saved note, with `hasEnglish=false`; updated values de `Kompatibilitätstests`, es `Pruebas de compatibilidad`, fr `Tests de compatibilité`, it `Test di compatibilità`, ja `互換性テスト`, pt `Testes de compatibilidade`, ru `Тестирование совместимости` (aligned with `ts.nfrCompatibilityHeader`), zh `兼容性测试`; en/ro unchanged. `python3 -m json.tool` OK ×10; `bash ai/verify_i18n_coverage.sh` PASS (9/9, 0 missing).
+- Result: PASS

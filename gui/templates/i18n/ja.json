@@ -9401,7 +9401,7 @@
   "ts.chapterCfgDesc": "要件、コード、テストアーティファクトへの変更の管理とバージョン管理方法。",
   "ts.chapterComm": "コミュニケーション & ステータス報告",
   "ts.chapterCommDesc": "進捗と結果をステークホルダーにどのように報告し、どの頻度で行うか。",
-  "ts.chapterCompatibility": "Compatibility Testing",
+  "ts.chapterCompatibility": "互換性テスト",
   "ts.chapterCompatibilityDesc": "OS, browser and device matrix",
   "ts.chapterDefects": "欠陥管理",
   "ts.chapterDefectsDesc": "欠陥の報告、優先順位付け、追跡、およびクローズ方法。重大度と優先度スキーム。",

@@ -9401,7 +9401,7 @@
   "ts.chapterCfgDesc": "需求、代码和测试工件的变更如何被控制和版本化。",
   "ts.chapterComm": "沟通与状态报告",
   "ts.chapterCommDesc": "进度和结果如何向利益相关者报告以及报告的频率。",
-  "ts.chapterCompatibility": "Compatibility Testing",
+  "ts.chapterCompatibility": "兼容性测试",
   "ts.chapterCompatibilityDesc": "OS, browser and device matrix",
   "ts.chapterDefects": "缺陷管理",
   "ts.chapterDefectsDesc": "缺陷如何报告、优先级排序、跟踪和关闭；严重性和优先级方案。",
