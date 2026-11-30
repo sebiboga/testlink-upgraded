@@ -50209,3 +50209,37 @@ Refs #1960. Re-verification of the already-committed screen/BFF plus the three d
 - Expected: a project-scoped textarea with Save action, verbatim newline-preserving persistence with author/timestamp, note aggregated into the report under the localized `ts.chapterPerformance` title in HTML and Markdown/export paths, disabled editor and 403 for read-only roles, graceful no-project state, and no new Error/Warning events.
 - Actual (measured, PASS after commit `c0557c500`): post-fix DOM shows textbox `Performance testing notes`, Save button and status region; `GET .../init&chapter=performance&tproject_id=1 [200]`, footer `Performance Fixture (PERF)`, Back link retains `?tproject_id=1`. Save returned `[200]`, meta changed to `Updated: 2026-11-30 10:56:52 by admin`, DB row `(1, performance, two lines with newline, author_id=1, 10:56:52)`; reload preserved both lines and a follow-up init returned `[200]`. Report panel 11 rendered `Performance Testing · Last author: admin · Updated: ...` plus both lines with a `<br>`; `buildMarkdown()` contained `### Performance Testing\r\n- Last author: admin\r\n- Updated: ...\r\nLoad test: 500 VUs, p95 < 2s. Stress + soak run before each release.` No-project page showed translated `Select a test project first.` with disabled controls; guest `perfreader` saw the saved text with disabled textarea/Save, init `[200]`, and a direct POST returned `403 {"code":"no_right","message":"No permission to modify test strategy chapters"}` with DB unchanged. Gates: `php -l` OK ×2, extracted JS `node --check` OK, `python3 -m json.tool` OK ×10, i18n coverage gate PASS (9/9, 0 missing), suite gate PASS; code-review subagent verdict clean. Browser console clean on normal admin/guest flows (only expected 400/403 probe statuses); `events` held 5 rows all `log_level=16` AUDIT including `Test strategy chapter saved: performance (project 1)` / `STRATEGY_CHAPTER_SAVE`, 0 Error/Warning. Screenshots: `docs/screenshots/issue-2124-performance-before.png`, `issue-2124-performance-after.png`, `issue-2124-performance-saved.png`, `issue-2124-performance-readonly.png`, `issue-2124-strategy-report-performance.png`.
 - Result: PASS
+
+## Regression — Issue #2108: Test Approach from Test Strategy should have a input text area
+
+**Preconditions**
+- TestLink 2.0.1 running at `http://localhost:8082`, DB `testlink` on `127.0.0.1:3306` (user `testlink`).
+- Admin user `admin/admin` with `mgt_modify_tc` on target project.
+- Test project exists (fixture: `Sample Project` / `SP`, id=1).
+
+**Repro steps (pre-fix)**
+1. Login as admin.
+2. Open `http://localhost:8082/gui/templates/strategy/approach.html?tproject_id=1`.
+3. Observe page: static guidance cards only, no textarea, no Save button. `grep -c '<textarea>' gui/templates/strategy/approach.html` = 0.
+4. Call `GET /api/strategychapter/index.php?action=init&tproject_id=1&chapter=approach` with authenticated cookie → HTTP 400 `{"status":"error","code":"bad_chapter","message":"Unknown strategy chapter"}`.
+
+**Expected post-fix behavior**
+1. `approach.html?tproject_id=1` shows project-scoped editor: textarea "Test approach notes", Save notes button, meta/status, disabled when user lacks modify right.
+2. `GET init chapter=approach` returns 200 with chapter payload and context (`can_modify` reflects rights).
+3. `POST save chapter=approach` with XRW/JSON persists text (UTF-8/multiline, 20k cap), returns 200 with update_ts; DB `testproject_strategy_chapters` row upserted.
+4. Reload restores saved text/author/update_ts.
+5. Strategy report (`/api/strategyreport/index.php?action=init&tproject_id=1`, `strategyReport.html` panel 11) includes approach chapter note with title "Test Approach".
+6. Negative cases: unauth GET/POST 401; read-only POST save 403 `no_right` with DB unchanged; bad project 404; bogus chapter 400.
+7. Console clean; Event Viewer no new Error/Warning.
+
+**Actual result (post-fix, 2026-11-30)**
+- PASS: `GET init chapter=approach` (admin) → 200 ok, empty payload, `can_modify true`, context `Sample Project (SP)`.
+- PASS: `POST save` with `X-Requested-With: XMLHttpRequest` JSON `{"tproject_id":1,"chapter":"approach","text":"Approach line 1\nLine 2 — UTF-8: café ✓"}` → 200 `{"status":"ok","chapter":"approach","updated":"2026-11-30 16:07:50","message":"Saved"}`. DB row confirmed.
+- PASS: Browser `approach.html?tproject_id=1` shows textarea prefilled, project context, meta `Updated: 2026-11-30 16:07:50 by admin`. UI edit appended "Added via UI on 2108 fix."; Save produced POST 200 + GET init 200 (reqids 50-51), snapshot shows `Updated: 2026-11-30 16:08:10 by admin` and retained UTF-8/multiline text. Console: `<no console messages found>`.
+- PASS: Report init includes `{'code':'approach','text':'Approach line 1\nLine 2 — UTF-8: café ✓\nAdded via UI on 2108 fix.','author':'admin','updated':'2026-11-30 16:08:10'}`; `strategyReport.html` `chapterTitle()` maps `approach -> ts.chapterApproach`.
+- PASS: Unauth GET/POST → 401 `session_expired`. `tproject_id=99999` → 404 `tproject_not_found`. `chapter=bogus` → 400 `bad_chapter`.
+- PASS: Read-only user `ro2108` (role_id 3) POST save → 403 `no_right`; DB row unchanged (author_id 1).
+- PASS: `events` table recent rows AUDIT/logins only, no new Error/Warning.
+- PASS: `php -l api/strategychapter/index.php` clean; extracted approach JS `node --check` clean; `python3 -m json.tool` all 10 i18n bundles OK; `bash ai/verify_i18n_coverage.sh` → 9 bundles passed, 0 failed.
+
+**Status:** PASS
