@@ -62,6 +62,129 @@ function getIntParam($key, $default = 0) {
 }
 
 /**
+ * Task #1154: code-tracker context for the legacy "test scripts" block.
+ *
+ * Legacy twin: testcase.class.php:1163-1168 (`$gui->codeTrackerEnabled` +
+ * `$gui->scripts[$tcversion_id]`), gated by
+ * testproject::isCodeTrackerEnabled() and the tracker linked to the project.
+ * Mirrors api/testcases/index.php::tcViewCodeTracker() so the execution form
+ * resolves the SAME tracker; no link/manage controls are exposed here because
+ * legacy execSetResults renders showScriptsTable.inc.tpl with can_delete=false.
+ *
+ * @return array {enabled:bool, cts:object|null}
+ */
+function execTestCodeTracker($db, $tprojectMgr, $tprojectId) {
+    $res = ['enabled' => false, 'cts' => null];
+    if ($tprojectId <= 0) {
+        return $res;
+    }
+    try {
+        // Inside the guard: a malformed project row can itself raise a
+        // TypeError on PHP 8; it must never take down tcDetails.
+        if (intval($tprojectMgr->isCodeTrackerEnabled($tprojectId)) !== 1) {
+            return $res;
+        }
+        $ctMgr = new tlCodeTracker($db);
+        // Query the link table directly instead of tlCodeTracker::getLinkedTo():
+        // that legacy method indexes $types[$row['type']] unguarded and emits
+        // PHP8 warnings for a migrated/garbage tracker type (#1154 review).
+        $linkTables = tlObjectWithDB::getDBTables(['testproject_codetracker']);
+        $links = $db->get_recordset(
+            " SELECT codetracker_id FROM {$linkTables['testproject_codetracker']}" .
+            " WHERE testproject_id = " . intval($tprojectId));
+        if (is_null($links) || count($links) === 0) {
+            return $res;
+        }
+        $row = $ctMgr->getByID($links[0]['codetracker_id']);
+        if (is_null($row)) {
+            return $res;
+        }
+        // Same payload semantics as tcViewCodeTracker(): a linked tracker row
+        // counts as enabled even if its implementation is unknown/broken;
+        // $cts stays null then, so execTestScripts() returns [].
+        $res['enabled'] = true;
+        // getByID() augments the DB row with 'implementation'
+        // (tlCodeTracker.class.php:348); unknown types yield null (#1597).
+        $impl = isset($row['implementation']) ? (string)$row['implementation'] : '';
+        if ($impl !== '' && class_exists($impl)) {
+            $cts = new $impl($row['type'], $row['cfg'], $row['name']);
+            if ($cts instanceof codeTrackerInterface) {
+                $res['cts'] = $cts;
+            }
+        }
+    } catch (\Throwable $e) {
+        // A broken tracker configuration must not break the execution form.
+        // PHP 8 can raise Error/TypeError here (autoload, bad ctor args),
+        // not only Exception — issue #1154 code-review finding.
+        tLog('api/execute/index.php::execTestCodeTracker :: ' . $e->getMessage(), 'ERROR');
+    }
+    return $res;
+}
+
+/**
+ * Linked test scripts of ONE test case version (task #1154).
+ *
+ * Legacy twin: testcase::getScriptsForTestCaseVersion()
+ * (lib/functions/testcase.class.php:8678-8729), consumed by
+ * gui/templates/dashio/execute/include/exec_test_spec.inc.tpl:145-152.
+ * Rows are keyed by the composite id (project_key && repository_name &&
+ * code_path) exactly like api/testcases/index.php::tcViewScripts(), so a
+ * caller can address a script without a surrogate key. Read-only here.
+ *
+ * @return array list of {script_id, project_key, repository_name, code_path,
+ *                        branch_name, commit_id, link_label, view_url}
+ */
+function execTestScripts($db, $tcversionId, $cts) {
+    if ($tcversionId <= 0 || is_null($cts)) {
+        return [];
+    }
+    try {
+        $tbl = tlObjectWithDB::getDBTables(['testcase_script_links']);
+        $rs = $db->get_recordset(
+            " SELECT * FROM `{$tbl['testcase_script_links']}` " .
+            " WHERE tcversion_id = " . intval($tcversionId) .
+            // Legacy getScriptsForTestCaseVersion() orders by code_path only.
+            " ORDER BY code_path");
+    } catch (\Throwable $e) {
+        tLog('api/execute/index.php::execTestScripts :: ' . $e->getMessage(), 'ERROR');
+        return [];
+    }
+    if (is_null($rs)) {
+        return [];
+    }
+    $out = [];
+    foreach ($rs as $s) {
+        $viewUrl = '';
+        try {
+            $viewUrl = (string)$cts->buildViewCodeURL(
+                $s['project_key'], $s['repository_name'], $s['code_path'],
+                $s['branch_name'] !== null && $s['branch_name'] !== '' ? $s['branch_name'] : null,
+                $s['commit_id'] !== null && $s['commit_id'] !== '' ? $s['commit_id'] : null);
+            // Only http(s) links may be rendered as anchors. A hostile
+            // javascript: value from a stored tracker must degrade to text.
+            if (!preg_match('#^https?://#i', $viewUrl)) {
+                $viewUrl = '';
+            }
+        } catch (\Throwable $e) {
+            $viewUrl = '';
+        }
+        $out[] = [
+            'script_id' => (string)$s['project_key'] . '&&' . (string)$s['repository_name']
+                . '&&' . (string)$s['code_path'],
+            'project_key' => (string)$s['project_key'],
+            'repository_name' => (string)$s['repository_name'],
+            'code_path' => (string)$s['code_path'],
+            'branch_name' => (string)$s['branch_name'],
+            'commit_id' => (string)$s['commit_id'],
+            // Legacy uses the stored code_path verbatim as the link label.
+            'link_label' => (string)$s['code_path'],
+            'view_url' => $viewUrl,
+        ];
+    }
+    return $out;
+}
+
+/**
  * Read the request payload of the Execute Tests save actions. Supports both
  * application/json bodies (legacy save calls) and multipart/form-data POSTs
  * (needed to carry attachment uploads). In multipart mode the step results
@@ -1465,6 +1588,12 @@ $linkedBugs[$bid] = [
         $planApiKey = '';
     }
 
+    // Task #1154: legacy execSetResults.php renders the "test scripts" block
+    // from $gui->scripts[$tcversion_id] when the project has a code tracker.
+    // Resolve it here so the modern form can show the same read-only links.
+    $ctsInfo = execTestCodeTracker($db, $tprojectMgr, $tprojectId);
+    $scripts = execTestScripts($db, $tcversionId, $ctsInfo['cts']);
+
     // Enrichment against the live issue tracker (getIssue per bug) is SLOW
     // (network round-trips per bug). The Execute Tests screen therefore
     // requests tcDetails WITHOUT GitHub enrichment (fast path) and then
@@ -1494,6 +1623,9 @@ $linkedBugs[$bid] = [
         'steps' => $steps,
         'keywords' => $keywords,
         'relations' => $relations,
+        // Task #1154 — read-only CTS script links (legacy $gui->scripts).
+        'codeTrackerEnabled' => $ctsInfo['enabled'],
+        'scripts' => $scripts,
         'requirements' => $requirements,
         'requirements_enabled' => $requirementsEnabled,
         'exec_cfields_html' => $execCFieldsHtml,

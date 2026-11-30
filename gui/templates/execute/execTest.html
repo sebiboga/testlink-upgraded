@@ -913,6 +913,44 @@ function loadLinkedBugs(tcaseId) {
   return h;
 }
 
+// Task #1154: legacy "TestScript Links" block from exec_test_spec.inc.tpl:145-152.
+// The BFF returns the same read-only scripts map as tcView ($gui->scripts),
+// gated by the project's code tracker; execution never exposes link/delete
+// controls (legacy showScriptsTable.inc.tpl is included with can_delete=false).
+// Labels reuse the existing tcview.cts* keys so all 10 bundles already carry
+// the translations (ai/AGENTS.md rule 3).
+function renderScriptsHtml() {
+  if (!current || !current.codeTrackerEnabled) { return ''; }
+  var scripts = Array.isArray(current.scripts) ? current.scripts : [];
+  if (scripts.length === 0) { return ''; }
+
+  var h = '<div class="desc-block"><div class="desc-label">'
+    + '<i class="fa fa-code" style="color:#4ECDC4;margin-right:6px;"></i>'
+    + esc(TLi18n.t('tcview.ctsCodeMgmt')) + '</div><div class="desc-box scripts-box">';
+  h += '<table class="steps-table scripts-table"><thead><tr>'
+    + '<th>' + esc(TLi18n.t('tcview.ctsScriptsTitle')) + '</th>'
+    + '<th>' + esc(TLi18n.t('tcview.ctsProjectKey')) + '</th>'
+    + '<th>' + esc(TLi18n.t('tcview.ctsRepoName')) + '</th>'
+    + '<th>' + esc(TLi18n.t('tcview.ctsBranchName')) + '</th>'
+    + '</tr></thead><tbody>';
+  scripts.forEach(function (s) {
+    if (!s || typeof s !== 'object') { return; }
+    h += '<tr>';
+    var label = esc(s.link_label || s.code_path);
+    h += '<td>' + (s.view_url
+      ? '<a href="' + esc(s.view_url) + '" target="_blank" rel="noopener noreferrer"'
+        + ' title="' + esc(TLi18n.t('tcview.ctsCodeMgmt')) + '">' + label
+        + ' <i class="fa fa-external-link-alt"></i></a>'
+      : label) + '</td>';
+    h += '<td>' + esc(s.project_key) + '</td>';
+    h += '<td>' + esc(s.repository_name) + '</td>';
+    h += '<td>' + esc(s.branch_name || '') + '</td>';
+    h += '</tr>';
+  });
+  h += '</tbody></table></div></div>';
+  return h;
+}
+
 function newExecLatestFlag() {
   return !!(initData && initData.new_exec_latest);
 }
@@ -1070,6 +1108,10 @@ function renderForm() {
   }
 
   h += renderAttachmentsBlock();
+
+  // Task #1154: read-only test-script links, same position as the legacy
+  // exec_test_spec.inc.tpl block (after attachments, before steps).
+  h += renderScriptsHtml();
 
   if ((current.steps || []).length > 0) {
     h += '<label class="flbl" style="margin-top:14px;">' + esc(TLi18n.t('exe.steps')) + '</label>';
