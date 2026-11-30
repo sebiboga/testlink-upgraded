@@ -798,7 +798,7 @@ if ($action === 'tcList') {
         'testplan_tcversions', 'nodes_hierarchy', 'tcversions', 'executions'));
 
     $sql = "SELECT NHTC.id AS tcase_id, NHTC.name AS tcase_name," .
-           " NHTCV.parent_id AS tsuite_id, TPTCV.tcversion_id," .
+           " NHTS.id AS tsuite_id, TPTCV.tcversion_id," .
            " TCV.version, TCV.active, TCV.tc_external_id, TCV.importance," .
            " TCV.execution_type" .
            " FROM {$tables['testplan_tcversions']} TPTCV" .
@@ -806,6 +806,8 @@ if ($action === 'tcList') {
            " ON NHTCV.id = TPTCV.tcversion_id" .
            " JOIN {$tables['nodes_hierarchy']} NHTC" .
            " ON NHTC.id = NHTCV.parent_id" .
+           " JOIN {$tables['nodes_hierarchy']} NHTS" .
+           " ON NHTS.id = NHTC.parent_id" .
            " JOIN {$tables['tcversions']} TCV ON TCV.id = TPTCV.tcversion_id" .
            " WHERE TPTCV.testplan_id = {$tplanId}" .
            " ORDER BY NHTC.node_order, NHTC.id, TCV.version DESC";
@@ -1844,6 +1846,209 @@ if ($action === 'save') {
         // silent success the legacy flow gives (attachments whitelist)
         'attachments_rejected' => ($sentCount > 0 && $uploadedCount === 0),
     ]);
+}
+
+if ($action === 'bulkFields') {
+    $tplanId = getIntParam('tplan_id');
+    $tcaseId = getIntParam('tcase_id');
+    list($tplanMgr, , $tprojectId, ) = execTestResolveContext($db, $user, $tplanId);
+    if (!$user->hasRight($db, 'testplan_execute', $tprojectId, $tplanId)) {
+        http_response_code(403);
+        out(['status' => 'error', 'message' => 'Insufficient rights']);
+    }
+    $ltBulk = tlObjectWithDB::getDBTables(
+        array('testplan_tcversions', 'nodes_hierarchy'));
+    $tcMgr = new testcase($db);
+    $html = '';
+    if ($tcaseId > 0) {
+        $lr = $db->get_recordset(
+            "SELECT TPTCV.tcversion_id FROM {$ltBulk['testplan_tcversions']} TPTCV" .
+            " JOIN {$ltBulk['nodes_hierarchy']} NHTCV" .
+            " ON NHTCV.id = TPTCV.tcversion_id" .
+            " JOIN {$ltBulk['nodes_hierarchy']} NHTC" .
+            " ON NHTC.id = NHTCV.parent_id" .
+            " WHERE TPTCV.testplan_id = {$tplanId} AND NHTC.id = {$tcaseId}");
+        if (!is_null($lr) && count($lr) > 0) {
+            $html = strval($tcMgr->html_table_of_custom_field_inputs(
+                $tcaseId, null, 'execution', '_0', null, null, $tprojectId));
+        }
+    }
+    out(['status' => 'ok', 'html' => $html]);
+}
+
+if ($action === 'saveBulk') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        out(['status' => 'error', 'message' => 'POST required']);
+    }
+    $payload = execTestPayload();
+    if (!is_array($payload) || count($payload) == 0) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Invalid request body']);
+    }
+    $tplanId = intval($payload['tplan_id'] ?? 0);
+    list($tplanMgr, , $tprojectId, ) = execTestResolveContext($db, $user, $tplanId);
+    if (!$user->hasRight($db, 'testplan_execute', $tprojectId, $tplanId)) {
+        http_response_code(403);
+        out(['status' => 'error', 'message' => 'Insufficient rights']);
+    }
+
+    $items = isset($payload['items']) && is_array($payload['items'])
+        ? $payload['items'] : [];
+    if (count($items) == 0) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'No test cases selected']);
+    }
+    $rawStatus = $payload['status'] ?? '';
+    $defaultStatus = is_array($rawStatus) ? '' : strtolower(trim(strval($rawStatus)));
+    $statuses = isset($payload['statuses']) && is_array($payload['statuses'])
+        ? $payload['statuses'] : [];
+    $rawNotes = $payload['notes'] ?? '';
+    $notes = is_array($rawNotes) ? '' : strval($rawNotes);
+    $buildId = intval($payload['build_id'] ?? 0);
+    $platformId = intval($payload['platform_id'] ?? -1);
+    $resultsCfg = config_get('results');
+    $notRun = $resultsCfg['status_code']['not_run'];
+
+    $validBuild = false;
+    $rawBuilds = $tplanMgr->get_builds($tplanId);
+    if (!is_null($rawBuilds)) {
+        foreach ($rawBuilds as $bid => $b) {
+            if (intval($bid) === $buildId
+                && intval($b['active']) === 1 && intval($b['is_open']) === 1) {
+                $validBuild = true;
+                break;
+            }
+        }
+    }
+    if (!$validBuild) {
+        http_response_code(400);
+        out(['status' => 'error',
+             'message' => 'Invalid or non-executable build for this plan']);
+    }
+    $ltPlat = tlObjectWithDB::getDBTables(array('testplan_platforms'));
+    $validPlatform = ($platformId <= 0);
+    if (!$validPlatform) {
+        $prs = $db->get_recordset(
+            "SELECT id FROM {$ltPlat['testplan_platforms']}" .
+            " WHERE testplan_id = {$tplanId} AND platform_id = {$platformId}");
+        $validPlatform = (!is_null($prs) && count($prs) > 0);
+    }
+    if (!$validPlatform) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Invalid platform for this plan']);
+    }
+
+    $lt = tlObjectWithDB::getDBTables(
+        array('testplan_tcversions', 'nodes_hierarchy', 'tcversions'));
+    $linked = [];
+    $lr = $db->get_recordset(
+        "SELECT TPTCV.tcversion_id, NHTC.id AS tcase_id, TCV.version" .
+        " FROM {$lt['testplan_tcversions']} TPTCV" .
+        " JOIN {$lt['nodes_hierarchy']} NHTCV" .
+        " ON NHTCV.id = TPTCV.tcversion_id" .
+        " JOIN {$lt['nodes_hierarchy']} NHTC" .
+        " ON NHTC.id = NHTCV.parent_id" .
+        " JOIN {$lt['tcversions']} TCV ON TCV.id = TPTCV.tcversion_id" .
+        " WHERE TPTCV.testplan_id = {$tplanId}");
+    if (!is_null($lr)) {
+        foreach ($lr as $row) {
+            $linked[intval($row['tcversion_id'])] = [
+                'tcase_id' => intval($row['tcase_id']),
+                'version' => intval($row['version']),
+            ];
+        }
+    }
+
+    $selected = [];
+    foreach ($items as $item) {
+        if (!is_array($item)) { continue; }
+        $tcvId = intval($item['tcversion_id'] ?? 0);
+        if ($tcvId <= 0 || !isset($linked[$tcvId])) {
+            http_response_code(400);
+            out(['status' => 'error',
+                 'message' => 'A selected version is not linked to this test plan']);
+        }
+        $tcId = $linked[$tcvId]['tcase_id'];
+        $versionNumber = $linked[$tcvId]['version'];
+        $rowStatus = isset($statuses[$tcvId]) ? $statuses[$tcvId] : $defaultStatus;
+        $code = is_array($rowStatus) ? '' : strtolower(trim(strval($rowStatus)));
+        if (!isset($resultsCfg['code_status'][$code])) {
+            http_response_code(400);
+            out(['status' => 'error', 'message' => 'Invalid status code']);
+        }
+        if ($code === $notRun) { continue; }
+        $selected[$tcvId] = [
+            'tcase_id' => $tcId, 'version_number' => $versionNumber,
+            'status' => $code,
+        ];
+    }
+    if (count($selected) == 0) {
+        out(['status' => 'ok', 'saved' => 0, 'skipped' => count($items),
+             'reason' => 'not_run', 'executions' => []]);
+    }
+
+    $executionDuration = '';
+    $execCfgBulk = config_get('exec_cfg');
+    if (isset($execCfgBulk->features)
+        && isset($execCfgBulk->features->exec_duration)
+        && !empty($execCfgBulk->features->exec_duration->enabled)) {
+        $rawDuration = $payload['execution_duration'] ?? '';
+        $executionDuration = is_array($rawDuration) ? '' : strval($rawDuration);
+    }
+
+    $execSign = new stdClass();
+    $execSign->tproject_id = $tprojectId;
+    $execSign->tplan_id = $tplanId;
+    $execSign->build_id = $buildId;
+    $execSign->platform_id = $platformId;
+    $execSign->user_id = $userId;
+
+    $execData = array();
+    $execData['do_bulk_save'] = 1;
+    $execData['bulk_exec_notes'] = $notes;
+    $execData['execution_duration'] = $executionDuration;
+    foreach ($selected as $tcvId => $info) {
+        $execData['status'][$tcvId] = $info['status'];
+        $execData['tc_version'][$tcvId] = $info['tcase_id'];
+        $execData['version_number'][$tcvId] = $info['version_number'];
+    }
+
+    $tcMgrBulk = new testcase($db);
+    $allowedCf = [];
+    try {
+        $cfDefs = $tcMgrBulk->get_linked_cfields_at_execution(
+            array_key_first($selected), null, null, null, null, $tprojectId);
+        if (is_array($cfDefs)) {
+            foreach ($cfDefs as $cf) {
+                $allowedCf[intval($cf['type']) . '_' . intval($cf['id'])] = 1;
+            }
+        }
+    } catch (\Throwable $e) {
+        $allowedCf = [];
+    }
+    foreach ($payload as $pName => $pVal) {
+        if (strncmp($pName, 'custom_field_', 13) !== 0) { continue; }
+        $parts = explode('_', $pName);
+        if (count($parts) < 5 || $parts[4] !== '0') { continue; }
+        if (!isset($allowedCf[$parts[2] . '_' . $parts[3]])) { continue; }
+        $execData[$pName] = $pVal;
+    }
+
+    $issueTrackerBulk = null;
+    $written = write_execution($db, $execSign, $execData, $issueTrackerBulk);
+    $execSet = is_array($written) && isset($written[0]) && is_array($written[0])
+        ? $written[0] : [];
+    $executionIds = [];
+    foreach ($execSet as $tcvId => $execId) {
+        $executionIds[] = ['tcversion_id' => intval($tcvId),
+                           'execution_id' => intval($execId)];
+    }
+    logAuditEvent('Bulk execution: ' . count($executionIds) . ' result(s) saved',
+                  'CREATE', $tplanId, 'testplans', 'API');
+    out(['status' => 'ok', 'saved' => count($executionIds),
+         'skipped' => count($items) - count($selected),
+         'executions' => $executionIds]);
 }
 
 // POST ?action=savePartialSteps  (JSON body)
