@@ -14440,5 +14440,20 @@
   "rst.verdictNoData": "No executions in this scope.",
   "rst.verdictStable": "Sustained passing streaks dominate this scope.",
   "rst.verdictWatch": "Blocked streaks were found in this scope.",
-  "rst.zeroRecords": "No matching records"
+  "rst.zeroRecords": "No matching records",
+  "rst.csv.test_case": "Test case",
+  "rst.csv.platform": "Platform",
+  "rst.csv.version": "Version",
+  "rst.csv.suite": "Suite",
+  "rst.csv.runs": "Runs",
+  "rst.csv.current_streak": "Current streak",
+  "rst.csv.longest_streak": "Longest streak",
+  "rst.csv.streak_status": "Streak result",
+  "rst.csv.last_status": "Last result",
+  "rst.csv.flips": "Flips",
+  "rst.csv.pass_rate": "Pass rate",
+  "rst.csv.verdict": "Verdict",
+  "rst.kpiAssignedRows": "Assigned versions / Platform",
+  "rst.rowCountRows": "Test cases / Platform",
+  "rst.kpiExecutedRows": "Executed versions / Platform"
 }
