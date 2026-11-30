@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "Projektspezifische Notizen",
   "ts.useNotesHint": "Halte fest, wie dein Projekt aufgabenbasierte Usability-Tests mit Zielgruppen, Lernbarkeit und Zufriedenheit durchführt.",
   "ts.useNotesLabel": "Usability-Notizen",
-  "ts.useNotesSave": "Notizen speichern"
+  "ts.useNotesSave": "Notizen speichern",
+  "ts.scopeNotesTitle": "Projektspezifische Notizen",
+  "ts.scopeNotesHint": "Halte fest, welche Bereiche für dein Projekt im und außerhalb des Geltungsbereichs liegen und welche Ausschlüsse gelten.",
+  "ts.scopeNotesLabel": "Umfangsnotizen",
+  "ts.scopeNotesSave": "Notizen speichern"
 }

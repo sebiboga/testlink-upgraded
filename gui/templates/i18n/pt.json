@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "Notas específicas do projeto",
   "ts.useNotesHint": "Registe como o seu projeto testa a usabilidade baseada em tarefas com utilizadores-alvo, a aprendizagem e a satisfação.",
   "ts.useNotesLabel": "Notas de usabilidade",
-  "ts.useNotesSave": "Guardar notas"
+  "ts.useNotesSave": "Guardar notas",
+  "ts.scopeNotesTitle": "Notas específicas do projeto",
+  "ts.scopeNotesHint": "Registe as áreas incluídas e excluídas acordadas para o seu projeto e as respetivas exclusões.",
+  "ts.scopeNotesLabel": "Notas de âmbito",
+  "ts.scopeNotesSave": "Guardar notas"
 }

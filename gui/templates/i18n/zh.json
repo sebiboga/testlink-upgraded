@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "项目专用备注",
   "ts.useNotesHint": "记录项目如何通过目标用户任务测试、易学性和满意度来验证易用性。",
   "ts.useNotesLabel": "易用性备注",
-  "ts.useNotesSave": "保存备注"
+  "ts.useNotesSave": "保存备注",
+  "ts.scopeNotesTitle": "项目专属备注",
+  "ts.scopeNotesHint": "记录项目中商定的范围内和范围外领域以及排除项。",
+  "ts.scopeNotesLabel": "范围备注",
+  "ts.scopeNotesSave": "保存备注"
 }

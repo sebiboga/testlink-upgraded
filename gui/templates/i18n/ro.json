@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "Note specifice proiectului",
   "ts.useNotesHint": "Înregistrează modul în care proiectul tău testează uzabilitatea bazată pe sarcini cu utilizatori țintă, învățare și satisfacție.",
   "ts.useNotesLabel": "Note de utilizabilitate",
-  "ts.useNotesSave": "Salvează notele"
+  "ts.useNotesSave": "Salvează notele",
+  "ts.scopeNotesTitle": "Note specifice proiectului",
+  "ts.scopeNotesHint": "Înregistrează domeniile incluse și excluse convenite pentru proiectul tău și excluderile aferente.",
+  "ts.scopeNotesLabel": "Note privind domeniul",
+  "ts.scopeNotesSave": "Salvează notele"
 }

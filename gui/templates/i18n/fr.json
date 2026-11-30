@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "Notes spécifiques au projet",
   "ts.useNotesHint": "Indiquez comment votre projet teste l'utilisabilité par tâches avec les utilisateurs cibles, l'apprentissage et la satisfaction.",
   "ts.useNotesLabel": "Notes d'utilisabilité",
-  "ts.useNotesSave": "Enregistrer les notes"
+  "ts.useNotesSave": "Enregistrer les notes",
+  "ts.scopeNotesTitle": "Notes spécifiques au projet",
+  "ts.scopeNotesHint": "Indiquez les domaines inclus et exclus convenus pour votre projet, ainsi que les exclusions.",
+  "ts.scopeNotesLabel": "Notes de périmètre",
+  "ts.scopeNotesSave": "Enregistrer les notes"
 }

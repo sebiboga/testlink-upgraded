@@ -5,16 +5,17 @@
  * Plain PHP, no framework, no compilation.
  *
  * Backs the project-specific text area of a single Test Strategy chapter
- * (chapters 1, 2, 23, 24, 25, 26, 27 and 28 - intro, objectives, security,
- * usability, accessibility, compatibility, reliability, maintainability;
- * issues #2104, #2106, #2125, #2126, #2127, #2128, #2129, #2130).
+ * (chapters 1, 2, 3, 23, 24, 25, 26, 27 and 28 - intro, objectives, scope,
+ * security, usability, accessibility, compatibility, reliability,
+ * maintainability; issues #2104, #2106, #2107, #2125, #2126, #2127, #2128,
+ * #2129, #2130).
  * 1.9.20 shipped only static, translated chapter pages;
  * teams could not record the text their project actually applies. Text is
  * stored per test project and chapter code and aggregated by api/strategyreport
  * into the generated report / PDF.
  *
  * Routes (session based, JSON I/O):
- *   GET  ?action=init&tproject_id=N&chapter=intro|objectives|security|usability|accessibility|compatibility|reliability|maintainability
+ *   GET  ?action=init&tproject_id=N&chapter=intro|objectives|scope|security|usability|accessibility|compatibility|reliability|maintainability
  *        -> { status, context, chapter }
  *   GET  ?action=list&tproject_id=N
  *        -> { status, context, chapters }
@@ -79,7 +80,7 @@ $action = isset($_REQUEST['action']) ? trim((string)$_REQUEST['action']) : '';
 
 /** Chapter codes this API is allowed to store. */
 function schapterCodes() {
-    return array('intro', 'objectives', 'security', 'usability', 'accessibility', 'compatibility', 'reliability', 'maintainability');
+    return array('intro', 'objectives', 'scope', 'security', 'usability', 'accessibility', 'compatibility', 'reliability', 'maintainability');
 }
 
 /** Table name handling (respects the optional DB_TABLE_PREFIX). */

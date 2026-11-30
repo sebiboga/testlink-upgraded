@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "プロジェクト固有のノート",
   "ts.useNotesHint": "ターゲットユーザーによるタスクベースのテスト、学習しやすさ、満足度をどのように確認しているかを記録します。",
   "ts.useNotesLabel": "ユーザビリティノート",
-  "ts.useNotesSave": "ノートを保存"
+  "ts.useNotesSave": "ノートを保存",
+  "ts.scopeNotesTitle": "プロジェクト固有のメモ",
+  "ts.scopeNotesHint": "プロジェクトで合意した対象範囲と対象外の領域、および除外事項を記録します。",
+  "ts.scopeNotesLabel": "範囲のメモ",
+  "ts.scopeNotesSave": "メモを保存"
 }

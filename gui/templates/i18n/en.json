@@ -14349,5 +14349,9 @@
   "ts.useNotesTitle": "Project-specific notes",
   "ts.useNotesHint": "Record how your project tests task-based usability with target users, learnability and satisfaction goals.",
   "ts.useNotesLabel": "Usability notes",
-  "ts.useNotesSave": "Save notes"
+  "ts.useNotesSave": "Save notes",
+  "ts.scopeNotesTitle": "Project-specific notes",
+  "ts.scopeNotesHint": "Record the in-scope and out-of-scope areas agreed for your project and any exclusions.",
+  "ts.scopeNotesLabel": "Scope notes",
+  "ts.scopeNotesSave": "Save notes"
 }
