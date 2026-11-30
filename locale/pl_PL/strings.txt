@@ -3951,3 +3951,4 @@ $TLS_link_report_tc_keyword_coverage = "Test Case Keyword Coverage"; // Test cas
 
 $TLS_link_requirement_milestones = 'Requirement Milestones';
 $TLS_link_report_tester_platform_matrix = "Matryca wykonania tester × platforma planu testów"; // Test Plan Tester x Platform Execution Matrix report (Refs #2136)
+$TLS_link_report_result_streak = "Execution Result Streak"; // Execution result streak report (Refs #2139)

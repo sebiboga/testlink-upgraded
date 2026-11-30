@@ -2815,6 +2815,11 @@ function getActions(&$gui,$baseURL) {
   $actions->executionFlakiness =
     "/gui/templates/results/executionFlakiness.html?{$ctx}";
 
+  // Refs #2139: Execution Result Streak report (net-new screen).
+  // Consecutive same-result runs of each assigned test-case version.
+  $actions->resultStreak =
+    "/gui/templates/results/resultStreak.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

@@ -229,6 +229,8 @@ $bff = function ($action) use ($db, $user) {
             'defect_arrival_rate' => 'gui/templates/results/defectArrivalRate.html',
             // Refs #2036: Test Plan Execution Flakiness.
             'execution_flakiness' => 'gui/templates/results/executionFlakiness.html',
+            // Refs #2139: Test Plan Execution Result Streak.
+            'result_streak' => 'gui/templates/results/resultStreak.html',
         );
 
         $reportList = config_get('reports_list');
