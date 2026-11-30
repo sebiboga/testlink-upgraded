@@ -50243,3 +50243,31 @@ Refs #1960. Re-verification of the already-committed screen/BFF plus the three d
 - PASS: `php -l api/strategychapter/index.php` clean; extracted approach JS `node --check` clean; `python3 -m json.tool` all 10 i18n bundles OK; `bash ai/verify_i18n_coverage.sh` → 9 bundles passed, 0 failed.
 
 **Status:** PASS
+
+## Regression — Issue #2123: authored Bug Lifecycle chapter text
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`).
+- Freshly imported DB had 0 projects/users besides `admin`, so fixture project id 1 (`Verification Project` / `VP`) was created (nodes_hierarchy node_type_id=1 + testprojects row) and read-only user `viewer2123` (role 7 `tester` on project 1: `mgt_view_tc`, no `mgt_modify_tc`).
+- Pre-fix measured: `grep -c '<textarea' gui/templates/strategy/bugLifecycle.html` = 0, page issued no `api/strategychapter` request, and `schapterCodes()` in `api/strategychapter/index.php:83` had no `bugLifecycle` (save answered `400 bad_chapter`). `chapterTitle()` in `gui/templates/results/strategyReport.html` had no `bugLifecycle` key.
+
+**Repro steps**
+1. As admin open `gui/templates/strategy/bugLifecycle.html?tproject_id=1`; inspect the page for a textarea/Save control and record network requests.
+2. Type `Bug lifecycle note saved for #2123 verification. States: New -> Triage -> Assigned -> Fixed -> Verified -> Closed.` and click `Save notes`; reload the page; inspect the DB row `testproject_strategy_chapters`.
+3. Open `gui/templates/results/strategyReport.html?tproject_id=1` and inspect panel 11 (Authored chapter notes).
+4. Negative paths with the viewer cookie: `init` (expect 200 `can_modify=false`), direct `POST save` (expect 403), `chapter=bogus` (400), unauthenticated `init` (401).
+5. Gates: `php -l api/strategychapter/index.php`, extracted inline JS `node --check`, `python3 -m json.tool` on all 10 bundles, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #2123" bash ai/verify_test_suites.sh`.
+6. Inspect browser console and the `events` table.
+
+**Expected post-fix behavior**
+Project-scoped textarea + Save; newline-preserving persistence with author/timestamp; note aggregated into the report under localized `ts.chapterBugLifecycle`; read-only/no-right users get disabled controls / 403; no new Error/Warning events.
+
+**Actual result (post-fix, 2026-11-30)**
+- PASS: A11y snapshot of `bugLifecycle.html?tproject_id=1` shows textbox `Bug lifecycle notes`, hint, `Save notes` button, footer `Verification Project (VP)`, and meta `No project-specific notes yet.`; `grep -c '<textarea'` = 1.
+- PASS: Save → meta `Updated: 2026-11-30 23:53:57 by admin`; reload retains the text. DB: `(testproject_id=1, chapter_code=bugLifecycle, text='Bug lifecycle note saved for #2123 verification. States: New ...', author_id=1, update_ts=2026-11-30 23:53:57)`.
+- PASS: Report panel 11 rendered `Bug Lifecycle · Last author: admin · Updated: 2026-11-30 23:53:57` followed by the saved text (PDF/print reuse the same DOM via `window.print()`).
+- PASS: viewer role 7 `init` → `200 {"can_view":true,"can_modify":false,...}`; direct `POST save` → `403 {"code":"no_right"}` with row unchanged. Unauthenticated `init` → 401 `session_expired`; `chapter=bogus` → 400 `bad_chapter`.
+- PASS gates: `php -l` clean; extracted JS `node --check` clean; `python3 -m json.tool` OK ×10; i18n coverage PASS (14474 keys, 9/9 bundles, 0 missing); suite gate PASS.
+- PASS events: only `log_level=16` AUDIT rows (`STRATEGY_CHAPTER_SAVE` + LOGIN), 0 ERROR/WARNING. Browser console clean on admin flow.
+
+**Result:** PASS — commit `970f7ac7e` (Refs #2123).
