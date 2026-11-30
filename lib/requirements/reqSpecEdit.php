@@ -186,8 +186,15 @@ function reqSpecEditRedirectToModernEdit($args)
   // which may be empty on a fresh login. Resolve from the addressed entity so
   // the modern screen receives the required tproject_id.
   if ($tprojectId <= 0) {
-    $db = isset($GLOBALS['db']) ? $GLOBALS['db'] : null;
-    if ($db) {
+    $db = null;
+    if (isset($GLOBALS['db']) && is_object($GLOBALS['db'])) {
+      $db = $GLOBALS['db'];
+    } elseif (isset($args->user) && is_object($args->user) && isset($args->user->db) && is_object($args->user->db)) {
+      $db = $args->user->db;
+    } elseif (isset($_SESSION['testprojectID'])) {
+      $tprojectId = intval($_SESSION['testprojectID']);
+    }
+    if ($db && $tprojectId <= 0) {
       if ($specId > 0) {
         $rs = $db->get_recordset(
           'SELECT testproject_id FROM req_specs WHERE id=' . intval($specId) . ' LIMIT 1');
