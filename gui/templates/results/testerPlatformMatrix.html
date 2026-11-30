@@ -4,15 +4,15 @@
 <link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Test Plan Tester x Platform Coverage Matrix report of TestLink 2.0.1 (Refs #2136)">
-<title>Tester x Platform Coverage Matrix</title>
+<meta name="description" content="Test Plan Tester x Platform Execution Matrix report of TestLink 2.0.1 (Refs #2136)">
+<title>Tester x Platform Execution Matrix</title>
 <!--
   Test Plan Tester x Platform Execution Matrix (Refs #2136).
 
   Net-new modern Reports-menu screen. 1.9.20 reports aggregate a whole plan for
   one platform (resultsByPlatform), one tester's workload across platforms
   (testerWorkload) or one suite/platform cross-tab (suitePlatformMatrix); none shows
-  every tester against every platform, so "who executed what in which build?" had
+  every tester against every platform, so "who executed what in which platform?" had
   to be stitched by eye.
 
   Numbers come from api/testerplatformmatrix/index.php (actions projects / init /
@@ -126,7 +126,7 @@ table.dataTable tbody td.num { text-align: right; font-variant-numeric: tabular-
 <main id="mainContent">
 <div class="header">
   <i class="fa fa-table-cells-large" style="margin-right:8px;"></i>
-  <span data-i18n="tpm.title">Tester x Platform Coverage Matrix</span>
+  <span data-i18n="tpm.title">Tester x Platform Execution Matrix</span>
   <span class="sub" data-i18n="tpm.subtitle">execution coverage of every tester in every platform</span>
 </div>
 
@@ -179,11 +179,11 @@ table.dataTable tbody td.num { text-align: right; font-variant-numeric: tabular-
   </div>
 
   <div class="panel" style="padding-bottom:12px;">
-    <h3><i class="fa fa-table-cells"></i><span data-i18n="tpm.matrixTitle">Tester x platform coverage matrix</span></h3>
+    <h3><i class="fa fa-table-cells"></i><span data-i18n="tpm.matrixTitle">Tester x platform execution matrix</span></h3>
     <p class="hint" data-i18n="tpm.matrixHint">Click a cell to filter the report to that platform.</p>
     <div class="matrix-scroll">
       <table class="matrix">
-        <caption class="sr-only" data-i18n="tpm.matrixCaption">Coverage of every test tester in every platform; click a cell to filter it</caption>
+        <caption class="sr-only" data-i18n="tpm.matrixCaption">Execution coverage of every tester in every platform; click a cell to filter it</caption>
         <thead><tr id="matrixHead"></tr></thead>
         <tbody id="matrixBody"></tbody>
       </table>
@@ -204,7 +204,7 @@ table.dataTable tbody td.num { text-align: right; font-variant-numeric: tabular-
       <caption class="sr-only" data-i18n="tpm.testersCaption">Assignment and result totals of every included test tester</caption>
       <thead>
         <tr>
-          <th scope="col" data-i18n="tpm.colTester">Test tester</th>
+          <th scope="col" data-i18n="tpm.colTester">Tester</th>
           <th scope="col" data-i18n="tpm.colAssigned">Assigned</th>
           <th scope="col" data-i18n="tpm.colExecuted">Executed</th>
           <th scope="col" data-i18n="tpm.colPassed">Passed</th>
@@ -225,7 +225,7 @@ table.dataTable tbody td.num { text-align: right; font-variant-numeric: tabular-
   </div>
   <div class="table-wrap" style="margin-top:-6px;">
     <table id="tblPlatforms" class="display" style="width:100%;">
-      <caption class="sr-only" data-i18n="tpm.platformsCaption">Assignment and result totals of every included platform across all testers</caption>
+      <caption class="sr-only" data-i18n="tpm.platformsCaption">Execution totals of every included platform across all testers</caption>
       <thead>
         <tr>
           <th scope="col" data-i18n="tpm.colPlatform">Platform</th>

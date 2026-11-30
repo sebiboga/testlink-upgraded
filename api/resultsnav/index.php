@@ -219,6 +219,8 @@ $bff = function ($action) use ($db, $user) {
             'defect_verification' => 'gui/templates/results/defectVerification.html',
             'defect_closure_lag' => 'gui/templates/results/defectClosureLag.html',
             'execution_ownership' => 'gui/templates/results/executionOwnership.html',
+            // Refs #2136: Test Plan Tester x Platform Execution Matrix.
+            'tester_platform_matrix' => 'gui/templates/results/testerPlatformMatrix.html',
             'execution_bottleneck' => 'gui/templates/results/executionBottleneck.html',
 
             // Refs #2047: Requirement Traceability Gaps.

@@ -4662,3 +4662,4 @@ $TLS_link_report_platform_divergence = "Cross-Platform Result Divergence"; // Cr
 $TLS_link_report_tc_keyword_coverage = "Test Case Keyword Coverage"; // Test case keyword coverage report (Refs #2099)
 
 $TLS_link_requirement_milestones = 'Requirement Milestones';
+$TLS_link_report_tester_platform_matrix = "テストプランのテスター × プラットフォーム実行マトリクス"; // Test Plan Tester x Platform Execution Matrix report (Refs #2136)

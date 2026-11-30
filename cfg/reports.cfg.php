@@ -701,6 +701,14 @@ $tlCfg->reports_list['tester_build_matrix'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2136: Test Plan Tester x Platform Execution Matrix (net-new report).
+$tlCfg->reports_list['tester_platform_matrix'] = array(
+	'title' => 'link_report_tester_platform_matrix',
+	'url' => 'gui/templates/results/testerPlatformMatrix.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #1996: Test Plan Suite x Platform Coverage Matrix (net-new report).
 // 1.9.20 shows one suite on one build, one plan on one build or a build x
 // platform cross-tab; the pairwise suite x platform question is still missing.

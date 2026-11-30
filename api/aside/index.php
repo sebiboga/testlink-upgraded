@@ -481,6 +481,11 @@ if ($tplan_id > 0) {
                 // as rows, builds as columns, per-cell execution results).
                 $hrefR = '/gui/templates/results/testerBuildMatrix.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_tester_platform_matrix') {
+                // Refs #2136: Tester x platform matrix (testers as rows,
+                // platforms as columns, execution results in each cell).
+                $hrefR = '/gui/templates/results/testerPlatformMatrix.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_suite_platform_matrix') {
                 // Refs #1996: Test Plan Suite x Platform Coverage Matrix (suites
                 // as rows, platforms as columns, per-cell coverage and results).

@@ -2948,6 +2948,9 @@ function getActions(&$gui,$baseURL) {
   // Backed by the api/testerbuildmatrix BFF (init/report).
   $actions->testerBuildMatrix =
     "/gui/templates/results/testerBuildMatrix.html?{$ctx}";
+  // Refs #2136: Test Plan Tester x Platform Execution Matrix.
+  $actions->testerPlatformMatrix =
+    "/gui/templates/results/testerPlatformMatrix.html?{$ctx}";
 
   // Refs #1996: Test Plan Suite x Platform Coverage Matrix (net-new report).
   // suiteBuildMatrix answers "which suite is green in which build?" and
