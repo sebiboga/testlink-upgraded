@@ -50328,3 +50328,24 @@ Project-scoped textarea + Save on chapter 5; newline-preserving persistence with
 - PASS: clean admin load console has no messages (only intentional negative probes logged 400/403/405). `events` table: only `log_level=16` AUDIT rows (`LOGIN`, `LOGIN_FAILED` during fixture setup, `STRATEGY_CHAPTER_SAVE`, `LOGIN`), 0 Error/Warning rows.
 
 **Result:** PASS — fix commit `6d8b38a17` (Refs #2109), branch `fix/issue-2109`.
+
+## Modernize — Issue #2144: Test Plan Execution Heatmap (`executionHeatmap`)
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082`, DB `testlink` fresh import; fixture `php tmp/fixtures_2144.php` creates project `EHM2144` (id 1), plan `EHM Plan` (id 2), suite, 4 cases, builds `EHM Build 1/2`, 30 executions across the last 30 days, user `ehmnorights` (role 3).
+- Screen `gui/templates/results/executionHeatmap.html?tplan_id=2&tproject_id=1`; BFF `api/executionheatmap/index.php`.
+
+**Cases and results (executed 2026-12-01)**
+1. PASS: `php -l api/executionheatmap/index.php` and `php -l` on `cfg/reports.cfg.php`, `api/aside/index.php`, `api/resultsnav/index.php`, `lib/functions/common.php` all clean.
+2. PASS: default load (window 30, all builds/platforms) shows context `EHM Plan` / `EHM2144`, 30 executions, 22 passed / 5 failed / 3 blocked, 73.3% pass rate, 25 active days, 1 tester, verdict "spread across the window", 7 heatmap rows and weekday totals.
+3. PASS: build filter `EHM Build 1` re-scopes to 19 executions and keeps 7 heatmap rows.
+4. PASS: window filter `Last 7 days` re-scopes to 10 executions, verdict `balanced`.
+5. PASS: clicking a heatmap cell opens the bucket modal with localized weekday/hour title and the matching execution rows (id, result, build, platform, timestamp, tester).
+6. PASS: CSV `action=csv&locale=ro` → 200, BOM, `zi_saptamana;ora;executii;trecute;esuate;blocate` header and translated weekday rows.
+7. PASS: `?locale=ro` renders Romanian header/KPIs/verdict and localized bucket modal title.
+8. PASS: no-right user `ehmnorights` → 403 state card "No permission", KPIs hidden, Export disabled.
+9. PASS: contract negatives — missing `tplan_id` 400 `invalid_request`, foreign `tproject_id` 404 `project_mismatch`, unknown plan 404 `tplan_not_found`, invalid bucket 400 `invalid_request`, `POST` 405 `method_not_allowed` with `Allow: GET, HEAD`.
+10. PASS: wiring present in `cfg/reports.cfg.php` (`execution_heatmap`), `api/aside/index.php`, `api/resultsnav/index.php`, `lib/functions/common.php` (`$actions->executionHeatmap`); `$TLS_link_report_execution_heatmap` in 19 locale strings; `ehm.*` + `footers.executionHeatmap` in all 10 bundles; `bash ai/verify_i18n_coverage.sh` 9/9 PASS.
+11. PASS: Event Viewer `events` table has 0 ERROR/WARNING rows after the run.
+
+**Result:** PASS — screen implemented and pushed (Refs #2144).
