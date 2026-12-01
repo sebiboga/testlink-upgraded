@@ -363,15 +363,17 @@ else { $verdict = 'quiet'; }
 
 if ($action === 'detail') {
     $matches = array();
+    $detailTotal = 0;
     foreach ($bucketRows as $b) {
         if ($b['dow'] === $detailDow && $b['hour'] === $detailHour) {
-            $matches[] = $b;
-            if (count($matches) >= 200) { break; }
+            $detailTotal++;
+            if (count($matches) < 200) { $matches[] = $b; }
         }
     }
     ehmOut(array('status' => 'ok', 'code' => 200, 'context' => $context,
                  'bucket' => array('dow' => $detailDow, 'hour' => $detailHour),
-                 'total' => count($matches), 'executions' => $matches));
+                 'total' => $detailTotal, 'truncated' => ($detailTotal > 200),
+                 'executions' => $matches));
 }
 
 if ($action === 'csv') {

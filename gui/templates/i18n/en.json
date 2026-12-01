@@ -14567,5 +14567,6 @@
   "ehm.dow.fri": "Friday",
   "ehm.dow.sat": "Saturday",
   "ehm.dow.sun": "Sunday",
-  "footers.executionHeatmap": "TestLink 2.0.1 - Execution Heatmap"
+  "footers.executionHeatmap": "TestLink 2.0.1 - Execution Heatmap",
+  "ehm.detailTruncated": "Showing the first 200 executions of this bucket."
 }

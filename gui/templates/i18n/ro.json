@@ -14567,5 +14567,6 @@
   "ehm.dow.fri": "Vineri",
   "ehm.dow.sat": "Sâmbătă",
   "ehm.dow.sun": "Duminică",
-  "footers.executionHeatmap": "TestLink 2.0.1 - Harta termică a execuţiilor"
+  "footers.executionHeatmap": "TestLink 2.0.1 - Harta termică a execuţiilor",
+  "ehm.detailTruncated": "Se afişează primele 200 de execuţii din acest interval."
 }

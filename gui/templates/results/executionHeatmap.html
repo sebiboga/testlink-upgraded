@@ -357,7 +357,7 @@ function renderHeatmap(d) {
   html += '</tbody></table></div></div>';
 
   $('#reportArea').html(html);
-  $('#reportArea').on('click', '.cell', function() {
+  $('#reportArea').off('click.ehm', '.cell').on('click.ehm', '.cell', function() {
     showDetails(parseInt($(this).attr('data-dow'), 10), parseInt($(this).attr('data-hour'), 10));
   });
   TLi18n.apply($('#reportArea')[0]);
@@ -381,10 +381,18 @@ function showDetails(dow, hour) {
         return;
       }
       var execs = d.executions || [];
-      var label = t('ehm.dow.' + (d.bucket ? d.bucket.dow : dow), 'Day') + ' ' +
-        ((hour < 10 ? '0' : '') + hour) + ':00';
+      var dowKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
+      var bucketDow = d.bucket ? parseInt(d.bucket.dow, 10) : dow;
+      var bucketHour = d.bucket ? parseInt(d.bucket.hour, 10) : hour;
+      var dowKey = dowKeys[(bucketDow - 1)] || 'mon';
+      var label = t('ehm.dow.' + dowKey, 'Day') + ' ' +
+        ((bucketHour < 10 ? '0' : '') + bucketHour) + ':00';
       var html = '<div class="detail-meta">' + esc(label) + ' &mdash; ' +
         esc(t('ehm.colExecutions', 'Executions')) + ': ' + esc(d.total || 0) + '</div>';
+      if (d.truncated) {
+        html += '<div class="detail-meta"><i class="fa fa-circle-info"></i> ' +
+          esc(t('ehm.detailTruncated', 'Showing the first 200 executions of this bucket.')) + '</div>';
+      }
       if (!execs.length) {
         html += '<div class="empty">' + esc(t('ehm.detailNoExec', 'No executions in this bucket.')) + '</div>';
       } else {
