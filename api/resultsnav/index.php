@@ -231,6 +231,8 @@ $bff = function ($action) use ($db, $user) {
             'execution_flakiness' => 'gui/templates/results/executionFlakiness.html',
             // Refs #2139: Test Plan Execution Result Streak.
             'result_streak' => 'gui/templates/results/resultStreak.html',
+            // Refs #2144: Test Plan Execution Heatmap.
+            'execution_heatmap' => 'gui/templates/results/executionHeatmap.html',
         );
 
         $reportList = config_get('reports_list');

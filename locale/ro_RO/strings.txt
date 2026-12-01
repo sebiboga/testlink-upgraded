@@ -316,3 +316,4 @@ $TLS_link_report_tc_keyword_coverage = "Acoperirea cu cuvinte cheie a cazurilor 
 $TLS_link_requirement_milestones = 'Repere de cerințe';
 $TLS_link_report_tester_platform_matrix = "Matrice de execuție tester × platformă a planului de testare"; // Test Plan Tester x Platform Execution Matrix report (Refs #2136)
 $TLS_link_report_result_streak = "Şirul rezultatelor execuţiei"; // Execution result streak report (Refs #2139)
+$TLS_link_report_execution_heatmap = "Harta termică a execuţiilor"; // Execution heatmap report (Refs #2144)

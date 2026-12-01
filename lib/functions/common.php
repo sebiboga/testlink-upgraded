@@ -2820,6 +2820,11 @@ function getActions(&$gui,$baseURL) {
   $actions->resultStreak =
     "/gui/templates/results/resultStreak.html?{$ctx}";
 
+  // Refs #2144: Execution Heatmap report (net-new screen).
+  // Day-of-week x hour distribution of the plan's executions.
+  $actions->executionHeatmap =
+    "/gui/templates/results/executionHeatmap.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

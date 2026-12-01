@@ -935,6 +935,15 @@ $tlCfg->reports_list['result_streak'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2144: Test Plan Execution Heatmap (net-new). Day-of-week x hour
+// distribution of the plan's executions over a trailing window.
+$tlCfg->reports_list['execution_heatmap'] = array(
+	'title' => 'link_report_execution_heatmap',
+	'url' => 'gui/templates/results/executionHeatmap.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2047: Requirement Traceability Gaps (net-new). Open, stale and
 // missing requirement-to-test-case links in one test project.
 $tlCfg->reports_list['requirement_traceability_gaps'] = array(
