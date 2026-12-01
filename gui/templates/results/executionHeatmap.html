@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Execution Heatmap</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.toolbar label { color: #aaa; font-size: 12px; margin: 0; }
+.toolbar select { background: #2e3138; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 5px 8px; font-size: 12px; max-width: 190px; }
+.btn-ghost { background: transparent; color: #ccc; border: 1px solid #555; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.btn-ghost:hover { border-color: #4ECDC4; color: #4ECDC4; }
+.btn-ghost[disabled] { opacity: .5; cursor: not-allowed; }
+.kpis { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 24px 0; }
+.kpi { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px 18px; min-width: 110px; flex: 1; }
+.kpi .v { font-size: 24px; font-weight: 700; color: #22242a; line-height: 1.1; }
+.kpi .l { font-size: 11.5px; color: #667; margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+.kpi.alert .v { color: #e6605e; }
+.kpi.teal .v { color: #259b93; }
+.verdict { margin: 12px 24px 0; border-radius: 6px; padding: 10px 14px; font-size: 13px; display: none; border: 1px solid transparent; }
+.verdict.balanced, .verdict.heavy { background: #d4edda; color: #155724; border-color: #b7dfc0; }
+.verdict.quiet, .verdict.spiky { background: #fff8e1; color: #7a5b00; border-color: #ffe08a; }
+.verdict.no_data { background: #fdecea; color: #b94a48; border-color: #f5c6cb; }
+.section { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px 0; overflow: hidden; }
+.section-head { padding: 13px 20px; border-bottom: 1px solid #eee; font-size: 15px; font-weight: 700; color: #22242a; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.section-head i { color: #4ECDC4; }
+.section-head .bmeta { font-size: 12px; font-weight: 400; color: #667; margin-left: auto; }
+.section-body { padding: 12px 20px 16px; overflow-x: auto; }
+table.flat { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.flat th { background: #22242a; color: #fff; padding: 8px 10px; text-align: left; white-space: nowrap; font-size: 11.5px; }
+table.flat td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+table.flat tr:hover td { background: #f4fbfa; }
+.heat { border-collapse: separate; border-spacing: 2px; font-size: 11px; }
+.heat th { background: transparent; color: #667; padding: 3px 4px; font-size: 10.5px; font-weight: 600; text-align: center; }
+.heat th.day { text-align: right; white-space: nowrap; padding-right: 8px; }
+.heat td { padding: 0; text-align: center; }
+.heat .cell { display: block; min-width: 26px; height: 26px; line-height: 26px; border-radius: 3px; cursor: pointer; color: #22242a; font-weight: 600; }
+.heat .cell:hover { outline: 2px solid #259b93; }
+.heat .lvl0 { background: #eef2f2; color: #b3bcc0; }
+.heat .lvl1 { background: #c9ece8; }
+.heat .lvl2 { background: #8fdad2; }
+.heat .lvl3 { background: #4ECDC4; color: #fff; }
+.heat .lvl4 { background: #259b93; color: #fff; }
+.legend { display: flex; align-items: center; gap: 6px; font-size: 11px; color: #667; margin-top: 10px; }
+.legend .sw { width: 22px; height: 14px; border-radius: 3px; display: inline-block; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-passed { background: #d4edda; color: #155724; }
+.badge-failed { background: #f5c6cb; color: #b94a48; }
+.badge-blocked { background: #ffecb5; color: #856404; }
+.badge-not_run { background: #e9ecef; color: #555; }
+.empty { background: #fff; border-radius: 8px; padding: 30px; text-align: center; color: #888; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.empty i { font-size: 34px; color: #4ECDC4; display: block; margin-bottom: 10px; }
+.state { background: #fff; border-radius: 8px; padding: 30px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.state i { font-size: 36px; color: #e6605e; display: block; margin-bottom: 10px; }
+.state h4 { margin: 0 0 6px; color: #22242a; }
+.state p { color: #667; margin: 0 0 6px; }
+.state code { color: #b94a48; background: #fdecea; padding: 2px 6px; border-radius: 3px; }
+.footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; margin-top: 16px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toast.err { background: #e6605e; }
+.spin { text-align: center; color: #888; font-size: 13px; padding: 40px 24px; }
+.spin i { font-size: 22px; color: #4ECDC4; animation: spin 1s linear infinite; display: inline-block; margin-bottom: 8px; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.modal-header { background: #22242a; color: #fff; border-bottom: none; }
+.modal-header .close { color: #fff; opacity: .8; }
+.modal-title { font-size: 16px; }
+.modal-body { padding: 16px 20px; }
+.detail-meta { font-size: 12px; color: #667; margin-bottom: 10px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="fa fa-table-cells" style="margin-right:8px;"></i>
+  <span data-i18n="ehm.header">Execution Heatmap</span>
+  <span class="sub" data-i18n="ehm.subtitle">when is this test plan actually being executed?</span>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+
+<div class="toolbar">
+  <span class="ctx" data-i18n="ehm.testPlan">Test Plan</span>: <b id="tplanName">-</b>
+  <span class="ctx" data-i18n="ehm.testProject">Project</span>: <b id="tprojectName">-</b>
+  <label for="buildFilter" data-i18n="ehm.build">Build</label>
+  <select id="buildFilter"><option value="0" data-i18n="ehm.allBuilds">All builds</option></select>
+  <label for="platformFilter" data-i18n="ehm.platform">Platform</label>
+  <select id="platformFilter"><option value="0" data-i18n="ehm.allPlatforms">All platforms</option></select>
+  <label for="windowFilter" data-i18n="ehm.window">Window</label>
+  <select id="windowFilter">
+    <option value="7" data-i18n="ehm.win7">Last 7 days</option>
+    <option value="14" data-i18n="ehm.win14">Last 14 days</option>
+    <option value="30" selected data-i18n="ehm.win30">Last 30 days</option>
+    <option value="90" data-i18n="ehm.win90">Last 90 days</option>
+    <option value="180" data-i18n="ehm.win180">Last 180 days</option>
+    <option value="365" data-i18n="ehm.win365">Last 365 days</option>
+  </select>
+  <span style="flex:1"></span>
+  <button class="btn-ghost" id="btnRefresh"><i class="fa fa-rotate"></i> <span data-i18n="common.refresh">Refresh</span></button>
+  <button class="btn-ghost" id="btnExport" disabled><i class="fa fa-file-csv"></i> <span data-i18n="ehm.exportCsv">Export CSV</span></button>
+  <button class="btn-ghost" id="btnClose"><i class="fa fa-xmark"></i> <span data-i18n="ehm.close">Close</span></button>
+</div>
+
+<div class="kpis" id="kpis" style="display:none;">
+  <div class="kpi teal"><div class="v" id="kpiExecutions">0</div><div class="l" data-i18n="ehm.kpiExecutions">Executions</div></div>
+  <div class="kpi"><div class="v" id="kpiPassed">0</div><div class="l" data-i18n="ehm.kpiPassed">Passed</div></div>
+  <div class="kpi alert"><div class="v" id="kpiFailed">0</div><div class="l" data-i18n="ehm.kpiFailed">Failed</div></div>
+  <div class="kpi"><div class="v" id="kpiBlocked">0</div><div class="l" data-i18n="ehm.kpiBlocked">Blocked</div></div>
+  <div class="kpi"><div class="v" id="kpiPassRate">0%</div><div class="l" data-i18n="ehm.kpiPassRate">Pass rate</div></div>
+  <div class="kpi"><div class="v" id="kpiActiveDays">0</div><div class="l" data-i18n="ehm.kpiActiveDays">Active days</div></div>
+  <div class="kpi"><div class="v" id="kpiTesters">0</div><div class="l" data-i18n="ehm.kpiTesters">Active testers</div></div>
+  <div class="kpi"><div class="v" id="kpiAvgPerDay">0</div><div class="l" data-i18n="ehm.kpiAvgPerDay">Avg / day</div></div>
+  <div class="kpi"><div class="v" id="kpiPeak">0</div><div class="l" data-i18n="ehm.kpiPeakCell">Peak cell</div></div>
+  <div class="kpi"><div class="v" id="kpiBusiestDow">-</div><div class="l" data-i18n="ehm.kpiBusiestDow">Busiest weekday</div></div>
+  <div class="kpi"><div class="v" id="kpiBusiestHour">-</div><div class="l" data-i18n="ehm.kpiBusiestHour">Busiest hour</div></div>
+</div>
+
+<div class="verdict" id="verdictBox"></div>
+<div id="loadingBox" class="spin"><i class="fa fa-circle-notch"></i><br><span data-i18n="common.loading">Loading...</span></div>
+<div id="stateBox"></div>
+<div id="reportArea"></div>
+<div class="empty" id="emptyBox" style="display:none;"></div>
+
+<div class="footer" id="footerInfo"></div>
+<div class="footer"><span data-i18n="footers.executionHeatmap">TestLink 2.0.1 - Execution Heatmap</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="detailTitle"><span data-i18n="ehm.detailTitle">Bucket executions</span></h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var params = new URLSearchParams(window.location.search);
+var tplan_id = parseInt(params.get('tplan_id')) || 0;
+var tproject_id = parseInt(params.get('tproject_id')) || 0;
+var STATE = { rows: [], summary: {}, context: {}, seq: 0, detailSeq: 0 };
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function t(key, fallback) {
+  var v = TLi18n.t(key);
+  return (v && v !== key) ? v : (fallback || key);
+}
+function toast(msg, isErr) {
+  var $el = $('#toast').text(msg).show();
+  if (isErr) { $el.addClass('err'); } else { $el.removeClass('err'); }
+  setTimeout(function(){ $el.fadeOut(300); }, 3000);
+}
+function resetView() {
+  $('#stateBox').empty().hide();
+  $('#reportArea').empty();
+  $('#emptyBox').hide().empty();
+  $('#verdictBox').hide().empty().removeClass('balanced heavy quiet spiky no_data');
+  $('#kpis').hide();
+  $('#footerInfo').empty();
+  $('#btnExport').prop('disabled', true);
+}
+function showState(code) {
+  $('#loadingBox').hide();
+  if (code === 'session_expired' || code === 'not_authenticated') {
+    window.location.assign('/login.php?note=expired');
+    return;
+  }
+  resetView();
+  var map = {
+    invalid_request: ['ehm.errBadRequest', 'Invalid request', 'ehm.errBadRequestBody', 'The report parameters are not valid.'],
+    no_right: ['ehm.errNoRight', 'No permission', 'ehm.errNoRightBody', 'You need the report right on this test project.'],
+    tplan_not_found: ['ehm.errNotFound', 'Test plan not found', 'ehm.errNotFoundBody', 'The requested test plan does not exist.'],
+    project_mismatch: ['ehm.errMismatch', 'Wrong test project', 'ehm.errMismatchBody', 'This test plan belongs to another test project.'],
+    method_not_allowed: ['ehm.errMethod', 'Method not allowed', 'ehm.errMethodBody', 'This action is not allowed.']
+  };
+  var m = map[code] || ['ehm.errGeneric', 'Could not load the report', 'ehm.errGenericBody', 'Unexpected server error.'];
+  $('#stateBox').html('<div class="state"><i class="fa fa-triangle-exclamation"></i>' +
+    '<h4>' + esc(t(m[0], m[1])) + '</h4><p>' + esc(t(m[2], m[3])) + '</p>' +
+    '<p>' + esc(t('ehm.code', 'Code')) + ': <code>' + esc(code) + '</code></p></div>').show();
+  TLi18n.apply($('#stateBox')[0]);
+}
+function filterParams(action) {
+  return {
+    action: action || 'report',
+    tplan_id: tplan_id,
+    tproject_id: tproject_id,
+    build_id: parseInt($('#buildFilter').val(), 10) || 0,
+    platform_id: parseInt($('#platformFilter').val(), 10) || 0,
+    window: parseInt($('#windowFilter').val(), 10) || 30,
+    locale: typeof TLi18n !== 'undefined' && TLi18n.getLocale ? TLi18n.getLocale() : 'en'
+  };
+}
+function fillSelect($sel, items, allKey, allFallback) {
+  var current = $sel.val() || '0';
+  $sel.empty().append($('<option>').val('0').text(t(allKey, allFallback)));
+  (items || []).forEach(function(item) {
+    $sel.append($('<option>').val(item.id).text(item.name));
+  });
+  $sel.val(current);
+  if (!$sel.val()) { $sel.val('0'); }
+}
+function loadInit() {
+  var seq = ++STATE.seq;
+  $('#loadingBox').show();
+  $.ajax({
+    url: '/api/executionheatmap/index.php',
+    data: { action: 'init', tplan_id: tplan_id, tproject_id: tproject_id },
+    dataType: 'json',
+    success: function(d) {
+      if (seq !== STATE.seq) { return; }
+      if (d.status === 'error') { showState(d.code); return; }
+      STATE.context = d.context || {};
+      tplan_id = STATE.context.tplan_id || tplan_id;
+      tproject_id = STATE.context.tproject_id || tproject_id;
+      fillSelect($('#buildFilter'), (d.filters || {}).builds, 'ehm.allBuilds', 'All builds');
+      fillSelect($('#platformFilter'), (d.filters || {}).platforms, 'ehm.allPlatforms', 'All platforms');
+      $('#tplanName').text(STATE.context.tplan_name || '-');
+      $('#tprojectName').text(STATE.context.tproject_name || '-');
+      loadReport();
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+    }
+  });
+}
+function loadReport() {
+  var seq = ++STATE.seq;
+  $('#loadingBox').show();
+  resetView();
+  $.ajax({
+    url: '/api/executionheatmap/index.php',
+    data: filterParams('report'),
+    dataType: 'json',
+    success: function(d) {
+      if (seq !== STATE.seq) { return; }
+      $('#loadingBox').hide();
+      if (d.status === 'error') { showState(d.code); return; }
+      STATE.rows = d.matrix || [];
+      STATE.summary = d.summary || {};
+      STATE.context = d.context || {};
+      var s = STATE.summary;
+      $('#kpiExecutions').text(s.executions || 0);
+      $('#kpiPassed').text(s.passed || 0);
+      $('#kpiFailed').text(s.failed || 0);
+      $('#kpiBlocked').text(s.blocked || 0);
+      $('#kpiPassRate').text((s.pass_rate || 0) + '%');
+      $('#kpiActiveDays').text(s.active_days || 0);
+      $('#kpiTesters').text(s.testers || 0);
+      $('#kpiAvgPerDay').text(s.avg_per_day || 0);
+      $('#kpiPeak').text(s.peak_cell || 0);
+      $('#kpiBusiestDow').text(s.busiest_dow ? t('ehm.dow.' + s.busiest_dow, s.busiest_dow) : '-');
+      $('#kpiBusiestHour').text(s.busiest_hour_total ? (s.busiest_hour < 10 ? '0' : '') + s.busiest_hour + ':00' : '-');
+      $('#kpis').show();
+      var vmap = {
+        no_data: ['ehm.verdictNoData', 'No executions in this window.', 'no_data'],
+        spiky: ['ehm.verdictSpiky', 'Activity is concentrated in a single day/hour slot.', 'spiky'],
+        heavy: ['ehm.verdictHeavy', 'This plan is executed heavily across the window.', 'heavy'],
+        balanced: ['ehm.verdictBalanced', 'Execution activity is spread across the window.', 'balanced'],
+        quiet: ['ehm.verdictQuiet', 'Execution activity is light across the window.', 'quiet']
+      };
+      var v = vmap[d.verdict] || vmap.no_data;
+      $('#verdictBox').addClass(v[2] || '').html(
+        '<i class="fa fa-circle-info"></i> ' + esc(t(v[0], v[1]))).show();
+      if (!STATE.rows.length || (s.executions || 0) === 0) {
+        $('#emptyBox').html('<i class="fa fa-info-circle"></i>' +
+          esc(t('ehm.empty', 'No executions in this window.'))).show();
+        return;
+      }
+      renderHeatmap(d);
+      $('#btnExport').prop('disabled', false);
+      $('#footerInfo').text(t('ehm.generatedOn', 'Generated on') + ': ' + new Date().toLocaleString());
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+      toast(t('ehm.toastError', 'Error loading data'), true);
+    }
+  });
+}
+function badge(value) {
+  if (!value) {
+    return '<span class="badge badge-not_run">' +
+      esc(t('ehm.not_run', 'Not run')) + '</span>';
+  }
+  return '<span class="badge badge-' + esc(value) + '">' +
+    esc(t('ehm.' + value, value)) + '</span>';
+}
+function level(count, peak) {
+  if (!count) { return 0; }
+  if (!peak) { return 1; }
+  var ratio = count / peak;
+  if (ratio >= 1) { return 4; }
+  if (ratio >= 0.66) { return 3; }
+  if (ratio >= 0.33) { return 2; }
+  return 1;
+}
+function renderHeatmap(d) {
+  var peak = (d.summary || {}).peak_cell || 1;
+  var html = '<div class="section"><div class="section-head">' +
+    '<i class="fa fa-table-cells"></i> ' + esc(t('ehm.heatmapTitle', 'Weekday x hour heatmap')) +
+    '<span class="bmeta">' + esc(t('ehm.heatmapHint', 'Click a cell to list its executions')) +
+    '</span></div><div class="section-body">';
+  html += '<table class="heat"><thead><tr><th class="day">' +
+    esc(t('ehm.dayAxis', 'Day \\ Hour')) + '</th>';
+  for (var h = 0; h <= 23; h++) {
+    html += '<th>' + (h < 10 ? '0' : '') + h + '</th>';
+  }
+  html += '<th>' + esc(t('ehm.colTotal', 'Total')) + '</th></tr></thead><tbody>';
+  STATE.rows.forEach(function(row) {
+    html += '<tr><th class="day">' + esc(t('ehm.dow.' + row.label, row.label)) + '</th>';
+    row.cells.forEach(function(c) {
+      var lv = level(c.total, peak);
+      var title = t('ehm.dow.' + row.label, row.label) + ' ' +
+        (c.hour < 10 ? '0' : '') + c.hour + ':00 - ' + c.total;
+      html += '<td><span class="cell lvl' + lv + '" data-dow="' + c.dow +
+        '" data-hour="' + c.hour + '" title="' + esc(title) + '">' +
+        (c.total ? c.total : '') + '</span></td>';
+    });
+    html += '<td>' + esc(row.total) + '</td></tr>';
+  });
+  html += '</tbody></table>';
+  html += '<div class="legend">' + esc(t('ehm.legendLess', 'Less')) +
+    ' <span class="sw lvl0"></span><span class="sw lvl1"></span>' +
+    '<span class="sw lvl2"></span><span class="sw lvl3"></span>' +
+    '<span class="sw lvl4"></span> ' + esc(t('ehm.legendMore', 'More')) + '</div>';
+  html += '</div></div>';
+
+  html += '<div class="section"><div class="section-head">' +
+    '<i class="fa fa-calendar-days"></i> ' + esc(t('ehm.weekdayTitle', 'Weekday totals')) +
+    '</div><div class="section-body"><table class="flat"><thead><tr><th>' +
+    esc(t('ehm.colDow', 'Weekday')) + '</th><th>' + esc(t('ehm.colExecutions', 'Executions')) +
+    '</th><th>' + esc(t('ehm.colPassed', 'Passed')) + '</th><th>' +
+    esc(t('ehm.colFailed', 'Failed')) + '</th><th>' + esc(t('ehm.colBlocked', 'Blocked')) +
+    '</th></tr></thead><tbody>';
+  STATE.rows.forEach(function(row) {
+    html += '<tr><td>' + esc(t('ehm.dow.' + row.label, row.label)) + '</td><td>' +
+      esc(row.total) + '</td><td>' + esc(row.passed) + '</td><td>' +
+      esc(row.failed) + '</td><td>' + esc(row.blocked) + '</td></tr>';
+  });
+  html += '</tbody></table></div></div>';
+
+  $('#reportArea').html(html);
+  $('#reportArea').on('click', '.cell', function() {
+    showDetails(parseInt($(this).attr('data-dow'), 10), parseInt($(this).attr('data-hour'), 10));
+  });
+  TLi18n.apply($('#reportArea')[0]);
+}
+function showDetails(dow, hour) {
+  var detailSeq = ++STATE.detailSeq;
+  var p = filterParams('detail');
+  p.bucket = dow + ':' + hour;
+  $('#detailBody').html('<i class="fa fa-circle-notch"></i> ' +
+    esc(t('common.loading', 'Loading...')));
+  $('#detailModal').modal('show');
+  $.ajax({
+    url: '/api/executionheatmap/index.php',
+    data: p,
+    dataType: 'json',
+    success: function(d) {
+      if (detailSeq !== STATE.detailSeq) { return; }
+      if (d.status === 'error') {
+        $('#detailModal').modal('hide');
+        toast(t('ehm.toastError', 'Error loading data') + ': ' + d.code, true);
+        return;
+      }
+      var execs = d.executions || [];
+      var label = t('ehm.dow.' + (d.bucket ? d.bucket.dow : dow), 'Day') + ' ' +
+        ((hour < 10 ? '0' : '') + hour) + ':00';
+      var html = '<div class="detail-meta">' + esc(label) + ' &mdash; ' +
+        esc(t('ehm.colExecutions', 'Executions')) + ': ' + esc(d.total || 0) + '</div>';
+      if (!execs.length) {
+        html += '<div class="empty">' + esc(t('ehm.detailNoExec', 'No executions in this bucket.')) + '</div>';
+      } else {
+        html += '<table class="flat"><thead><tr><th>' +
+          esc(t('ehm.colExec', 'Run')) + '</th><th>' + esc(t('ehm.colResult', 'Result')) +
+          '</th><th>' + esc(t('ehm.colBuild', 'Build')) + '</th><th>' +
+          esc(t('ehm.colPlatform', 'Platform')) + '</th><th>' +
+          esc(t('ehm.colTimestamp', 'Executed on')) + '</th><th>' +
+          esc(t('ehm.colTester', 'Tester')) + '</th></tr></thead><tbody>';
+        execs.forEach(function(e) {
+          html += '<tr><td>' + esc(e.execution_id) + '</td><td>' + badge(e.status) +
+            '</td><td>' + esc(e.build || '') + '</td><td>' + esc(e.platform || '') +
+            '</td><td>' + esc(e.execution_ts) + '</td><td>' +
+            (e.tester_id ? '#' + esc(e.tester_id) : '-') + '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      $('#detailBody').html(html);
+      TLi18n.apply($('#detailBody')[0]);
+    },
+    error: function(xhr) {
+      if (detailSeq !== STATE.detailSeq) { return; }
+      $('#detailModal').modal('hide');
+      toast(t('ehm.toastError', 'Error loading data') + ': ' +
+        esc((xhr.responseJSON || {}).code || 'error'), true);
+    }
+  });
+}
+function exportCsv() {
+  var seq = ++STATE.seq;
+  $.ajax({
+    url: '/api/executionheatmap/index.php',
+    data: filterParams('csv'),
+    dataType: 'text',
+    success: function(csv) {
+      if (seq !== STATE.seq) { return; }
+      if (!csv) { toast(t('ehm.toastError', 'Error loading data'), true); return; }
+      if (csv.charAt(0) !== '\ufeff') { csv = '\ufeff' + csv; }
+      var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'execution-heatmap-tplan-' + tplan_id + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+      toast(t('ehm.toastError', 'Error loading data'), true);
+    }
+  });
+}
+$(function() {
+  $('#btnRefresh').on('click', loadInit);
+  $('#btnExport').on('click', exportCsv);
+  $('#buildFilter, #platformFilter, #windowFilter').on('change', loadReport);
+  $('#btnClose').on('click', function() {
+    if (window.parent && window.parent !== window) { window.parent.postMessage({ action: 'close' }, window.location.origin); }
+    window.close();
+  });
+  TLi18n.load(function() {
+    TLi18n.apply();
+    document.title = t('footers.executionHeatmap', 'TestLink 2.0.1 - Execution Heatmap');
+    $('#detailModal .close').attr('aria-label', t('ehm.close', 'Close'));
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>
