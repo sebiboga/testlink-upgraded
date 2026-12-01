@@ -68,3 +68,5 @@ Re-runnable fixture `tmp/fixtures_2144.php` creates project `EHM2144`, plan
 ![Bucket detail modal](screenshots/issue-2144-executionheatmap-detail.png)
 
 ![Romanian locale](screenshots/issue-2144-executionheatmap-ro.png)
+
+![No-permission state card (403)](screenshots/issue-2144-executionheatmap-norights.png)
