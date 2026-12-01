@@ -50298,3 +50298,33 @@ Project-scoped textarea + Save; newline-preserving persistence with author/times
 - PASS gates: `node --check` clean, all 10 bundles valid JSON, i18n coverage `9 bundle(s) passed, 0 failed` (14475 keys), suite gate PASS.
 
 **Result:** PASS — issue #1156 implemented on `task/issue-1156` (Refs #1156).
+
+## Regression — Issue #2109: authored Test Levels chapter text
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`).
+- Freshly imported DB had only `admin` and no projects; fixture recreated: `nodes_hierarchy(id=1,name='Verification Project',node_type_id=1)` + `testprojects(id=1,prefix='VP',active=1)` + project role assignment for admin (role 8) and read-only user `viewer2109` (role 7 `tester`: `mgt_view_tc` right 6, no `mgt_modify_tc` right 7, `auth_method=''`).
+- Pre-fix measured: `grep -c '<textarea' gui/templates/strategy/testLevels.html` = 0, page XHR list had no `/api/strategychapter/` request, `GET`/`POST` with `chapter=testLevels` → `400 bad_chapter` (`api/strategychapter/index.php:83`), and `chapterTitle()` in `gui/templates/results/strategyReport.html:314` had no `testLevels` mapping. Screenshot before fix: `docs/screenshots/issue-2109-testlevels-before.png`.
+
+**Repro steps**
+1. As admin open `gui/templates/strategy/testLevels.html?tproject_id=1`; inspect for editor/Save and record network requests (pre-fix: none).
+2. After the fix, type a two-line note (`Test levels note saved for #2109 verification.` + `Unit: developers; Integration: QA; System: QA; Acceptance: stakeholders.`) and click `Save notes`; reload and inspect `testproject_strategy_chapters`.
+3. Open `gui/templates/results/strategyReport.html?tproject_id=1` and inspect panel 11 (Authored chapter notes); use PDF/print path which reuses the same DOM.
+4. With the `viewer2109` cookie: confirm textarea + Save are disabled, run `init` (200 `can_modify=false`) and a direct `POST save` (403 `no_right`), then verify the DB row is unchanged.
+5. Negative paths (admin): `chapter=bogus` → 400 `bad_chapter`; `PUT` → 405 `wrong_method`; missing project → 400 `no_testproject`; anonymous `curl` → 401 `session_expired`. Sibling chapters `approach` and `bugLifecycle` → 200 `ok`.
+6. Gates: `php -l api/strategychapter/index.php`, extracted inline JS `node --check` on both changed pages, `python3 -m json.tool` on all 10 bundles, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #2109" bash ai/verify_test_suites.sh`.
+7. Inspect browser console on a clean load and the `events` table after all interactions.
+
+**Expected post-fix behavior**
+Project-scoped textarea + Save on chapter 5; newline-preserving persistence with author/timestamp; note aggregated into report panel 11 under localized `ts.chapterLevels`; read-only users get disabled controls / 403; unknown chapter/verbs/auth handled as before; no new Error/Warning events.
+
+**Actual result (post-fix, executed 2026-12-01)**
+- PASS: A11y snapshot shows `Project-specific notes`, localized hint, `Test levels notes` textbox, `Save notes`, footer `Verification Project (VP)` and back link with `?tproject_id=1`; `grep -c '<textarea'` = 1. Screenshot `issue-2109-testlevels-saved.png`.
+- PASS: Save → meta `Updated: 2026-12-01 07:18:27 by admin`; reload retains text. DB: `(testproject_id=1, chapter_code=testLevels, text='Test levels note saved for #2109 verification.\nUnit: developers; ...', author_id=1, update_ts=2026-12-01 07:18:27)`; newlines preserved.
+- PASS: Report panel 11 rendered `Test Levels · Last author: admin · Updated: 2026-12-01 07:18:27` plus both note lines (PDF/print reuse the same DOM). Screenshot `issue-2109-strategy-report-testlevels.png`.
+- PASS: viewer role 7 `init` → `200` with `can_view=true, can_modify=false`; textarea and Save disabled; direct `POST save` → `403 {"code":"no_right"}`; row unchanged (same author/timestamp).
+- PASS: `chapter=bogus` → 400 `bad_chapter`; `PUT` → 405 `wrong_method`; missing project → 400 `no_testproject`; anonymous `curl` → 401 `session_expired`; `approach`/`bugLifecycle` init → 200 `ok`.
+- PASS gates: `php -l` clean; extracted JS `node --check` clean; `python3 -m json.tool` OK ×10; i18n coverage PASS (14479 keys, 9/9 bundles, 0 missing); suite gate PASS.
+- PASS: clean admin load console has no messages (only intentional negative probes logged 400/403/405). `events` table: only `log_level=16` AUDIT rows (`LOGIN`, `LOGIN_FAILED` during fixture setup, `STRATEGY_CHAPTER_SAVE`, `LOGIN`), 0 Error/Warning rows.
+
+**Result:** PASS — fix commit `6d8b38a17` (Refs #2109), branch `fix/issue-2109`.
