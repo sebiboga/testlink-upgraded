@@ -2441,6 +2441,7 @@
   "exe.executionForm": "Выполнить",
   "exe.executionHistory": "История выполнения",
   "exe.export": "Экспорт",
+  "exe.importXmlTitle": "Импорт результатов выполнения из XML-файла",
   "exe.footer": "TestLink 2.0.1 - Выполнение тестов",
   "exe.header": "Выполнение тестов",
   "exe.importanceHigh": "Высокий приоритет",

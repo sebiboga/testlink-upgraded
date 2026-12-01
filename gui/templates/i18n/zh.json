@@ -2441,6 +2441,7 @@
   "exe.executionForm": "执行",
   "exe.executionHistory": "执行历史",
   "exe.export": "导出",
+  "exe.importXmlTitle": "从 XML 文件导入执行结果",
   "exe.footer": "TestLink 2.0.1 - 执行测试",
   "exe.header": "执行测试",
   "exe.importanceHigh": "高优先级",

@@ -2441,6 +2441,7 @@
   "exe.executionForm": "Ausführen",
   "exe.executionHistory": "Ausführungsverlauf",
   "exe.export": "Exportieren",
+  "exe.importXmlTitle": "Ausführungsergebnisse aus einer XML-Datei importieren",
   "exe.footer": "TestLink 2.0.1 - Tests ausführen",
   "exe.header": "Tests ausführen",
   "exe.importanceHigh": "Hohe Priorität",

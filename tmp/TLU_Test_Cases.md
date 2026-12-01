@@ -50271,3 +50271,30 @@ Project-scoped textarea + Save; newline-preserving persistence with author/times
 - PASS events: only `log_level=16` AUDIT rows (`STRATEGY_CHAPTER_SAVE` + LOGIN), 0 ERROR/WARNING. Browser console clean on admin flow.
 
 **Result:** PASS — commit `970f7ac7e` (Refs #2123).
+
+## Task — Issue #1156: execTest Import XML Results button restored
+
+**Precondition (2026-12-01):** App `http://localhost:8082` (admin/admin), fresh DB `testlink` seeded with project 1 `DEMO`, plan 100 `Demo Plan`, build 100 `Build 1.0` (active+open), test case `DEMO-1` v1 linked to plan 100; valid XML fixture `/tmp/opencode/issue-1156-results.xml` (external_id `DEMO-1`, result `p`, timestamp `2026-12-01 07:10:00`) and malformed fixture `issue-1156-bad.xml` (`<wrong-root>`).
+
+**Steps**
+1. Open `gui/templates/execute/execTest.html?tproject_id=1&tplan_id=100` and inspect `#toolbar button` in the DOM; capture before screenshot.
+2. Confirm the new `Import XML Results` button is present next to Export with localized label/tooltip, and click it.
+3. In the opened resultsImport page, verify context (project/plan/build/platform), upload the valid XML and click `Upload and Import`; inspect the result panel, the `executions` row and the execTest case list.
+4. Upload the malformed XML, submit, and record HTTP status/JSON body/console output.
+5. Temporarily replace admin right `testplan_execute` with `exec_ro_access` (role 8), reload execTest, check button visibility and direct multipart POST to `api/resultsimport/index.php?action=import`; restore the original rights.
+6. Regression: click Export, toggle Bulk mode twice, click Refresh; check browser console errors/warnings and `events` table before/after.
+7. Gates: extracted inline JS `node --check`, `python3 -m json.tool` on all 10 bundles, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #1156" bash ai/verify_test_suites.sh`.
+
+**Expected:** Toolbar exposes a rights-gated localized import launcher carrying current build/platform; valid XML creates one execution shown as PASSED; malformed XML returns a localized JSON 422 without PHP warnings; read-only users see no button and direct import returns 403; existing Export/Bulk/Refresh still work; no new Error/Warning events; all gates PASS.
+
+**Actual result (post-fix, executed 2026-12-01):**
+- PASS: Before DOM had 3 buttons (`Refresh`, `Export`, `Bulk mode`) and 0 import controls; after DOM has 4 with `#btnImportXml` labelled `Import XML Results`, tooltip "Import execution results from an XML file" (screenshots `issue-1156-execTest-before.png` / `-after.png`).
+- PASS: Click opened `resultsImport.html?tproject_id=1&tplan_id=100&build_id=100&platform_id=0` (`-1` normalized to `0`).
+- PASS: Valid XML → `Import Result (1)` row "Test Case DEMO-1 - version 1 - Tester: admin - Result: Passed - Execution Timestamp: '2026-12-01 07:10:00' - Imported!"; DB `executions` id 1 (`build_id=100`, `status=p`, `tcversion_id=103`); execTest list then showed `2026-12-01 07:10 PASSED`.
+- PASS: Malformed XML → HTTP 422 `{"status":"error","message":"Wrong xml Results file (see documentation)"}`; no PHP warning in console.
+- PASS: Read-only role → button hidden (only Refresh/Export visible) + ro banner; direct import POST → 403 `{"status":"error","message":"No permission"}`. Rights restored and button reappeared.
+- PASS: Export opened `execExport.html?...&tcversionSet=103`; Bulk panel opened (2 rows) and closed; Refresh kept 1 case; page-1 console error/warn list empty.
+- PASS: `events` count/content unchanged (1 informational login AUDIT row, `log_level=16`).
+- PASS gates: `node --check` clean, all 10 bundles valid JSON, i18n coverage `9 bundle(s) passed, 0 failed` (14475 keys), suite gate PASS.
+
+**Result:** PASS — issue #1156 implemented on `task/issue-1156` (Refs #1156).

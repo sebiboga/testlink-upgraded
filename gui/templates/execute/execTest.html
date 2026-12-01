@@ -154,6 +154,7 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
   <input type="text" id="txtSearch" data-i18n-placeholder="exe.searchPlaceholder" placeholder="Search test case..." style="min-width:180px;">
   <button class="btn-teal" onclick="loadList()"><i class="fa fa-rotate"></i> <span data-i18n="exe.refresh">Refresh</span></button>
   <button class="btn-teal" id="btnExport" onclick="openExport()"><i class="fa fa-download"></i> <span data-i18n="exe.export">Export</span></button>
+  <button class="btn-teal" id="btnImportXml" onclick="openImportXml()" data-i18n-title="exe.importXmlTitle" title="Import execution results from an XML file"><i class="fa fa-file-import"></i> <span data-i18n="esr.importXml">Import XML Results</span></button>
   <button class="btn-teal" id="btnBulkMode" onclick="toggleBulkMode()"><i class="fa fa-layer-group"></i> <span data-i18n="exe.bulkMode">Bulk mode</span></button>
 </div>
 
@@ -335,6 +336,7 @@ function boot() {
       initData = r;
       roMode = !r.grants.can_execute;
       $('#btnBulkMode').toggle(!roMode);
+      $('#btnImportXml').toggle(!roMode);
       document.title = r.tplan.name + ' - ' + TLi18n.t('exe.header');
       $('#planBadge').text(r.tplan.name);
       $('#projName').text(r.tproject.name);
@@ -451,6 +453,15 @@ function openExport() {
     + '&tsuite_id=0'
     + '&tcversionSet=' + encodeURIComponent(ids.join(','));
   window.open(url, '_blank', 'width=860,height=680');
+}
+
+function openImportXml() {
+  if (roMode) return;
+  var url = '/gui/templates/results/resultsImport.html?tproject_id=' + ctx.tprojectId
+    + '&tplan_id=' + ctx.tplanId
+    + '&build_id=' + curBuildId()
+    + '&platform_id=' + Math.max(0, curPlatformId());
+  window.open(url, 'ImportXML', 'width=900,height=650,resizable=yes,scrollbars=yes');
 }
 
 function openReqWindow(requirementId) {

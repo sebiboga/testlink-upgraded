@@ -2441,6 +2441,7 @@
   "exe.executionForm": "実行",
   "exe.executionHistory": "実行履歴",
   "exe.export": "エクスポート",
+  "exe.importXmlTitle": "XMLファイルから実行結果をインポート",
   "exe.footer": "TestLink 2.0.1 - テスト実行",
   "exe.header": "テスト実行",
   "exe.importanceHigh": "重要度：高",

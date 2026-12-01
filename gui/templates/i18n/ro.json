@@ -2441,6 +2441,7 @@
   "exe.executionForm": "Execută",
   "exe.executionHistory": "Istoric execuții",
   "exe.export": "Exportă",
+  "exe.importXmlTitle": "Importă rezultatele execuției dintr-un fișier XML",
   "exe.footer": "TestLink 2.0.1 - Execută teste",
   "exe.header": "Execută teste",
   "exe.importanceHigh": "Prioritate mare",
