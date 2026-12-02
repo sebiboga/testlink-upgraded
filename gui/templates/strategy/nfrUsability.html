@@ -98,7 +98,7 @@ function useMessage(key, kind) {
     .text(key ? TLi18n.t(key) : '');
 }
 
-function loadNotes() {
+function loadNotes(keepStatus) {
   var url = CHAPTER_API + '?action=init&chapter=' + CHAPTER_CODE +
     (tprojectId > 0 ? '&tproject_id=' + encodeURIComponent(tprojectId) : '');
   $.getJSON(url, function(r) {
@@ -115,7 +115,7 @@ function loadNotes() {
     $('#useMeta').text(meta);
     $('.back a').attr('href', '/gui/templates/strategy/testStrategy.html' +
       (tprojectId > 0 ? '?tproject_id=' + encodeURIComponent(tprojectId) : ''));
-    useMessage('', '');
+    if (!keepStatus) { useMessage('', ''); }
   }).fail(function(xhr) {
     if (xhr.status === 401) { window.location.href = '/login.php?note=expired'; return; }
     if (xhr.status === 403) {
@@ -141,7 +141,7 @@ function saveNotes() {
     data: JSON.stringify(payload)
   }).done(function() {
     useMessage('ts.relSaved', 'ok');
-    loadNotes();
+    loadNotes(true);
   }).fail(function(xhr) {
     if (xhr.status === 401) { window.location.href = '/login.php?note=expired'; return; }
     if (xhr.status === 403) {
