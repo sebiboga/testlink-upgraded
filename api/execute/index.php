@@ -774,6 +774,9 @@ if ($action === 'init') {
         'new_exec_latest' => (isset($execCfg->exec_mode)
             && isset($execCfg->exec_mode->new_exec)
             && strval($execCfg->exec_mode->new_exec) === 'latest') ? 1 : 0,
+        // Refs #1157: legacy execute_cases button visibility
+        // (execSetResults.tpl:275, exec_cfg->enable_test_automation).
+        'test_automation_enabled' => empty($execCfg->enable_test_automation) ? 0 : 1,
         'statuses' => $statuses,
     ]);
 }
@@ -1851,6 +1854,199 @@ if ($action === 'save') {
         // silent success the legacy flow gives (attachments whitelist)
         'attachments_rejected' => ($sentCount > 0 && $uploadedCount === 0),
     ]);
+}
+
+// ---------------------------------------------------------------------------
+// POST ?action=remoteExec — Refs #1157: legacy "Execute and Save Results"
+// (execSetResults.tpl:275 execute_cases -> launchRemoteExec ->
+// do_remote_execution). Gated on exec_cfg->enable_test_automation and on the
+// test case version being AUTOMATED (tcversions.execution_type = 2), which is
+// what the issue asks for ("gate to automated TC versions"). XML-RPC settings
+// come from the design-time custom fields via cfield_mgr::getXMLRPCServerParams.
+// Mirrors api/execsetresults/index.php remote_exec: on a 'now' answer an
+// execution row is written with execution_type = AUTO, and the feedback map is
+// returned so the screen can show the server status/notes/scheduled/timestamp.
+// ---------------------------------------------------------------------------
+if ($action === 'remoteExec') {
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+        http_response_code(405);
+        out(['status' => 'error', 'message' => 'POST required']);
+    }
+    $payload = execTestPayload();
+    if (!is_array($payload) || count($payload) == 0) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Invalid request body']);
+    }
+    $execCfgRe = config_get('exec_cfg');
+    if (empty($execCfgRe->enable_test_automation)) {
+        http_response_code(403);
+        out(['status' => 'error',
+             'message' => 'Remote execution is not enabled by configuration']);
+    }
+    $tplanId = intval($payload['tplan_id'] ?? 0);
+    list($tplanMgr, , $tprojectId, ) = execTestResolveContext($db, $user, $tplanId);
+
+    if (!$user->hasRight($db, 'testplan_execute', $tprojectId, $tplanId)) {
+        http_response_code(403);
+        out(['status' => 'error', 'message' => 'Insufficient rights']);
+    }
+
+    $tcaseId = intval($payload['tcase_id'] ?? 0);
+    $tcversionId = intval($payload['tcversion_id'] ?? 0);
+    $buildId = intval($payload['build_id'] ?? 0);
+    $platformId = intval($payload['platform_id'] ?? 0);
+    $platformId = $platformId > 0 ? $platformId : 0;
+    if ($tcaseId <= 0 || $tcversionId <= 0) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Missing tcase_id/tcversion_id']);
+    }
+
+    $validBuild = false;
+    $rawBuilds = $tplanMgr->get_builds($tplanId);
+    if (!is_null($rawBuilds)) {
+        foreach ($rawBuilds as $bid => $b) {
+            if (intval($bid) === $buildId
+                && intval($b['active']) === 1 && intval($b['is_open']) === 1) {
+                $validBuild = true;
+                break;
+            }
+        }
+    }
+    if (!$validBuild) {
+        http_response_code(400);
+        out(['status' => 'error',
+             'message' => 'Invalid or non-executable build for this plan']);
+    }
+    // platform must belong to the plan (same guard as the save action above)
+    $reLtPlat = tlObjectWithDB::getDBTables(array('testplan_platforms'));
+    $validPlatform = ($platformId <= 0);
+    if (!$validPlatform) {
+        $prs = $db->get_recordset(
+            "SELECT id FROM {$reLtPlat['testplan_platforms']}" .
+            " WHERE testplan_id = {$tplanId} AND platform_id = {$platformId}");
+        $validPlatform = (!is_null($prs) && count($prs) > 0);
+    }
+    if (!$validPlatform) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Invalid platform for this plan']);
+    }
+
+    $tcaseMgr = new testcase($db);
+    $basic = $tcaseMgr->tree_manager->get_node_hierarchy_info($tcaseId);
+    if (is_null($basic)) {
+        http_response_code(404);
+        out(['status' => 'error', 'message' => 'Test case not found']);
+    }
+    $reTables = tlObjectWithDB::getDBTables(array(
+        'tcversions', 'testplan_tcversions', 'nodes_hierarchy'));
+    $vr = $db->get_recordset(
+        "SELECT V.id, V.version, V.execution_type, NH.parent_id" .
+        " FROM {$reTables['tcversions']} V" .
+        " JOIN {$reTables['nodes_hierarchy']} NH ON NH.id = V.id" .
+        " WHERE V.id = {$tcversionId}");
+    if (is_null($vr) || count($vr) == 0
+        || intval($vr[0]['parent_id']) !== $tcaseId) {
+        http_response_code(404);
+        out(['status' => 'error', 'message' => 'Version does not belong to test case']);
+    }
+    // "gate to automated TC versions" (issue #1157): only execution_type=2
+    // (TESTCASE_EXECUTION_TYPE_AUTO) can be handed to the automation server.
+    if (intval($vr[0]['execution_type']) !== TESTCASE_EXECUTION_TYPE_AUTO) {
+        http_response_code(400);
+        out(['status' => 'error',
+             'message' => 'This test case version is not marked as automated']);
+    }
+
+    $linkRows = $db->get_recordset(
+        "SELECT id FROM {$reTables['testplan_tcversions']}" .
+        " WHERE testplan_id = {$tplanId} AND tcversion_id = {$tcversionId}" .
+        " AND platform_id = {$platformId} ORDER BY id ASC LIMIT 1");
+    if (is_null($linkRows) || count($linkRows) == 0) {
+        $linkRows = $db->get_recordset(
+            "SELECT id FROM {$reTables['testplan_tcversions']}" .
+            " WHERE testplan_id = {$tplanId} AND tcversion_id = {$tcversionId}" .
+            " ORDER BY platform_id ASC, id ASC LIMIT 1");
+    }
+    $featureId = (!is_null($linkRows) && count($linkRows) > 0)
+        ? intval($linkRows[0]['id']) : 0;
+    if ($featureId <= 0) {
+        http_response_code(400);
+        out(['status' => 'error',
+             'message' => 'Test case is not linked to the test plan']);
+    }
+
+    require_once(TL_ABS_PATH . 'lib/functions/remote_exec.php');
+
+    $tcaseInfo = array_merge((array)$basic,
+        array('version_id' => $tcversionId));
+    $serverCfg = $tcaseMgr->cfield_mgr->getXMLRPCServerParams(
+        $tcversionId, $featureId);
+    $context = array(
+        'tproject_id' => $tprojectId,
+        'tplan_id' => $tplanId,
+        'platform_id' => $platformId,
+        'build_id' => $buildId,
+        'user_id' => $userId,
+    );
+    $execResult = executeTestCase($tcaseInfo, $serverCfg, $context);
+
+    $feedback = array(
+        'status' => null,
+        'status_verbose' => '',
+        'notes' => null,
+        'system' => null,
+        'scheduled' => null,
+        'timestamp' => null,
+        'execution_id' => null,
+    );
+    $systemStatus = strtolower(strval($execResult['system']['status'] ?? ''));
+    if ($systemStatus === 'configproblems' || $systemStatus === 'connectionfailure') {
+        $feedback['system'] = $execResult['system'];
+    } else {
+        $trun = isset($execResult['execution']) ? $execResult['execution'] : array();
+        if (strval($trun['scheduled'] ?? '') === 'now') {
+            $resultsCfgRe = config_get('results');
+            $tcStatus = $resultsCfgRe['status_code'];
+            $rawResult = strtolower(trim(strval($trun['result'] ?? '')));
+            // Servers answer either with a status CODE ('p'/'f'/'b') or with
+            // the domain word ('passed'/'failed'/'blocked'). Normalize both
+            // before persisting (taeResolveResultStatus parity); unknown
+            // answers fall back to Blocked like legacy do_remote_execution.
+            if (isset($resultsCfgRe['code_status'][$rawResult])) {
+                $statusCode = $rawResult;
+            } else if (isset($tcStatus[$rawResult])) {
+                $statusCode = $tcStatus[$rawResult];
+            } else {
+                $statusCode = $tcStatus['blocked'];
+            }
+            if ($statusCode !== $tcStatus['passed']
+                && $statusCode !== $tcStatus['failed']
+                && $statusCode !== $tcStatus['blocked']) {
+                $statusCode = $tcStatus['blocked'];
+            }
+            $notes = trim(strval($trun['notes'] ?? ''));
+            $versionNumber = intval($vr[0]['version'] ?? 1);
+            $execTables = tlObjectWithDB::getDBTables(array('executions'))['executions'];
+            $sql = "INSERT INTO {$execTables} " .
+                " (testplan_id, platform_id, build_id, tester_id, execution_type," .
+                "  tcversion_id, tcversion_number, execution_ts, status, notes)" .
+                " VALUES ({$tplanId}, {$platformId}, {$buildId}, {$userId}," .
+                TESTCASE_EXECUTION_TYPE_AUTO . ", {$tcversionId}, {$versionNumber}, " .
+                $db->db_now() . ", '" .
+                $db->prepare_string($statusCode) . "', '" .
+                $db->prepare_string($notes) . "')";
+            $db->exec_query($sql);
+            $feedback['execution_id'] = $db->insert_id();
+            $feedback['status'] = $statusCode;
+            $feedback['status_verbose'] = strval($trun['resultVerbose'] ?? '');
+            $feedback['notes'] = $notes;
+        } else {
+            $feedback['scheduled'] = strval($trun['scheduled'] ?? '');
+            $feedback['timestamp'] = strval($trun['timestampISO'] ?? '');
+        }
+    }
+
+    out(['status' => 'ok', 'feedback' => $feedback]);
 }
 
 if ($action === 'bulkFields') {

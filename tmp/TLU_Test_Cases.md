@@ -50349,3 +50349,32 @@ Project-scoped textarea + Save on chapter 5; newline-preserving persistence with
 11. PASS: Event Viewer `events` table has 0 ERROR/WARNING rows after the run.
 
 **Result:** PASS — screen implemented and pushed (Refs #2144).
+
+## Task — Issue #1157: Execute Tests remote/automation execution (execute_cases)
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), MariaDB `testlink` fresh import, login `admin/admin`.
+- Fixture `php tmp/fixtures_1587.php` → project `AutoExec Demo` (id 1), plan `AutoExec Plan` (id 2), open build 1, platform 1, test cases `AX1587-1` (id 7), `AX1587-2` (id 10), `AX1587-3` (id 13).
+- Extra setup: `UPDATE tcversions SET execution_type=2 WHERE id IN (8,11)` (automated); `execution_type=1` for id 14 (manual); link versions 8/11/14 to plan 2 / platform 1 in `testplan_tcversions`; design-time custom field `RE-XMLRPC_url_tcase='http://127.0.0.1:9999/xmlrpc.php'` on tcversion 8; XML-RPC mock on port 9999 answering `result=p` (or `passed`) + notes + `scheduled=now`.
+- Temporarily set `$tlCfg->exec_cfg->enable_test_automation = ENABLED` in `config.inc.php` for the feature-on cases; reverted before commit.
+
+**Steps and expected/actual**
+1. Open `gui/templates/execute/execTest.html?tproject_id=1&tplan_id=2`.
+   Expected: init exposes `test_automation_enabled=1`; automated case `AX1587-1` shows the `Execute and Save Results` button. PASS (measured `action=init` payload flag 1; a11y snapshot shows button).
+2. Click `Execute and Save Results` on `AX1587-1`.
+   Expected: POST `?action=remoteExec` → 200 `{status:ok,feedback:{execution_id,status:p,...}}`; toast "Test case executed and saved by the remote server — Passed — ..."; history grows to 2 and list badge refreshes. PASS (execution id 1, then 2; history `(2)`, prior execution timestamp 05:55, run-mode robot).
+3. Select manual case `AX1587-3`.
+   Expected: no remote-exec button (gate to automated versions). PASS (`remoteExecAvailable` false, `execution_type=1`, `document.getElementById('btnRemoteExec')==null`).
+4. Disable `enable_test_automation` and reload.
+   Expected: flag `test_automation_enabled=0`, no button even for automated `AX1587-1`; direct POST → 403 "Remote execution is not enabled by configuration". PASS.
+5. Direct POST for automated case with no server CF (`AX1587-2`, version 11).
+   Expected: remote feedback `system.status=configProblems` with the legacy localized message and no execution row. PASS.
+6. Direct POST invalid platform 999 / manual version / bad build.
+   Expected: 400 `Invalid platform for this plan`, 400 `This test case version is not marked as automated`, 400 `Invalid or non-executable build for this plan`. PASS.
+7. Result vocabulary: mock answers `passed` instead of `p`.
+   Expected: normalized to code `p`, row status `p`, feedback `status_verbose=Passed`. PASS (execution id 3, `tcversion_number=1`).
+8. Event Viewer / `events` table after all runs.
+   Expected: 0 new ERROR/WARNING rows. PASS.
+9. Gates: `php -l api/execute/index.php`, `bash ai/verify_i18n_coverage.sh` (reused `esr.remoteExec*` keys), `TLU_REQUIRE_SUITE="Issue #1157" bash ai/verify_test_suites.sh`.
+
+**Result:** PASS — feature implemented on `task/issue-1157` (Refs #1157).

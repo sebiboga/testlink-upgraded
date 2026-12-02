@@ -1306,6 +1306,13 @@ function renderForm() {
   h += '<button class="btn-dark" onclick="resetFormInputs()"'
     + (roMode ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '')
     + '><i class="fa fa-eraser"></i> <span data-i18n="exe.reset">Reset</span></button>';
+  // Refs #1157: legacy "Execute and Save Results" (execute_cases) — only for
+  // automated versions (execution_type=2) and when the automation flag is on.
+  if (remoteExecAvailable()) {
+    h += '<button class="btn-teal" id="btnRemoteExec" onclick="remoteExec()"'
+      + ' title="' + esc(TLi18n.t('esr.remoteExec')) + '">'
+      + '<i class="fa fa-server"></i> <span data-i18n="esr.remoteExec">Execute and Save Results</span></button>';
+  }
   h += '</div>';
 
   $('#formBody').html(h).show();
@@ -1557,6 +1564,66 @@ function deleteExecution(execId) {
     }
   })
   .fail(function (xhr) { toast(apiErr(xhr, 'exe.errDelete'), true); });
+}
+
+// Refs #1157: legacy "Execute and Save Results" (execSetResults.tpl:275-278
+// execute_cases -> launchRemoteExec -> do_remote_execution). The trigger is
+// only offered when exec_cfg->enable_test_automation is on AND the linked
+// version is automated (tcversions.execution_type = 2), matching the issue's
+// "gate to automated TC versions" requirement.
+function remoteExecAvailable() {
+  return !roMode && !!(initData && initData.test_automation_enabled)
+    && !!(current && current.version && current.version.execution_type === 2);
+}
+
+function remoteExec() {
+  if (!remoteExecAvailable() || $('#btnRemoteExec').prop('disabled')) return;
+  var build = currentBuildObj();
+  if (!build || !build.executable) {
+    toast(TLi18n.t('esr.errRemoteClosedBuild'), true);
+    return;
+  }
+  var payload = {
+    tplan_id: ctx.tplanId,
+    tproject_id: ctx.tprojectId,
+    tcase_id: current.tcase.id,
+    tcversion_id: current.version.id,
+    version_number: current.version.number,
+    build_id: curBuildId(),
+    platform_id: curPlatformId()
+  };
+  $('#btnRemoteExec').prop('disabled', true);
+  $.ajax({
+    url: API + '?action=remoteExec',
+    method: 'POST',
+    contentType: 'application/json',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' },
+    data: JSON.stringify(payload)
+  }).done(function (r) {
+    $('#btnRemoteExec').prop('disabled', false);
+    if (r.status !== 'ok') { toast(r.message || TLi18n.t('esr.remoteExecErr'), true); return; }
+    var fb = r.feedback || {};
+    if (fb.execution_id) {
+      var msg = TLi18n.t('esr.remoteExecDone');
+      if (fb.status_verbose) { msg += ' — ' + fb.status_verbose; }
+      if (fb.notes) { msg += ' — ' + fb.notes; }
+      toast(msg);
+      // re-fetch the form (prior execution + history) and the list badge
+      openCase(current.tcase.id, current.version.id);
+      loadList();
+    } else if (fb.system && fb.system.status) {
+      // legacy remote feedback block: localized server message
+      toast(fb.system.msg ? fb.system.msg :
+        TLi18n.t('esr.remoteExecErr') + ' (' + fb.system.status + ')', true);
+    } else if (fb.scheduled) {
+      toast(TLi18n.t('esr.remoteExecScheduled') + ' ' + (fb.timestamp || ''));
+    } else {
+      toast(TLi18n.t('esr.remoteExecErr'), true);
+    }
+  }).fail(function (xhr) {
+    $('#btnRemoteExec').prop('disabled', false);
+    toast(apiErr(xhr, 'esr.remoteExecErr'), true);
+  });
 }
 
 // navTo: undefined => stay on the current case after saving (plain Save);
