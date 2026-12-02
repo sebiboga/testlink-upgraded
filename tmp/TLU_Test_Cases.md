@@ -50408,3 +50408,35 @@ Project-scoped textarea + Save on chapter 6 (Test Types); newline-preserving per
 - PASS: clean admin page load console has no messages; `events` shows only AUDIT `STRATEGY_CHAPTER_SAVE`/`LOGIN` rows, 0 Error/Warning.
 
 **Result:** PASS — fix commit `7a8790b8e` (Fixes #2110), branch `fix/issue-2110`.
+
+## Regression — Issue #2143: chapter editors keep the "Notes saved." status after the post-save reload
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- Freshly imported DB had `SELECT COUNT(*) FROM testprojects` = 0; fixture created manually: `INSERT INTO nodes_hierarchy (name,parent_id,node_type_id,node_order) VALUES ('Issue2143 Demo',NULL,1,1)` then `INSERT INTO testprojects (id,notes,prefix,active,is_public) VALUES (LAST_INSERT_ID(),'fixture','I2143',1,1)` → project id 1.
+- Read-only fixture `guest2143` (`users.role_id=5` guest, bcrypt password `guestpass`) has `mgt_view_tc` but not `mgt_modify_tc`.
+- Pre-fix measured on `gui/templates/strategy/bugLifecycle.html?tproject_id=1`: `POST ?action=save` → 200 and meta timestamp updated, but MutationObserver saw `text="Notes saved." class="ok"` at +15604.8 ms and `text="" class=""` at +15613.8 ms (9 ms transient); final status empty.
+
+**Repro steps**
+1. Open `http://localhost:8082/gui/templates/strategy/bugLifecycle.html?tproject_id=1` as admin, type unique text in the notes textarea, click `Save notes`.
+2. Observe `#bugLifecycleStatus` immediately and after 1-2 s; check `#bugLifecycleMeta`.
+3. Repeat the save/observe sequence for all 14 wired chapters: `approach`, `bugLifecycle`, `intro`, `objectives`, `scope`, `testLevels`, `testTypes`, `nfrAccessibility`, `nfrCompatibility`, `nfrMaintainability`, `nfrPerformance`, `nfrReliability`, `nfrSecurity`, `nfrUsability`.
+4. Reload a chapter and confirm the status is empty before any save (no stale message).
+5. Set Chrome network to Offline, click Save, confirm `Could not save the notes.` with class `err` and the button re-enabled.
+6. Log in as `guest2143/guestpass`, open the chapter, confirm textarea + Save disabled and no false success message.
+7. Check the `events` table for new Error/Warning rows.
+8. Gates: extracted inline JS `node --check` for all 14 files; `TLU_REQUIRE_SUITE="Issue #2143" bash ai/verify_test_suites.sh`.
+
+**Expected post-fix behavior**
+The localized saved message (e.g. `Notes saved.`) stays visible after the reload triggered by `saveNotes()`, while the meta line still refreshes; initial load has no stale message; failures still show the localized error; read-only users get disabled controls; no new Error/Warning events.
+
+**Actual result (post-fix, executed 2026-12-02)**
+- PASS: `bugLifecycle` observer after fix: initial `text="" class=""`; at +3564.5 ms `text="Notes saved." class="ok"`; still `Notes saved.`/`ok` after 2 s; meta `Updated: 2026-12-02 12:10:52 by admin`.
+- PASS: all 14 chapter pages saved through a same-origin hidden iframe, each with a fresh 1.6 s wait: final status non-empty `ok` (`Notes saved.` ×13, `Notes saved` for `nfrMaintainability` which uses `ts.maintSaved`), meta timestamp advanced, textarea still enabled; initial status was empty on every page.
+- PASS: Offline save → `Could not save the notes.` / class `err`, button re-enabled.
+- PASS: `guest2143` sees disabled textarea + button, `canModify=false`, empty status (view right only, no modify right).
+- PASS: `events` shows only `log_level=16` AUDIT `STRATEGY_CHAPTER_SAVE` (and the admin LOGIN) rows; 0 Error/Warning.
+- PASS gates: `node --check` OK on all 14 extracted scripts; suite gate PASS.
+- Fix commit `dbf526e03`, branch `fix/issue-2143-saved-status` (Fixes #2143).
+
+**Result:** PASS — fix commit `dbf526e03` (Fixes #2143), branch `fix/issue-2143-saved-status`.
