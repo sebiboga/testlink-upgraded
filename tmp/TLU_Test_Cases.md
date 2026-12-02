@@ -50378,3 +50378,33 @@ Project-scoped textarea + Save on chapter 5; newline-preserving persistence with
 9. Gates: `php -l api/execute/index.php`, `bash ai/verify_i18n_coverage.sh` (reused `esr.remoteExec*` keys), `TLU_REQUIRE_SUITE="Issue #1157" bash ai/verify_test_suites.sh`.
 
 **Result:** PASS — feature implemented on `task/issue-1157` (Refs #1157).
+## Regression — Issue #2110: authored Test Types chapter text
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- Freshly imported DB had only `admin` and no projects; fixture created via `POST /api/projects/index.php?action=create {"name":"Issue2110","prefix":"I2110"}` → `{"success":true,"id":1}`. Read-only user `viewer2110` (global role 3, project role 7 `tester`: `mgt_view_tc` but not `mgt_modify_tc`) assigned to project 1 for the permission case.
+- Pre-fix measured: `grep -c '<textarea>' gui/templates/strategy/testTypes.html` = 0; `GET /api/strategychapter/index.php?action=init&tproject_id=1&chapter=testTypes` → HTTP 400 `{"code":"bad_chapter"}` (control `chapter=testLevels` → 200 ok); `chapterTitle()` in `strategyReport.html` had no `testTypes` mapping.
+
+**Repro steps**
+1. As admin open `gui/templates/strategy/testTypes.html?tproject_id=1`; inspect the DOM for an editor/textarea/Save and the `/api/strategychapter/` init request.
+2. Type a three-line note and click `Save notes`; reload and inspect `testproject_strategy_chapters` + the init response.
+3. Open `gui/templates/results/strategyReport.html?tproject_id=1` and inspect the authored chapter notes panel (panel 11) title and body.
+4. As `viewer2110`: confirm textarea + Save disabled, `init` returns `can_modify=false`, and direct `POST save` returns 403; verify the stored row is unchanged.
+5. Negative paths (admin): `chapter=bogus` → 400 `bad_chapter`; unknown project → 404 `tproject_not_found`; sibling `testLevels` still 200 ok.
+6. Re-save twice and confirm the unique `(testproject_id, chapter_code)` key keeps exactly one row.
+7. Gates: `php -l api/strategychapter/index.php`, extracted inline JS `node --check`, `python3 -m json.tool` on all 10 bundles, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #2110" bash ai/verify_test_suites.sh`; check console and `events` table.
+
+**Expected post-fix behavior**
+Project-scoped textarea + Save on chapter 6 (Test Types); newline-preserving persistence with author/timestamp; note aggregated into report panel 11 under localized `ts.chapterTypes`; read-only users get disabled controls / 403; unknown chapter/project handled as before; no new Error/Warning events.
+
+**Actual result (post-fix, executed 2026-12-02)**
+- PASS: A11y snapshot shows `Project-specific notes`, hint, `Test types notes` textbox, `Save notes`, context `Issue2110 (I2110)`, back link with `?tproject_id=1`; `grep -c '<textarea>'` = 1 (pre-fix 0). Screenshot `docs/screenshots/issue-2110-testtypes-saved.png`.
+- PASS: Pre-fix `init` 400 `bad_chapter`; post-fix `init` 200 ok (`can_modify=true`, empty text). Save → `{"status":"ok","updated":"2026-12-02 06:07:22"}`; reload returns the three-line text with `author=admin`; DB row `(testproject_id=1, chapter_code=testTypes, author_id=1)`.
+- PASS: UI fill + Save advanced `Updated` meta to `2026-12-02 06:07:44 by admin`; reload retained text; 0 console error/warn.
+- PASS: Report `#chapterNotesBody` → `Test Types · Last author: admin · Updated: 2026-12-02 06:07:44` + the note lines (localized title, not raw `testTypes`).
+- PASS: viewer2110 `init` → 200 `can_view=true, can_modify=false`; textarea/Save disabled; direct `POST save` → 403 `{"code":"no_right"}`; row unchanged (author admin, same timestamp).
+- PASS: `chapter=bogus` → 400 `bad_chapter`; project 99999 → 404 `tproject_not_found`; sibling `testLevels` init → 200 ok. Re-save count `SELECT COUNT(*) ... testTypes` = 1 (unique key held).
+- PASS gates: `php -l` clean; extracted JS `node --check` clean; `python3 -m json.tool` OK ×10; `bash ai/verify_i18n_coverage.sh` → `9 bundle(s) passed, 0 failed`; suite gate PASS.
+- PASS: clean admin page load console has no messages; `events` shows only AUDIT `STRATEGY_CHAPTER_SAVE`/`LOGIN` rows, 0 Error/Warning.
+
+**Result:** PASS — fix commit `7a8790b8e` (Fixes #2110), branch `fix/issue-2110`.
