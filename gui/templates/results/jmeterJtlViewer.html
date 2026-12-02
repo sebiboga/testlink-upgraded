@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JMeter JTL Viewer</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.toolbar label { color: #aaa; font-size: 12px; margin: 0; }
+.toolbar select, .toolbar input[type=text] { background: #2e3138; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 5px 8px; font-size: 12px; max-width: 210px; }
+.btn-ghost { background: transparent; color: #ccc; border: 1px solid #555; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.btn-ghost:hover { border-color: #4ECDC4; color: #4ECDC4; }
+.btn-ghost[disabled] { opacity: .5; cursor: not-allowed; }
+.btn-teal { background: #259b93; color: #fff; border: 1px solid #259b93; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-teal:hover { background: #1f817b; }
+.kpis { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 24px 0; }
+.kpi { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px 18px; min-width: 110px; flex: 1; }
+.kpi .v { font-size: 24px; font-weight: 700; color: #22242a; line-height: 1.1; }
+.kpi .l { font-size: 11.5px; color: #667; margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+.kpi.alert .v { color: #e6605e; }
+.kpi.teal .v { color: #259b93; }
+.section { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px 0; overflow: hidden; }
+.section-head { padding: 13px 20px; border-bottom: 1px solid #eee; font-size: 15px; font-weight: 700; color: #22242a; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.section-head i { color: #4ECDC4; }
+.section-body { padding: 14px 20px 16px; overflow-x: auto; }
+.formrow { display: flex; gap: 14px; flex-wrap: wrap; align-items: flex-end; }
+.formrow .f { display: flex; flex-direction: column; gap: 4px; min-width: 150px; }
+.formrow label { font-size: 11.5px; color: #667; font-weight: 600; }
+.formrow input, .formrow select { border: 1px solid #ccc; border-radius: 4px; padding: 6px 8px; font-size: 13px; background: #fff; color: #22242a; }
+table.flat { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.flat th { background: #22242a; color: #fff; padding: 8px 10px; text-align: left; white-space: nowrap; font-size: 11.5px; }
+table.flat td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+table.flat tr:hover td { background: #f4fbfa; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-pass { background: #d4edda; color: #155724; }
+.badge-fail { background: #f5c6cb; color: #b94a48; }
+.badge-warn { background: #ffecb5; color: #856404; }
+.empty { background: #fff; border-radius: 8px; padding: 30px; text-align: center; color: #888; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.empty i { font-size: 34px; color: #4ECDC4; display: block; margin-bottom: 10px; }
+.state { background: #fff; border-radius: 8px; padding: 30px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.state i { font-size: 36px; color: #e6605e; display: block; margin-bottom: 10px; }
+.state h4 { margin: 0 0 6px; color: #22242a; }
+.state p { color: #667; margin: 0 0 6px; }
+.state code { color: #b94a48; background: #fdecea; padding: 2px 6px; border-radius: 3px; }
+.footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; margin-top: 16px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toast.err { background: #e6605e; }
+.spin { text-align: center; color: #888; font-size: 13px; padding: 40px 24px; }
+.spin i { font-size: 22px; color: #4ECDC4; animation: spin 1s linear infinite; display: inline-block; margin-bottom: 8px; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.labels { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
+.labels .row { display: flex; align-items: center; gap: 8px; }
+.labels .bar { height: 12px; background: #4ECDC4; border-radius: 2px; min-width: 2px; }
+.labels .nm { min-width: 180px; color: #334; }
+.bars { display: flex; align-items: flex-end; gap: 4px; height: 90px; }
+.bars .b { flex: 1; background: #259b93; border-radius: 2px 2px 0 0; min-height: 2px; }
+.modal-header { background: #22242a; color: #fff; border-bottom: none; }
+.modal-header .close { color: #fff; opacity: .8; }
+.modal-body { padding: 16px 20px; }
+pre.raw { max-height: 220px; overflow: auto; background: #f7f7f7; padding: 10px; font-size: 11px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="fa fa-gauge-high" style="margin-right:8px;"></i>
+  <span data-i18n="jjv.header">JMeter JTL Viewer</span>
+  <span class="sub" data-i18n="jjv.subtitle">performance results from an Apache JMeter JTL file</span>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+
+<div class="toolbar">
+  <label for="projectSel" data-i18n="jjv.project">Test project</label>
+  <select id="projectSel" aria-label="Test project" data-i18n-aria-label="jjv.project"></select>
+  <span class="ctx" data-i18n="jjv.target">Context</span>: <b id="ctxPlan">-</b> / <b id="ctxBuild">-</b>
+  <span style="flex:1"></span>
+  <button class="btn-ghost" id="btnRefresh"><i class="fa fa-rotate"></i> <span data-i18n="common.refresh">Refresh</span></button>
+  <button class="btn-ghost" id="btnClose"><i class="fa fa-xmark"></i> <span data-i18n="jjv.close">Close</span></button>
+</div>
+
+<div id="loadingBox" class="spin"><i class="fa fa-circle-notch"></i><br><span data-i18n="common.loading">Loading...</span></div>
+<div id="stateBox"></div>
+
+<div class="section" id="uploadSection" style="display:none;">
+  <div class="section-head"><i class="fa fa-upload"></i> <span data-i18n="jjv.uploadTitle">Analyse a JTL file</span></div>
+  <div class="section-body">
+    <form id="uploadForm" enctype="multipart/form-data">
+      <div class="formrow">
+        <div class="f"><label for="fileInput" data-i18n="jjv.file">JTL file (XML/CSV)</label><input type="file" id="fileInput" name="jtlFile" accept=".jtl,.xml,.csv" required></div>
+        <div class="f"><label for="titleInput" data-i18n="jjv.runTitle">Run title</label><input type="text" id="titleInput" name="title" maxlength="255"></div>
+        <div class="f"><label for="envInput" data-i18n="jjv.environment">Environment</label><input type="text" id="envInput" name="environment" maxlength="128"></div>
+        <div class="f"><label for="planSel" data-i18n="jjv.plan">Test plan</label><select id="planSel" name="tplan_id"><option value="0" data-i18n="jjv.none">None</option></select></div>
+        <div class="f"><label for="buildSel" data-i18n="jjv.build">Build</label><select id="buildSel" name="build_id"><option value="0" data-i18n="jjv.none">None</option></select></div>
+        <div class="f"><button type="submit" class="btn-teal" id="btnUpload"><i class="fa fa-chart-simple"></i> <span data-i18n="jjv.analyse">Analyse</span></button></div>
+      </div>
+    </form>
+    <div id="uploadMsg" class="spin" style="display:none;padding:16px 0;"></div>
+  </div>
+</div>
+
+<div class="kpis" id="kpis" style="display:none;">
+  <div class="kpi teal"><div class="v" id="kSamples">0</div><div class="l" data-i18n="jjv.samples">Samples</div></div>
+  <div class="kpi"><div class="v" id="kAvg">0</div><div class="l" data-i18n="jjv.avg">Average ms</div></div>
+  <div class="kpi"><div class="v" id="kP90">0</div><div class="l" data-i18n="jjv.p90">p90 ms</div></div>
+  <div class="kpi"><div class="v" id="kP95">0</div><div class="l" data-i18n="jjv.p95">p95 ms</div></div>
+  <div class="kpi"><div class="v" id="kP99">0</div><div class="l" data-i18n="jjv.p99">p99 ms</div></div>
+  <div class="kpi alert"><div class="v" id="kErrors">0%</div><div class="l" data-i18n="jjv.errorRate">Error rate</div></div>
+  <div class="kpi"><div class="v" id="kThroughput">0</div><div class="l" data-i18n="jjv.throughput">Req/sec</div></div>
+  <div class="kpi"><div class="v" id="kBytes">0</div><div class="l" data-i18n="jjv.bytes">Bytes</div></div>
+</div>
+
+<div class="section" id="summarySection" style="display:none;">
+  <div class="section-head"><i class="fa fa-chart-line"></i> <span data-i18n="jjv.lastRun">Latest run</span><span class="bmeta" id="lastRunMeta" style="font-size:12px;font-weight:400;color:#667;margin-left:auto;"></span></div>
+  <div class="section-body">
+    <div style="display:flex;gap:28px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:240px;"><h4 style="font-size:13px;margin:0 0 10px;" data-i18n="jjv.timeline">Samples over run time</h4><div class="bars" id="bars"></div></div>
+      <div style="flex:1;min-width:280px;"><h4 style="font-size:13px;margin:0 0 10px;" data-i18n="jjv.topLabels">Top labels</h4><div class="labels" id="labelList"></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="runsSection" style="display:none;">
+  <div class="section-head"><i class="fa fa-list"></i> <span data-i18n="jjv.savedRuns">Saved runs</span></div>
+  <div class="section-body">
+    <table class="flat">
+      <thead><tr>
+        <th data-i18n="jjv.colTitle">Title</th><th data-i18n="jjv.colFile">File</th>
+        <th data-i18n="jjv.colSamples">Samples</th><th data-i18n="jjv.colErrors">Errors</th>
+        <th data-i18n="jjv.colErrorRate">Error %</th><th data-i18n="jjv.colAvg">Average ms</th>
+        <th data-i18n="jjv.colCreated">Created</th><th data-i18n="jjv.colActions">Actions</th>
+      </tr></thead>
+      <tbody id="runsBody"></tbody>
+    </table>
+    <div id="runsEmpty" class="empty" style="display:none;margin:16px 0 0;"><i class="fa fa-inbox"></i><span data-i18n="jjv.noRuns">No JTL runs saved for this project yet.</span></div>
+  </div>
+</div>
+
+<div class="empty" id="emptyBox" style="display:none;"><i class="fa fa-folder-open"></i><span data-i18n="jjv.noProject">No accessible test project with performance-report rights.</span></div>
+<div class="footer"><span data-i18n="footers.jmeterJtlViewer">TestLink 2.0.1 - JMeter JTL Viewer</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header"><h4 class="modal-title" id="detailTitle" data-i18n="jjv.detailTitle">Run detail</h4><button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var params = new URLSearchParams(window.location.search);
+var tproject_id = parseInt(params.get('tproject_id')) || 0;
+var STATE = { projects: [], context: null, grants: { write: false }, runs: [], summary: null };
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function t(key, fallback) {
+  var v = TLi18n.t(key);
+  return (v && v !== key) ? v : (fallback || key);
+}
+function toast(msg, isErr) {
+  var $el = $('#toast').text(msg).show();
+  if (isErr) { $el.addClass('err'); } else { $el.removeClass('err'); }
+  setTimeout(function(){ $el.fadeOut(300); }, 3200);
+}
+function apiUrl(action, extra) {
+  var u = '/api/jmeterjtl/index.php?action=' + encodeURIComponent(action);
+  if (tproject_id > 0) { u += '&tproject_id=' + encodeURIComponent(tproject_id); }
+  if (extra) { u += '&' + extra; }
+  return u;
+}
+function showState(code, detail) {
+  $('#loadingBox').hide();
+  $('#uploadSection, #kpis, #summarySection, #runsSection, #emptyBox').hide();
+  var titles = {
+    not_authenticated: t('jjv.errAuth', 'Sign in required'),
+    session_expired: t('jjv.errSession', 'Session expired'),
+    no_right: t('jjv.errNoRight', 'No permission'),
+    project_not_found: t('jjv.errNotFound', 'Test project not found'),
+    invalid_request: t('jjv.errBadRequest', 'Invalid request'),
+    invalid_jtl: t('jjv.errInvalidJtl', 'Not a valid JTL file'),
+    file_too_large: t('jjv.errTooLarge', 'File too large'),
+    run_not_found: t('jjv.errNotFound', 'Run not found'),
+    network: t('jjv.errNetwork', 'Network error'),
+    internal_error: t('jjv.errGeneric', 'Internal error')
+  };
+  var msg = titles[code] || t('jjv.errGeneric', 'Could not load the performance runs');
+  var icon = (code === 'no_right' || code === 'not_authenticated' || code === 'session_expired') ? 'fa-lock' : 'fa-circle-exclamation';
+  $('#stateBox').html('<div class="state"><i class="fa ' + icon + '"></i><h4>' + esc(msg) + '</h4>' +
+    (detail ? '<p>' + esc(detail) + '</p>' : '') + '<p><code>' + esc(code || 'error') + '</code></p></div>').show();
+  if (code === 'not_authenticated' || code === 'session_expired') {
+    setTimeout(function(){ window.location.href = '/login.php?note=expired'; }, 1600);
+  }
+}
+function req(url, opts) {
+  return fetch(url, opts || {}).then(function(r) {
+    return r.json().catch(function(){ return { status: 'error', code: 'invalid_response' }; })
+      .then(function(j){ j._http = r.status; return j; });
+  });
+}
+function loadInit() {
+  $('#stateBox').empty().hide();
+  $('#loadingBox').show();
+  $('#uploadSection, #kpis, #summarySection, #runsSection').hide();
+  req(apiUrl('init')).then(function(j) {
+    $('#loadingBox').hide();
+    if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
+    STATE.projects = j.projects || [];
+    STATE.grants = j.grants || { write: false };
+    var $sel = $('#projectSel').empty();
+    STATE.projects.forEach(function(p) {
+      $sel.append($('<option>').val(p.id).text(p.name));
+    });
+    if (!j.context) { $('#emptyBox').show(); return; }
+    STATE.context = j.context;
+    tproject_id = j.context.id;
+    $sel.val(tproject_id);
+    $('#uploadSection').show();
+    $('#runsSection').show();
+    if (!STATE.grants.write) {
+      $('#btnUpload').prop('disabled', true);
+      $('#fileInput, #titleInput, #envInput, #planSel, #buildSel').prop('disabled', true);
+    } else {
+      $('#btnUpload').prop('disabled', false);
+      $('#fileInput, #titleInput, #envInput, #planSel, #buildSel').prop('disabled', false);
+    }
+    var opts = j.options || { plans: [], builds: [] };
+    var $p = $('#planSel').empty().append($('<option>').val(0).text(t('jjv.none', 'None')));
+    (opts.plans || []).forEach(function(p){ $p.append($('<option>').val(p.id).text(p.name)); });
+    var $b = $('#buildSel').empty().append($('<option>').val(0).text(t('jjv.none', 'None')));
+    (opts.builds || []).forEach(function(b){ $b.append($('<option>').val(b.id).text(b.name)); });
+    loadRuns();
+  }).catch(function() { $('#loadingBox').hide(); showState('network', t('jjv.errNetwork', 'Network error')); });
+}
+function loadRuns() {
+  req(apiUrl('runs')).then(function(j) {
+    if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
+    STATE.runs = j.runs || [];
+    var $body = $('#runsBody').empty();
+    if (!STATE.runs.length) { $('#runsEmpty').show(); } else { $('#runsEmpty').hide(); }
+    STATE.runs.forEach(function(r) {
+      var badge = r.error_rate > 0 ? 'badge-fail' : 'badge-pass';
+      var $tr = $('<tr>');
+      $tr.append($('<td>').text(r.title));
+      $tr.append($('<td>').text(r.file_name));
+      $tr.append($('<td>').text(r.samples));
+      $tr.append($('<td>').text(r.failures));
+      $tr.append($('<td>').append($('<span class="badge ' + badge + '">').text(r.error_rate + '%')));
+      $tr.append($('<td>').text(r.avg_ms));
+      $tr.append($('<td>').text(r.created_at));
+      var $a = $('<td>');
+      $a.append($('<button class="btn-ghost" style="padding:3px 9px;margin-right:5px;">').text(t('jjv.view', 'View')).on('click', function(){ openDetail(r.id); }));
+      if (STATE.grants.write) {
+        $a.append($('<button class="btn-ghost" style="padding:3px 9px;color:#e6605e;border-color:#e6605e;">').text(t('jjv.delete', 'Delete')).on('click', function(){ deleteRun(r); }));
+      }
+      $tr.append($a);
+      $body.append($tr);
+    });
+  }).catch(function(){ toast(t('jjv.errNetwork', 'Network error'), true); });
+}
+function openDetail(id) {
+  req(apiUrl('detail', 'id=' + encodeURIComponent(id))).then(function(j) {
+    if (j.status !== 'ok') { toast(j.message || t('jjv.errGeneric', 'Could not load the data'), true); return; }
+    var s = j.summary || {};
+    var h = '<div class="formrow" style="margin-bottom:12px;"><div class="f"><b>' + esc(j.run.title) + '</b><div style="color:#667;font-size:12px;">' + esc(j.run.file_name) + ' · ' + esc(j.run.environment || '-') + '</div></div></div>';
+    h += '<table class="flat"><tbody>';
+    h += '<tr><th>' + esc(t('jjv.samples','Samples')) + '</th><td>' + esc(s.samples) + '</td><th>' + esc(t('jjv.avg','Average ms')) + '</th><td>' + esc(s.avg_ms) + '</td></tr>';
+    h += '<tr><th>' + esc(t('jjv.min','Min ms')) + '</th><td>' + esc(s.min_ms) + '</td><th>' + esc(t('jjv.max','Max ms')) + '</th><td>' + esc(s.max_ms) + '</td></tr>';
+    h += '<tr><th>' + esc(t('jjv.median','Median ms')) + '</th><td>' + esc(s.median_ms) + '</td><th>' + esc(t('jjv.p90','p90 ms')) + '</th><td>' + esc(s.p90_ms) + '</td></tr>';
+    h += '<tr><th>' + esc(t('jjv.p95','p95 ms')) + '</th><td>' + esc(s.p95_ms) + '</td><th>' + esc(t('jjv.p99','p99 ms')) + '</th><td>' + esc(s.p99_ms) + '</td></tr>';
+    h += '<tr><th>' + esc(t('jjv.errorRate','Error rate')) + '</th><td>' + esc(s.error_rate) + '%</td><th>' + esc(t('jjv.throughput','Req/sec')) + '</th><td>' + esc(s.throughput) + '</td></tr>';
+    h += '</tbody></table>';
+    var errs = s.errors || {};
+    h += '<h4 style="font-size:13px;margin:14px 0 6px;">' + esc(t('jjv.errorsTitle','Errors')) + '</h4>';
+    var keys = Object.keys(errs);
+    if (!keys.length) { h += '<p style="color:#667;font-size:12px;">' + esc(t('jjv.noErrors','No errors recorded.')) + '</p>'; }
+    keys.forEach(function(k){ h += '<div class="labels"><div class="row"><span class="nm">' + esc(k) + '</span><b>' + esc(errs[k]) + '</b></div></div>'; });
+    h += '<h4 style="font-size:13px;margin:14px 0 6px;">' + esc(t('jjv.raw','Raw JTL preview')) + '</h4><pre class="raw">' + esc(j.raw_preview || '') + '</pre>';
+    $('#detailBody').html(h);
+    $('#detailModal').modal('show');
+  }).catch(function(){ toast(t('jjv.errNetwork', 'Network error'), true); });
+}
+function deleteRun(r) {
+  if (!window.confirm(t('jjv.deleteConfirm', 'Delete this saved run?'))) { return; }
+  req(apiUrl('delete'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id, tproject_id: tproject_id }) })
+    .then(function(j) {
+      if (j.status !== 'ok') { toast(j.message || t('jjv.errGeneric', 'Delete failed'), true); return; }
+      toast(t('jjv.deleted', 'Run deleted'));
+      loadRuns();
+    }).catch(function(){ toast(t('jjv.errNetwork', 'Network error'), true); });
+}
+function renderSummary(summary, run) {
+  STATE.summary = summary;
+  $('#kpis').show().find('.kpi');
+  $('#kSamples').text(summary.samples);
+  $('#kAvg').text(summary.avg_ms);
+  $('#kP90').text(summary.p90_ms);
+  $('#kP95').text(summary.p95_ms);
+  $('#kP99').text(summary.p99_ms);
+  $('#kErrors').text(summary.error_rate + '%');
+  $('#kThroughput').text(summary.throughput);
+  $('#kBytes').text(summary.bytes);
+  $('#lastRunMeta').text((run && run.file_name ? run.file_name : '') + ' · ' + (run && run.created_at ? run.created_at : ''));
+  var tl = summary.timeline || [];
+  var max = Math.max.apply(null, tl.concat([1]));
+  var $bars = $('#bars').empty();
+  tl.forEach(function(v) {
+    $bars.append($('<div class="b" role="img">').css('height', Math.max(2, Math.round(v / max * 90)) + 'px').attr('title', v).attr('aria-label', v + ' ' + t('jjv.samples', 'samples')));
+  });
+  var labels = summary.labels || {};
+  var keys = Object.keys(labels);
+  var lmax = 1;
+  keys.forEach(function(k){ lmax = Math.max(lmax, labels[k]); });
+  var $l = $('#labelList').empty();
+  if (!keys.length) { $l.append($('<span style="color:#667;font-size:12px;">').text(t('jjv.noLabels', 'No labels recorded.'))); }
+  keys.slice(0, 12).forEach(function(k) {
+    $l.append('<div class="row"><span class="nm">' + esc(k) + '</span><span class="bar" style="width:' + Math.max(2, Math.round(labels[k] / lmax * 160)) + 'px;"></span><b>' + esc(labels[k]) + '</b></div>');
+  });
+  $('#summarySection').show();
+}
+function upload(formData) {
+  var $msg = $('#uploadMsg').show().html('<i class="fa fa-circle-notch"></i> ' + esc(t('jjv.analysing', 'Analysing...')));
+  $('#btnUpload').prop('disabled', true);
+  var url = '/api/jmeterjtl/index.php?action=upload&tproject_id=' + encodeURIComponent(tproject_id);
+  fetch(url, { method: 'POST', body: formData, headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .then(function(r){ return r.json().catch(function(){ return { status: 'error', code: 'invalid_response' }; }); })
+    .then(function(j) {
+      $('#btnUpload').prop('disabled', !STATE.grants.write);
+      $msg.hide();
+      if (j.status !== 'ok') {
+        toast(j.message || t('jjv.uploadFail', 'Upload failed'), true);
+        $msg.show().addClass('err').text(j.message || t('jjv.uploadFail', 'Upload failed'));
+        return;
+      }
+      toast(t('jjv.uploadOk', 'JTL analysed'));
+      var fname = ($('#fileInput')[0].files[0] || {}).name || '';
+      $('#uploadForm')[0].reset();
+      renderSummary(j.summary, { file_name: fname, created_at: '' });
+      loadRuns();
+    }).catch(function() {
+      $('#btnUpload').prop('disabled', !STATE.grants.write);
+      $msg.hide();
+      toast(t('jjv.errNetwork', 'Network error'), true);
+    });
+}
+$(function() {
+  $('#btnRefresh').on('click', loadInit);
+  $('#projectSel').on('change', function() { tproject_id = parseInt($(this).val()) || 0; loadInit(); });
+  $('#btnClose').on('click', function() {
+    if (window.parent && window.parent !== window) { window.parent.postMessage({ action: 'close' }, window.location.origin); }
+    window.close();
+  });
+  $('#uploadForm').on('submit', function(e) {
+    e.preventDefault();
+    if (!$('#fileInput')[0].files.length) { toast(t('jjv.fileRequired', 'Choose a JTL file first'), true); return; }
+    var fd = new FormData(this);
+    upload(fd);
+  });
+  TLi18n.load(function() {
+    TLi18n.apply();
+    document.title = t('footers.jmeterJtlViewer', 'TestLink 2.0.1 - JMeter JTL Viewer');
+    $('#detailModal .close').attr('aria-label', t('jjv.close', 'Close'));
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>
