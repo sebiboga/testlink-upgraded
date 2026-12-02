@@ -302,6 +302,7 @@ abstract class tlObject implements iSerialization
                     'tc_test_type_coverage',
                     'tc_webhooks',
                     'tc_solr_config',
+                    'tc_jmeter_runs',
                     'testproject_strategy_docs',
                     'testproject_strategy_chapters',
                     'test_closure',

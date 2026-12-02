@@ -80,7 +80,7 @@ pre.raw { max-height: 220px; overflow: auto; background: #f7f7f7; padding: 10px;
 
 <div class="toolbar">
   <label for="projectSel" data-i18n="jjv.project">Test project</label>
-  <select id="projectSel" aria-label="Test project" data-i18n-aria-label="jjv.project"></select>
+  <select id="projectSel" aria-label="Test project" data-i18n-title="jjv.project"></select>
   <span class="ctx" data-i18n="jjv.target">Context</span>: <b id="ctxPlan">-</b> / <b id="ctxBuild">-</b>
   <span style="flex:1"></span>
   <button class="btn-ghost" id="btnRefresh"><i class="fa fa-rotate"></i> <span data-i18n="common.refresh">Refresh</span></button>
@@ -244,10 +244,17 @@ function loadInit() {
     (opts.plans || []).forEach(function(p){ $p.append($('<option>').val(p.id).text(p.name)); });
     var $b = $('#buildSel').empty().append($('<option>').val(0).text(t('jjv.none', 'None')));
     (opts.builds || []).forEach(function(b){ $b.append($('<option>').val(b.id).text(b.name)); });
+    var wantPlan = parseInt(params.get('tplan_id')) || 0;
+    var wantBuild = parseInt(params.get('build_id')) || 0;
+    var planName = (opts.plans || []).filter(function(p){ return (+p.id) === wantPlan; })[0];
+    var buildName = (opts.builds || []).filter(function(b){ return (+b.id) === wantBuild; })[0];
+    $('#ctxPlan').text(planName ? planName.name : (wantPlan ? String(wantPlan) : '-'));
+    $('#ctxBuild').text(buildName ? buildName.name : (wantBuild ? String(wantBuild) : '-'));
     loadRuns();
   }).catch(function() { $('#loadingBox').hide(); showState('network', t('jjv.errNetwork', 'Network error')); });
 }
 function loadRuns() {
+  $('#runsBody').empty(); $('#runsEmpty').hide();
   req(apiUrl('runs')).then(function(j) {
     if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
     STATE.runs = j.runs || [];
@@ -306,7 +313,7 @@ function deleteRun(r) {
 }
 function renderSummary(summary, run) {
   STATE.summary = summary;
-  $('#kpis').show().find('.kpi');
+  $('#kpis').show();
   $('#kSamples').text(summary.samples);
   $('#kAvg').text(summary.avg_ms);
   $('#kP90').text(summary.p90_ms);
@@ -350,7 +357,7 @@ function upload(formData) {
       toast(t('jjv.uploadOk', 'JTL analysed'));
       var fname = ($('#fileInput')[0].files[0] || {}).name || '';
       $('#uploadForm')[0].reset();
-      renderSummary(j.summary, { file_name: fname, created_at: '' });
+      renderSummary(j.summary, { file_name: fname, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') });
       loadRuns();
     }).catch(function() {
       $('#btnUpload').prop('disabled', !STATE.grants.write);

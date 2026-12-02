@@ -287,6 +287,17 @@ $tlCfg->reports_list['performance_reports'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2145: JMeter JTL Viewer with saved runs. The persistent companion to
+// the stateless Performance Test Reports screen above: JTL results are stored
+// per test project (tc_jmeter_runs) so runs can be compared and reopened later.
+$tlCfg->reports_list['jmeter_jtl_viewer'] = array(
+	'title' => 'link_report_jmeter_jtl_viewer',
+	'url' => 'gui/templates/results/jmeterJtlViewer.html',
+	'enabled' => 'all',
+	'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #1062 / #1921: Automation Test Reports. Net-new modern screen: 1.9.20
 // shipped no automation-reporting screen (automated results were written to the
 // same tl executions table as manual ones, never split by execution_type).

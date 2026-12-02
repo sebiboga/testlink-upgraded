@@ -3000,6 +3000,12 @@ function getActions(&$gui,$baseURL) {
   // (cfg/reports.cfg.php entry + api/aside mapping) and via this action.
   $actions->perfReports = "/gui/templates/results/perfReports.html?{$ctx}";
 
+  // Refs #2145: JMeter JTL Viewer with saved runs. Persistent companion to the
+  // stateless Performance Test Reports screen: uploads are stored per test
+  // project and can be reopened/deleted through api/jmeterjtl.
+  $actions->jmeterJtlViewer =
+    "/gui/templates/results/jmeterJtlViewer.html?{$ctx}";
+
   // Refs #1062: Automation Test Reports (net-new screen). Aggregates a test
   // plan's automated vs manual execution by automation type, per build, from
   // the linked tcversions/executions (1.9.20 shipped no automation-reporting

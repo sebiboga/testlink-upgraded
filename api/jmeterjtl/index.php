@@ -91,7 +91,7 @@ function jjvTable($db, $ensure = true) {
     $tables = tlObjectWithDB::getDBTables(array('tc_jmeter_runs'));
     $table = $tables['tc_jmeter_runs'];
     if (!$ensure) {
-        $exists = $db->GetOne('SHOW TABLES LIKE ' . $db->qstr($table));
+        $exists = $db->db->GetOne('SHOW TABLES LIKE ' . $db->db->qstr($table));
         if (!$exists) { return ''; }
         return $table;
     }
@@ -163,11 +163,11 @@ function jjvProjects($db, $user) {
 }
 
 function jjvOptions($db, $projectId) {
-    $plans = (array)$db->GetAll(
+    $plans = (array)$db->db->GetAll(
         'SELECT n.id, n.name FROM testplans p ' .
         'JOIN nodes_hierarchy n ON n.id = p.id ' .
         'WHERE p.testproject_id = ? ORDER BY n.name', array($projectId));
-    $builds = (array)$db->GetAll(
+    $builds = (array)$db->db->GetAll(
         'SELECT id, name FROM builds WHERE testproject_id = ? ' .
         'AND active = 1 ORDER BY name', array($projectId));
     return array(
@@ -308,12 +308,12 @@ function jjvLinkIds($db, $projectId) {
     $build = jjvInt('build_id');
     $tcase = jjvInt('tcase_id');
     if ($plan > 0) {
-        $ok = $db->GetOne('SELECT COUNT(*) FROM testplans WHERE id = ? AND testproject_id = ?',
+        $ok = $db->db->GetOne('SELECT COUNT(*) FROM testplans WHERE id = ? AND testproject_id = ?',
             array($plan, $projectId));
         if (!$ok) { jjvFail('invalid_plan', 'Test plan does not belong to this project', 400); }
     }
     if ($build > 0) {
-        $ok = $db->GetOne('SELECT COUNT(*) FROM builds WHERE id = ? AND testproject_id = ?',
+        $ok = $db->db->GetOne('SELECT COUNT(*) FROM builds WHERE id = ? AND testproject_id = ?',
             array($build, $projectId));
         if (!$ok) { jjvFail('invalid_build', 'Build does not belong to this project', 400); }
     }
@@ -322,7 +322,7 @@ function jjvLinkIds($db, $projectId) {
         $guard = 0;
         $owner = 0;
         while ($nodeId > 0 && $guard++ < 20) {
-            $node = $db->GetRow('SELECT id, parent_id, node_type_id FROM nodes_hierarchy WHERE id = ?',
+            $node = $db->db->GetRow('SELECT id, parent_id, node_type_id FROM nodes_hierarchy WHERE id = ?',
                 array($nodeId));
             if (!$node) { break; }
             if ((int)$node['node_type_id'] === 1) { $owner = (int)$node['id']; break; }
@@ -389,14 +389,14 @@ if ($method === 'GET' || $method === 'HEAD') {
         if (jjvInt('tplan_id') > 0) { $sql .= ' AND testplan_id = ?'; $params[] = jjvInt('tplan_id'); }
         if (jjvInt('build_id') > 0) { $sql .= ' AND build_id = ?'; $params[] = jjvInt('build_id'); }
         $sql .= ' ORDER BY id DESC LIMIT 200';
-        $rows = (array)$db->GetAll($sql, $params);
+        $rows = (array)$db->db->GetAll($sql, $params);
         jjvOut(array('status' => 'ok', 'runs' => array_map('jjvRunRow', $rows)));
     }
     if ($action === 'detail') {
         $p = jjvProject($db, $user, false);
         $id = jjvInt('id');
         if ($id <= 0) { jjvFail('invalid_request', 'A run id is required', 400); }
-        $row = $db->GetRow('SELECT * FROM ' . $table . ' WHERE id = ? AND testproject_id = ?',
+        $row = $db->db->GetRow('SELECT * FROM ' . $table . ' WHERE id = ? AND testproject_id = ?',
             array($id, $p['id']));
         if (!$row) { jjvFail('run_not_found', 'Run not found', 404); }
         $summary = json_decode((string)$row['summary_json'], true);
@@ -436,7 +436,7 @@ if ($action === 'upload') {
     $name = basename((string)($file['name'] ?? 'results.jtl'));
     $title = jjvStr('title');
     if ($title === '') { $title = $name; }
-    $db->Execute(
+    $db->db->Execute(
         'INSERT INTO ' . $table . ' (testproject_id, testplan_id, build_id, tcase_id,' .
         ' title, environment, file_name, file_type, started_at, finished_at, samples,' .
         ' failures, error_rate, avg_ms, summary_json, raw_jtl, created_by)' .
@@ -454,10 +454,10 @@ if ($action === 'delete') {
     $p = jjvProject($db, $user, true);
     $id = jjvInt('id');
     if ($id <= 0) { jjvFail('invalid_request', 'A run id is required', 400); }
-    $row = $db->GetRow('SELECT id FROM ' . $table . ' WHERE id = ? AND testproject_id = ?',
+    $row = $db->db->GetRow('SELECT id FROM ' . $table . ' WHERE id = ? AND testproject_id = ?',
         array($id, $p['id']));
     if (!$row) { jjvFail('run_not_found', 'Run not found', 404); }
-    $db->Execute('DELETE FROM ' . $table . ' WHERE id = ?', array($id));
+    $db->db->Execute('DELETE FROM ' . $table . ' WHERE id = ?', array($id));
     jjvOut(array('status' => 'ok', 'deleted' => true));
 }
 

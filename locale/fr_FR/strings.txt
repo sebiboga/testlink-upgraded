@@ -4322,3 +4322,4 @@ $TLS_link_requirement_milestones = 'Requirement Milestones';
 $TLS_link_report_tester_platform_matrix = "Matrice d’exécution testeur × plateforme du plan de tests"; // Test Plan Tester x Platform Execution Matrix report (Refs #2136)
 $TLS_link_report_result_streak = "Série de résultats d'exécution"; // Execution result streak report (Refs #2139)
 $TLS_link_report_execution_heatmap = "Execution Heatmap"; // Execution heatmap report (Refs #2144)
+$TLS_link_report_jmeter_jtl_viewer = "Visionneuse JMeter JTL"; // Refs #2145
