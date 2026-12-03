@@ -50471,3 +50471,37 @@ Chapter 8 is editable per test project, the static reference content remains, th
 - PASS: unauthenticated BFF read → 401 `not_authenticated`.
 
 **Result:** PASS — fix commits `319c3bf86` (BFF allowlist) + `34c6f2c73` (UI/report/i18n), branch `fix/issue-2111` (Fixes #2111).
+## Task — Issue #1158: execTest legacy filter/tree navigation panel
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- Fixture `php tmp/fixtures_1562.php` created project 1 `ExecNav Demo` (prefix `ENAV1562`), plan 2 `ExecNav Plan`, open build 1, closed build 2, platform 1 `Win11`, suite 3, case 4 `Login Check` (passed execution) and case 7 `Logout Check` (not executed), plus read-only user `norights`.
+- Entry point: `http://localhost:8082/gui/templates/execute/execTest.html?tproject_id=1&tplan_id=2`. Pre-fix measured: no `#navPanel`, `treeNodes=0`, `filterInputs=0`; only build/platform/status/search toolbar controls.
+
+**Repro steps**
+1. Open the entry point and click the new `Filters & tree` toolbar button; inspect the panel, tree root/leaves and filter controls.
+2. Set `Test case name` to `Logout`, click `Apply`, then inspect both the case list and the tree.
+3. Click `Reset`; confirm both cases/tree leaves return.
+4. Set result status `Passed`, click `Apply`; inspect the list/tree.
+5. Choose assigned user `Testlink Administrator`, tick `Include unassigned cases`, click `Apply`; inspect the list/tree.
+6. Click `Collapse all` then `Expand all`; measure visible tree branches.
+7. Click the `ENAV1562 Logout Check` tree leaf; confirm the execution form opens and the grid row is selected.
+8. Check browser console and the `events` table for new Error/Warning rows.
+9. Gates: `php -l api/execnavigator/index.php`, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #1158" bash ai/verify_test_suites.sh`.
+
+**Expected post-fix behavior**
+The Dashio left panel exposes the full legacy execution filter set (result/method/build, TC id, case name, top-level suite, advanced keywords/priority/exec type/assigned/include-unassigned/bugs/custom fields), renders the suite tree, and every Apply/Reset narrows or restores the same visible set used by the grid, export and navigation. Labels are localized in all bundles; no console errors and no new Error/Warning events.
+
+**Actual result (post-fix, executed 2026-12-03)**
+- PASS: panel visible with `treeNodes=4` (suite root + suite + 2 case leaves), `filterControls=14`, no raw `exe.nav*` keys; Apply/Reset buttons present.
+- PASS: name `Logout` → exactly 1 grid row `ENAV1562-2 … NOT EXECUTED` and 1 tree leaf `ENAV1562-2:ENAV1562 Logout Check [1]`.
+- PASS: Reset → 2 grid rows and both leaves restored; `#navName` cleared.
+- PASS: result `Passed` → exactly 1 row `ENAV1562-1 … PASSED`.
+- PASS: assigned `Testlink Administrator` + Include unassigned → 2 rows (unassigned case kept).
+- PASS: Collapse all → 0 visible branches; Expand all → 1 visible branch.
+- PASS: clicking tree leaf 2 opened form title `ENAV1562 Logout Check` and selected grid row `ENAV1562-2`.
+- PASS: no browser console errors; `events` table held only `log_level=16` AUDIT login/project-created rows, 0 Error/Warning.
+- PASS gates: `php -l` clean; `bash ai/verify_i18n_coverage.sh` → 9 bundles passed, 0 failed; suite gate PASS.
+- Two defects found and fixed during execution: array filters were rejected by `api/_guard.php` (fixed with the navigator allowlist) and filters were reset because `setting_testplan` was missing from the request (fixed in `navQueryString`).
+
+**Result:** PASS — feature commits `c6ef22a0f` (BFF) and `7913a2334` (screen + i18n), branch `task/issue-1158`.
