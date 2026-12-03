@@ -50557,3 +50557,11 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 | 2145.13 | i18n + Event Viewer | Run coverage gate; inspect `events`. | `ai/verify_i18n_coverage.sh` 9/9 PASS (0 missing); `events` held only `log_level=16` AUDIT login rows, 0 Error/Warning; console clean except deliberate negative HTTP codes. | PASS |
 
 **Result:** PASS — BFF/screen/i18n/wiring from commits `4cf79e8e4` + `ba7f8b40d`; defect **#2146** found and fixed in `c45ed419e`. Docs/wiki/screenshots/ledger/CHANGELOG close out #2145.
+
+**Post-review hardening (2026-12-03, commit `8c244acb3`)**
+- PASS: `GET ?action=detail` before the runs table exists → 404 `run_not_found` (was `200 {runs:[]}`).
+- PASS: an unknown `POST ?action=bogus` returns 400 `invalid_action` and does **not** create `tc_jmeter_runs` (DDL now runs only inside the authorized upload/delete branches).
+- PASS: with the table dropped, admin XML upload re-creates it and returns the 6-sample KPIs; Delete then removes the row, shows the empty state and hides the KPI panel.
+- PASS: `loadRuns()` no longer leaves `#emptyBox` visible after a successful reload; `loadLatestSummary()` hides the panels and routes auth/rights failures to `showState()` instead of swallowing them; delete sends `X-Requested-With`.
+- PASS: `events` table still only `log_level=16` AUDIT rows (0 Error/Warning).
+- Filed follow-ups: #2147 (stale async responses on project switch/refresh) and #2148 (runs/latest-run ignore the addressed plan/build deep link).
