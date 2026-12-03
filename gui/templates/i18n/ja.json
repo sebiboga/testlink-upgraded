@@ -14635,5 +14635,16 @@
   "jjv.errInvalidJtl": "無効な JTL ファイル",
   "jjv.errTooLarge": "ファイルが大きすぎます",
   "jjv.errNetwork": "ネットワークエラー",
-  "footers.jmeterJtlViewer": "TestLink 2.0.1 - JMeter JTL ビューア"
+  "footers.jmeterJtlViewer": "TestLink 2.0.1 - JMeter JTL ビューア",
+  "exe.navToggle": "フィルターとツリー",
+  "exe.navExpandAll": "すべて展開",
+  "exe.navCollapseAll": "すべて折りたたむ",
+  "exe.navName": "テストケース名",
+  "exe.navSuite": "トップレベルテストスイート",
+  "exe.navAssigned": "担当ユーザー",
+  "exe.navIncludeUnassigned": "未割り当てを含める",
+  "exe.navBugs": "バグID",
+  "exe.navBugsPh": "例: 799",
+  "exe.navCustomFields": "カスタムフィールド",
+  "exe.navAdvanced": "詳細フィルター"
 }

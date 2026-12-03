@@ -14635,5 +14635,16 @@
   "jjv.errInvalidJtl": "Fișier JTL invalid",
   "jjv.errTooLarge": "Fișier prea mare",
   "jjv.errNetwork": "Eroare de rețea",
-  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Vizualizator JMeter JTL"
+  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Vizualizator JMeter JTL",
+  "exe.navToggle": "Filtre și arbore",
+  "exe.navExpandAll": "Extinde tot",
+  "exe.navCollapseAll": "Restrânge tot",
+  "exe.navName": "Nume caz",
+  "exe.navSuite": "Suită de test principală",
+  "exe.navAssigned": "Utilizator alocat",
+  "exe.navIncludeUnassigned": "Include nealocat",
+  "exe.navBugs": "ID eroare",
+  "exe.navBugsPh": "ex. 799",
+  "exe.navCustomFields": "Câmpuri personalizate",
+  "exe.navAdvanced": "Filtre avansate"
 }

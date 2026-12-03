@@ -14635,5 +14635,16 @@
   "jjv.errInvalidJtl": "无效的 JTL 文件",
   "jjv.errTooLarge": "文件过大",
   "jjv.errNetwork": "网络错误",
-  "footers.jmeterJtlViewer": "TestLink 2.0.1 - JMeter JTL 查看器"
+  "footers.jmeterJtlViewer": "TestLink 2.0.1 - JMeter JTL 查看器",
+  "exe.navToggle": "筛选与树",
+  "exe.navExpandAll": "全部展开",
+  "exe.navCollapseAll": "全部折叠",
+  "exe.navName": "测试用例名称",
+  "exe.navSuite": "顶层测试套件",
+  "exe.navAssigned": "分配的用户",
+  "exe.navIncludeUnassigned": "包括未分配",
+  "exe.navBugs": "Bug ID",
+  "exe.navBugsPh": "例如 799",
+  "exe.navCustomFields": "自定义字段",
+  "exe.navAdvanced": "高级筛选"
 }

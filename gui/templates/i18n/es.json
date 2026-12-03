@@ -14635,5 +14635,16 @@
   "jjv.errInvalidJtl": "Archivo JTL no válido",
   "jjv.errTooLarge": "Archivo demasiado grande",
   "jjv.errNetwork": "Error de red",
-  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Visor JMeter JTL"
+  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Visor JMeter JTL",
+  "exe.navToggle": "Filtros y árbol",
+  "exe.navExpandAll": "Expandir todo",
+  "exe.navCollapseAll": "Contraer todo",
+  "exe.navName": "Nombre del caso",
+  "exe.navSuite": "Suite de pruebas superior",
+  "exe.navAssigned": "Usuario asignado",
+  "exe.navIncludeUnassigned": "Incluir no asignados",
+  "exe.navBugs": "ID de incidencia",
+  "exe.navBugsPh": "p.ej. 799",
+  "exe.navCustomFields": "Campos personalizados",
+  "exe.navAdvanced": "Filtros avanzados"
 }
