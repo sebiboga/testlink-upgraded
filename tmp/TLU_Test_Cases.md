@@ -50505,3 +50505,28 @@ The Dashio left panel exposes the full legacy execution filter set (result/metho
 - Two defects found and fixed during execution: array filters were rejected by `api/_guard.php` (fixed with the navigator allowlist) and filters were reset because `setting_testplan` was missing from the request (fixed in `navQueryString`).
 
 **Result:** PASS — feature commits `c6ef22a0f` (BFF) and `7913a2334` (screen + i18n), branch `task/issue-1158`.
+## Regression — Issue #2142: Test Approach approachNotes i18n keys missing from all locale bundles
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- A test project with id 1 exists (created `Demo Project`, prefix `DEMO`, active) so `api/strategychapter` resolves the context.
+- Entry point: `http://localhost:8082/gui/templates/strategy/approach.html?tproject_id=1` embedded or standalone.
+
+**Repro steps (pre-fix)**
+1. `grep -rn 'approachNotes' gui/templates/strategy/approach.html` → references at lines 74-80.
+2. `for f in gui/templates/i18n/*.json; do grep -c 'approachNotes' "$f"; done` → `0` in all ten bundles.
+3. Open the editor and inspect the "Project-specific notes" block.
+
+**Expected post-fix behavior**
+Title, hint, label and Save button are localized in every locale bundle; `TLi18n` never renders a raw `ts.approachNotes*` key; saving notes still persists.
+
+**Actual result (post-fix, executed 2026-12-03)**
+- PASS: all ten bundles now define the four keys (`grep -c approachNotes` → `4` each).
+- PASS gates: `python3 -m json.tool` OK ×10; `bash ai/verify_i18n_coverage.sh` → `9 bundle(s) passed, 0 failed` with the four keys pinned in `ai/required_i18n_keys.txt`.
+- PASS (en): title `Project-specific notes`, hint `Record the test approach, techniques and priorities agreed for your project.`, label `Test approach notes`, button `Save notes`; `rawKeys=[]`.
+- PASS (ro): title `Note specifice proiectului`, hint `Înregistrați abordarea de testare, tehnicile și prioritățile agreate pentru proiectul dvs.`, label `Note despre abordarea de testare`, button `Salvează notele`; `rawKeys=[]`.
+- PASS: Save → status `Notes saved.`, meta `Updated: 2026-12-03 15:30:40 by admin`; reload returns the saved text.
+- PASS: `events` table had only `log_level=16` AUDIT rows, 0 Error/Warning.
+- PASS: suite gate `TLU_REQUIRE_SUITE="Issue #2142" bash ai/verify_test_suites.sh`.
+
+**Result:** PASS — fix branch `fix/issue-2142` (Fixes #2142).
