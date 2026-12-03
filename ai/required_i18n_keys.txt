@@ -46,3 +46,7 @@ ts.objectivesNotesTitle
 ts.objectivesNotesHint
 ts.objectivesNotesLabel
 ts.objectivesNotesSave
+ts.approachNotesTitle
+ts.approachNotesHint
+ts.approachNotesLabel
+ts.approachNotesSave
