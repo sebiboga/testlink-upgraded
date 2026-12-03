@@ -1,0 +1,93 @@
+# JMeter JTL Viewer — Modernized (TestLink 2.0.1, Refs #2145)
+
+Net-new **JMeter JTL viewer with saved runs** for TestLink, added to the
+Reports menu (next to *Performance Test Reports*, Refs #1063). TestLink 1.9.20
+shipped no JMeter/JTL viewer at all, so this is a 2.0.1 enhancement rather than a
+legacy migration.
+
+The #1063 screen is deliberately **stateless**: it parses an uploaded JTL and
+answers a report. #2145 is the complementary slice that **keeps** each analysed
+run as execution evidence — a small `tc_jmeter_runs` table stores the parsed
+summary, the metrics and a capped raw preview, so a performance result can be
+listed, revisited and deleted later.
+
+## Why this screen
+
+Performance evidence dies in spreadsheets. Teams need to answer "what did the
+last JMeter run look like for this project?" without re-uploading the `.jtl`
+file. The viewer accepts the common JMeter JTL formats (XML `testResults` /
+`httpSample` and CSV), computes the response-time/throughput/error metrics and
+keeps the run associated with an optional test plan, build and test case of the
+addressed project.
+
+## Modern stack
+
+| Layer | File |
+|---|---|
+| Screen | `gui/templates/results/jmeterJtlViewer.html` (Dashio standalone HTML/JS/CSS) |
+| BFF | `api/jmeterjtl/index.php` |
+| Wiring | `cfg/reports.cfg.php` `jmeter_jtl_viewer`, `api/aside/index.php` `link_report_jmeter_jtl_viewer`, `$actions->jmeterJtlViewer` in `lib/functions/common.php` |
+| Storage | lazy `tc_jmeter_runs` table (auto-created on the first write) |
+| i18n | `jjv.*` (60 keys) + `footers.jmeterJtlViewer` in **all 10** client bundles |
+
+## BFF contract
+
+| Method / route | Purpose | Notes |
+|---|---|---|
+| `GET ?action=init[&tproject_id=N]` | context + selectors + rights | returns accessible projects, `context{id,name}`, `options{plans,builds}`, `grants{write}`, `limits` |
+| `GET ?action=runs[&tproject_id=N][&tplan_id=N][&build_id=N]` | saved-run list | newest first, capped at 200 |
+| `GET ?action=detail&id=N[&tproject_id=N]` | one run | returns `run`, full `summary`, `raw_preview` (6 KB) |
+| `POST ?action=upload` multipart `jtlFile` | parse + persist | `tproject_id`, optional `title`/`environment`/`tplan_id`/`build_id`/`tcase_id` |
+| `POST ?action=delete` JSON `{id,tproject_id}` | delete a saved run | requires write rights |
+
+Error contract: `400 invalid_request` / `invalid_action` / `invalid_plan` /
+`invalid_build` / `invalid_tcase` / `missing_file`, `401 not_authenticated`,
+`403 no_right`, `404 project_not_found` / `run_not_found`,
+`405 method_not_allowed`, `413 file_too_large`, `422 invalid_jtl`.
+
+Limits: 2 MB upload, 10 000 samples; XML parsed with `LIBXML_NONET` (no network /
+external entities); JTL content is only ever returned as escaped text.
+
+## Security
+
+- Session auth + inactivity timeout (`bffEnforceSession`) and `bffSameOriginGuard`
+  on the write verbs.
+- The addressed project is checked for rights **before** it is resolved: reads
+  need `testplan_metrics` or `mgt_view_tc`, writes need `mgt_modify_tc`, so a
+  no-right user gets the same `403 no_right` for a real and a bogus project id.
+- Optional `tplan_id`/`build_id`/`tcase_id` links are proved to belong to the
+  addressed project before they are stored; an unknown run id resolves only
+  inside the addressed project (`404 run_not_found`).
+
+## Screen features
+
+- Teal Dashio header with the `TLi18n` locale switcher; dark toolbar with the
+  project selector, current plan/build context, Refresh and Close.
+- Upload card: JTL file (XML/CSV), run title, environment, optional test plan and
+  build; the Analyse button is disabled for read-only users.
+- KPI strip: samples, average, p90, p95, p99, error rate, requests/second, bytes.
+- "Latest run" panel: 12-bucket samples-over-run-time bars and the top-label
+  distribution; now rendered on load from the newest saved run (defect #2146).
+- Saved-runs table (title, file, samples, errors, error %, average, created) with
+  per-row View and rights-gated Delete; empty-state card.
+- Run detail modal: full percentiles, error breakdown by response code and a raw
+  JTL preview; Bootstrap modal, Esc/Close.
+- State cards for 400/401/403/404/405/413/422 and network errors, all localized.
+
+## Verification
+
+Browser-verified as `admin` against a fresh-DB fixture (`tmp/fixtures_2145.php`:
+project `JJV2145`, plan `JJV Plan`, build `JJV Build 1`):
+
+- XML upload: 6 samples / 1 error / 16.67% / avg 273.33 / p90 610 / p95 745 /
+  p99 853 / 1.2 req/s; top labels Login, Search, Checkout, Logout.
+- CSV upload: 4 samples / 1 error / 25% / avg 225; two saved runs listed.
+- Detail modal, Delete + confirm, Refresh, project switch, invalid file (422),
+  Română switch, anonymous 401 and `norights` 403 state card.
+- API contract matrix (400/401/403/404/405), `ai/verify_i18n_coverage.sh` 9/9 PASS,
+  Event Viewer holds only AUDIT rows (0 Error/Warning).
+
+A defect found while testing — the latest saved run's KPIs/charts were not shown
+on page load — is filed as **#2146** and fixed in `c45ed419e`.
+
+Test suite: `tmp/TLU_Test_Cases.md`, suite `Issue #2145` (13 cases, PASS).
