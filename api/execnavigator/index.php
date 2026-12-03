@@ -137,6 +137,7 @@ if ($action === 'init') {
         'filter_tc_id', 'filter_testcase_name', 'filter_toplevel_testsuite',
         'filter_keywords', 'filter_workflow_status', 'filter_importance',
         'filter_priority', 'filter_execution_type', 'filter_assigned_user',
+        'filter_assigned_user_include_unassigned',
         'filter_custom_fields', 'filter_bugs', 'filter_platforms',
         'filter_result', 'filter_result_result', 'filter_result_method',
         'filter_result_build', 'filter_keywords_filter_type',
@@ -145,6 +146,13 @@ if ($action === 'init') {
     foreach ($postMirrorKeys as $pk) {
         if (isset($_GET[$pk]) && !isset($_POST[$pk])) {
             $_POST[$pk] = $_GET[$pk];
+        }
+    }
+    // Custom field filter inputs are named custom_<type>_<id> by legacy
+    // cfield_mgr::string_custom_field_input(); mirror them as well.
+    foreach ($_GET as $gk => $gv) {
+        if (strpos((string) $gk, 'custom_') === 0 && !isset($_POST[$gk])) {
+            $_POST[$gk] = $gv;
         }
     }
     $sessTP = isset($_SESSION['testplanID']) ? intval($_SESSION['testplanID']) : 0;
@@ -286,7 +294,7 @@ if ($action === 'init') {
 
     // ---- legacy filter panel options (execution_mode) ----------------------
     $fo = function ($c) {
-        if (is_null($c)) {
+        if (!is_array($c)) {
             return null;
         }
         $str = function ($v) {
@@ -305,10 +313,19 @@ if ($action === 'init') {
     };
     $filtersOut = array();
     foreach (array('filter_tc_id', 'filter_testcase_name',
-                   'filter_keywords', 'filter_priority',
-                   'filter_execution_type') as $fk) {
+                   'filter_toplevel_testsuite', 'filter_keywords',
+                   'filter_priority', 'filter_execution_type',
+                   'filter_assigned_user', 'filter_bugs') as $fk) {
         $filtersOut[$fk] = $fo($control->filters[$fk] ?? null);
     }
+    $fc = $control->filters['filter_custom_fields'] ?? null;
+    $filtersOut['filter_custom_fields'] = is_array($fc) ? array(
+        'html' => strval($fc['items'] ?? ''),
+        'btn_label' => strval($fc['btn_label'] ?? ''),
+        'collapsed' => intval($fc['collapsed'] ?? 0),
+    ) : null;
+    $filtersOut['filter_assigned_user_include_unassigned'] =
+        intval($control->args->filter_assigned_user_include_unassigned ?? 0);
     $fkw = $control->filters['filter_keywords'] ?? null;
     if (is_array($fkw) && isset($fkw['filter_keywords_filter_type'])) {
         $filtersOut['filter_keywords']['filter_keywords_filter_type'] =
@@ -343,15 +360,18 @@ if ($action === 'init') {
             'not_run' => strval($gui->not_run ?? ''),
             'latest_exec_method' => intval($gui->lastest_exec_method ?? 0),
             'load_exec_dashboard' => boolVal($gui->loadExecDashboard),
+            'form_token' => strval($control->form_token ?? ''),
         ),
         'controls' => array(
             'testplans' => $tpOptions,
             'builds' => $buildOptions,
             'platforms' => $platformOptions,
+            'option_strings' => array_map('strval', (array) $control->option_strings),
         ),
         'settings' => array(
             'exec_tree_counters_logic' => $countersLogic,
             'refresh_tree_on_action' => $refreshTree,
+            'advanced_filter_mode' => boolVal($control->advanced_filter_mode ?? false),
         ),
         'filters' => $filtersOut,
         'rights' => array(

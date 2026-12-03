@@ -259,6 +259,12 @@ function bffRefuseNonScalarParams() {
             'filter_keywords', 'filter_importance', 'filter_workflow_status',
             'filter_platforms', 'filter_custom_fields',
         ),
+        // Issue #1158: execution filter/tree panel sends legacy multi-select
+        // filters (result statuses, keywords, assigned users, CF values).
+        'api/execnavigator/index.php' => array(
+            'filter_result_result', 'filter_keywords', 'filter_assigned_user',
+            'filter_custom_fields',
+        ),
     );
     $allow = isset($arrayParams[$script]) ? array_flip($arrayParams[$script]) : array();
 
