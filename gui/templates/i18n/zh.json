@@ -9420,6 +9420,8 @@
   "ts.chapterEntryExitDesc": "开始测试的条件和发布前必须满足的条件。",
   "ts.chapterEnv": "测试环境",
   "ts.chapterEnvDesc": "测试所需的硬件和软件配置、操作系统补丁级别和数据要求。",
+  "ts.envNotesHint": "记录您的项目用于测试的环境。",
+  "ts.envNotesLabel": "测试环境备注",
   "ts.chapterExit": "退出标准",
   "ts.chapterExitDesc": "在测试被认为完成之前必须满足的条件。",
   "ts.chapterIntro": "引言与背景",

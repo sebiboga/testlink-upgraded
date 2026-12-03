@@ -9420,6 +9420,8 @@
   "ts.chapterEntryExitDesc": "Les conditions pour démarrer les tests et les conditions avant la livraison.",
   "ts.chapterEnv": "Environnements de Test",
   "ts.chapterEnvDesc": "Configurations matérielles et logicielles, niveaux de correctifs OS et exigences de données pour le test.",
+  "ts.envNotesHint": "Indiquez les environnements utilisés par votre projet pour les tests.",
+  "ts.envNotesLabel": "Notes sur les environnements de test",
   "ts.chapterExit": "Critères de Sortie",
   "ts.chapterExitDesc": "Les conditions qui doivent être satisfaites avant que le test soit considéré comme terminé.",
   "ts.chapterIntro": "Introduction & Contexte",

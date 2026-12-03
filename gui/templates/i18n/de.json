@@ -9420,6 +9420,8 @@
   "ts.chapterEntryExitDesc": "Die Bedingungen zum Starten des Testings und die Bedingungen vor der Auslieferung.",
   "ts.chapterEnv": "Testumgebungen",
   "ts.chapterEnvDesc": "Hardware- und Softwarekonfigurationen, OS-Patchlevel und Datenanforderungen für das Testing.",
+  "ts.envNotesHint": "Dokumentieren Sie die Testumgebungen, die Ihr Projekt verwendet.",
+  "ts.envNotesLabel": "Notizen zu Testumgebungen",
   "ts.chapterExit": "Ausstiegskriterien",
   "ts.chapterExitDesc": "Die Bedingungen, die erfüllt sein müssen, bevor das Testing als abgeschlossen gilt.",
   "ts.chapterIntro": "Einleitung & Hintergrund",
