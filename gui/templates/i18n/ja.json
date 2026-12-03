@@ -9420,6 +9420,8 @@
   "ts.chapterEntryExitDesc": "テスト開始の条件とリリース前の条件。",
   "ts.chapterEnv": "テスト環境",
   "ts.chapterEnvDesc": "テストに必要なハードウェアとソフトウェアの構成、OSパッチレベル、データ要件。",
+  "ts.envNotesHint": "プロジェクトがテストに使用する環境を記録します。",
+  "ts.envNotesLabel": "テスト環境のメモ",
   "ts.chapterExit": "エグジット基準",
   "ts.chapterExitDesc": "テストが完了したと見なされる前に満たす必要がある条件。",
   "ts.chapterIntro": "はじめに & 背景",

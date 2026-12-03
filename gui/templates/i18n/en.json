@@ -9420,6 +9420,8 @@
   "ts.chapterEntryExitDesc": "The conditions to start testing and the conditions that must be met before release.",
   "ts.chapterEnv": "Test Environments",
   "ts.chapterEnvDesc": "Hardware and software configurations, OS patch levels and data requirements needed for testing.",
+  "ts.envNotesHint": "Record the environments your project uses for testing.",
+  "ts.envNotesLabel": "Test environment notes",
   "ts.chapterExit": "Exit Criteria",
   "ts.chapterExitDesc": "The conditions that must be met before testing is considered complete.",
   "ts.chapterIntro": "Introduction & Background",

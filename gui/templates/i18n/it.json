@@ -9420,6 +9420,8 @@
   "ts.chapterEntryExitDesc": "Le condizioni per avviare i test e le condizioni prima del rilascio.",
   "ts.chapterEnv": "Ambienti di Test",
   "ts.chapterEnvDesc": "Configurazioni hardware e software, livelli di patch del SO e requisiti dei dati per il test.",
+  "ts.envNotesHint": "Registra gli ambienti usati dal tuo progetto per il test.",
+  "ts.envNotesLabel": "Note sugli ambienti di test",
   "ts.chapterExit": "Criteri di Uscita",
   "ts.chapterExitDesc": "Le condizioni che devono essere soddisfatte prima che il test sia considerato completato.",
   "ts.chapterIntro": "Introduzione e Contesto",
