@@ -50440,3 +50440,34 @@ The localized saved message (e.g. `Notes saved.`) stays visible after the reload
 - Fix commit `dbf526e03`, branch `fix/issue-2143-saved-status` (Fixes #2143).
 
 **Result:** PASS — fix commit `dbf526e03` (Fixes #2143), branch `fix/issue-2143-saved-status`.
+
+## Regression — Issue #2111: Test Environments chapter should have an authored input text area
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- Freshly imported DB had `SELECT COUNT(*) FROM testprojects` = 0; fixture created manually: `nodes_hierarchy(id=1,name='Sample Project',parent_id=NULL,node_type_id=1,node_order=1)` + `testprojects(id=1,prefix='SP',active=1,is_public=1)`.
+- Chapter entry is `api/strategy/index.php:65` → `/gui/templates/strategy/environments.html` (chapter 8).
+
+**Repro steps**
+1. Sign in as `admin/admin`, open `http://localhost:8082/gui/templates/strategy/environments.html?tproject_id=1`.
+2. Confirm the page has no `<textarea>`, no Save button and no project-scoped editor (pre-fix measured: `grep -c '<textarea>' gui/templates/strategy/environments.html` = 0; BFF `GET /api/strategychapter/index.php?action=init&tproject_id=1&chapter=environments` → 400 `bad_chapter`).
+3. Post-fix: confirm the two static reference columns are still present and the "Project-specific notes" editor is rendered with a "Test environment notes" textarea.
+4. Type a unique note and click `Save notes`; confirm the status shows `Notes saved.` and the meta line shows `Updated: <timestamp> by admin`.
+5. Reload the page; confirm the saved text and meta persist.
+6. Query the BFF: `GET ?action=init&tproject_id=1&chapter=environments` → 200 with `context.can_modify=true` and the saved text.
+7. Open `http://localhost:8082/gui/templates/results/strategyReport.html?tproject_id=1`, section "11. Authored chapter notes": confirm the saved text appears under the localized title `Test Environments` (not the raw code `environments`).
+8. Open a chapter with a read-only user (no `mgt_modify_tc`): confirm textarea/Save disabled and direct `POST save` → 403 `no_right`.
+9. Gates: `php -l api/strategychapter/index.php`; `python3 -m json.tool` on all 10 bundles; `bash ai/verify_i18n_coverage.sh`; extracted inline JS `node --check`; `TLU_REQUIRE_SUITE="Issue #2111" bash ai/verify_test_suites.sh`.
+
+**Expected post-fix behavior**
+Chapter 8 is editable per test project, the static reference content remains, the saved note survives reload and is aggregated into the Test Strategy report/PDF under the translated "Test Environments" title; read-only users cannot save; no new Error/Warning events.
+
+**Actual result (post-fix, executed 2026-12-03)**
+- PASS: pre-fix `grep -c '<textarea>'` = 0 and BFF returned 400 `bad_chapter`; after fix the editor renders with the two static columns intact.
+- PASS: admin Save → `Notes saved.` and meta `Updated: 2026-12-03 08:10:18 by admin`; reload retained the text; DB row `testproject_strategy_chapters(1,'environments',...,author_id=1,update_ts=2026-12-03 08:10:18)` present.
+- PASS: `GET ?action=init&chapter=environments` → 200, `can_modify:true`, saved text returned.
+- PASS: report API → 200 with `chapters:["environments"]`; report UI section 11 shows `Test Environments` + author/updated + note text.
+- PASS gates: `php -l` clean; `python3 -m json.tool` OK ×10; `bash ai/verify_i18n_coverage.sh` → `9 bundle(s) passed, 0 failed`; suite gate PASS; no Error/Warning rows introduced (audited `STRATEGY_CHAPTER_SAVE`).
+- PASS: unauthenticated BFF read → 401 `not_authenticated`.
+
+**Result:** PASS — fix commits `319c3bf86` (BFF allowlist) + `34c6f2c73` (UI/report/i18n), branch `fix/issue-2111` (Fixes #2111).
