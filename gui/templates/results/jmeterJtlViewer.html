@@ -278,7 +278,15 @@ function loadRuns() {
       $tr.append($a);
       $body.append($tr);
     });
+    if (STATE.runs.length) { loadLatestSummary(); }
+    else { $('#summarySection, #kpis').hide(); STATE.summary = null; }
   }).catch(function(){ toast(t('jjv.errNetwork', 'Network error'), true); });
+}
+function loadLatestSummary() {
+  if (!STATE.runs.length) { $('#summarySection, #kpis').hide(); return; }
+  req(apiUrl('detail', 'id=' + encodeURIComponent(STATE.runs[0].id))).then(function(j) {
+    if (j.status === 'ok' && j.summary) { renderSummary(j.summary, j.run); }
+  }).catch(function(){});
 }
 function openDetail(id) {
   req(apiUrl('detail', 'id=' + encodeURIComponent(id))).then(function(j) {
