@@ -133,6 +133,45 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
 .bulk-table td, .bulk-table th { padding: 7px 10px; border-bottom: 1px solid #f0f0f0; text-align: left; font-size: 13px; }
 .bulk-suite td { background: #eaf7f8; font-weight: 700; color: #16666e; }
 .bulk-table select { padding: 4px 6px; border: 1px solid #d8dce3; border-radius: 4px; }
+.nav-panel { background:#fff; border:1px solid #e2e5ea; border-radius:8px; margin:12px 24px 0; box-shadow:0 1px 4px rgba(0,0,0,.08); overflow:hidden; }
+.nav-panel .nav-head { display:flex; align-items:center; gap:10px; padding:11px 16px; background:#22242a; color:#fff; font-size:14px; font-weight:700; }
+.nav-panel .nav-head .spacer { flex:1; }
+.nav-panel .nav-head .nav-mini { background:#3a3d46; color:#eee; border:none; border-radius:4px; padding:5px 10px; font-size:12px; cursor:pointer; }
+.nav-panel .nav-head .nav-mini:hover { background:#4a4e59; }
+.nav-panel .nav-body { display:flex; gap:0; align-items:stretch; }
+.nav-filters { width:320px; min-width:300px; padding:12px 16px; border-right:1px solid #eee; max-height:52vh; overflow-y:auto; }
+.nav-tree-col { flex:1; min-width:0; padding:10px 16px 14px; max-height:52vh; overflow:auto; }
+.nav-filters .fld { margin-bottom:9px; font-size:12.5px; color:#555; }
+.nav-filters .fld b { display:block; color:#22242a; font-size:12px; font-weight:600; margin-bottom:3px; }
+.nav-filters select, .nav-filters input[type=text] { width:100%; border:1px solid #d2d2d2; border-radius:4px; padding:4px 7px; font-size:12.5px; background:#fff; color:#333; }
+.nav-filters select[multiple] { padding:3px; }
+.nav-filters .inline { display:inline-flex; align-items:center; gap:5px; margin-right:10px; font-size:12.5px; }
+.nav-filters .hr { border:0; border-top:1px solid #eee; margin:10px 0; }
+.nav-adv { display:none; }
+.nav-actions { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+.nav-link { background:#fff; border:1px solid #ccc; color:#555; border-radius:4px; padding:5px 10px; font-size:12px; cursor:pointer; }
+.nav-link:hover { background:#f0f0f0; }
+.nav-tree-col .tree { font-size:13px; color:#333; }
+.nav-tree-col .tree ul { list-style:none; margin:0; padding-left:20px; }
+.nav-tree-col .tree li { padding:2px 0; position:relative; }
+.nav-tree-col .tree li::before { content:''; position:absolute; left:-12px; top:-2px; bottom:50%; width:10px; border-left:1px dotted #ccc; border-bottom:1px dotted #ccc; }
+.nav-tree-col .tree li:last-child::before { border-bottom:0; }
+.nav-tree-col .tnode { display:flex; align-items:center; gap:7px; padding:2px 7px; border-radius:4px; cursor:default; }
+.nav-tree-col .troot { cursor:pointer; font-weight:600; }
+.nav-tree-col .troot:hover { background:#eaf7f6; }
+.nav-tree-col .ttoggle { cursor:pointer; color:#4ECDC4; width:15px; text-align:center; }
+.nav-tree-col .tlink { cursor:pointer; text-decoration:none; color:inherit; display:inline-flex; gap:6px; align-items:center; }
+.nav-tree-col .tlink:hover { background:#fff3cd; }
+.nav-tree-col .fico { color:#888; width:15px; text-align:center; }
+.nav-tree-col .tlevel { color:#999; font-size:11px; }
+.nav-tree-col .light_passed { color:#2e7d32; } .nav-tree-col .light_failed { color:#c62828; }
+.nav-tree-col .light_blocked { color:#444; } .nav-tree-col .light_not_run { color:#777; }
+.nav-tree-col .empty-tree { color:#999; font-style:italic; padding:12px 0; }
+.nav-cf table { width:100%; border-collapse:collapse; }
+.nav-cf td { padding:3px 5px 3px 0; font-size:12px; vertical-align:middle; }
+.nav-cf td:first-child { color:#22242a; font-weight:600; white-space:nowrap; }
+.nav-cf input[type=text], .nav-cf select { width:100%; }
+@media (max-width: 900px) { .nav-panel .nav-body { flex-direction:column; } .nav-filters { width:auto; border-right:0; border-bottom:1px solid #eee; } }
 </style>
 </head>
 <body>
@@ -152,7 +191,8 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
   <span><label for="selStatusFilter" data-i18n="exe.statusFilter">Result</label></span>
   <select id="selStatusFilter"></select>
   <input type="text" id="txtSearch" data-i18n-placeholder="exe.searchPlaceholder" placeholder="Search test case..." style="min-width:180px;">
-  <button class="btn-teal" onclick="loadList()"><i class="fa fa-rotate"></i> <span data-i18n="exe.refresh">Refresh</span></button>
+  <button class="btn-teal" id="btnNavToggle" onclick="toggleNavPanel()"><i class="fa fa-sitemap"></i> <span data-i18n="exe.navToggle">Filters &amp; tree</span></button>
+  <button class="btn-teal" onclick="refreshAll()"><i class="fa fa-rotate"></i> <span data-i18n="exe.refresh">Refresh</span></button>
   <button class="btn-teal" id="btnExport" onclick="openExport()"><i class="fa fa-download"></i> <span data-i18n="exe.export">Export</span></button>
   <button class="btn-teal" id="btnImportXml" onclick="openImportXml()" data-i18n-title="exe.importXmlTitle" title="Import execution results from an XML file"><i class="fa fa-file-import"></i> <span data-i18n="esr.importXml">Import XML Results</span></button>
   <button class="btn-teal" id="btnBulkMode" onclick="toggleBulkMode()"><i class="fa fa-layer-group"></i> <span data-i18n="exe.bulkMode">Bulk mode</span></button>
@@ -198,6 +238,88 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
   <div id="platformNotesBox" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
     <div class="notes-head" data-i18n="exe.platformNotes" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Platform Notes</div>
     <div class="notes-body" style="padding:10px 14px;color:#555;font-size:13px;white-space:pre-wrap;"></div>
+  </div>
+</div>
+
+<div class="nav-panel" id="navPanel" style="display:none;">
+  <div class="nav-head">
+    <i class="fa fa-filter"></i>
+    <span data-i18n="exnav.filtersHeading">Filters</span>
+    <span style="opacity:.5;">/</span>
+    <span data-i18n="exnav.treeTitle">Test plan tree</span>
+    <span class="spacer"></span>
+    <button type="button" class="nav-mini" id="navExpandAll"><i class="fa fa-plus-square"></i> <span data-i18n="exe.navExpandAll">Expand all</span></button>
+    <button type="button" class="nav-mini" id="navCollapseAll"><i class="fa fa-minus-square"></i> <span data-i18n="exe.navCollapseAll">Collapse all</span></button>
+    <button type="button" class="nav-mini" onclick="toggleNavPanel()"><i class="fa fa-times"></i></button>
+  </div>
+  <div class="nav-body">
+    <div class="nav-filters">
+      <div class="fld">
+        <b data-i18n="exnav.filterResult">Result</b>
+        <select id="navResult" multiple size="4"></select>
+      </div>
+      <div class="fld">
+        <b data-i18n="exnav.resultMethod">Filter on</b>
+        <select id="navMethod"></select>
+      </div>
+      <div class="fld" id="navResultBuildRow" style="display:none;">
+        <b data-i18n="exnav.resultBuild">Build</b>
+        <select id="navResultBuild"></select>
+      </div>
+      <div class="hr"></div>
+      <div class="fld">
+        <b data-i18n="exnav.tcId">Test case ID</b>
+        <input type="text" id="navTcId" data-i18n-placeholder="exnav.tcIdPlaceholder" placeholder="">
+      </div>
+      <div class="fld">
+        <b data-i18n="exe.navName">Test case name</b>
+        <input type="text" id="navName">
+      </div>
+      <div class="fld">
+        <b data-i18n="exe.navSuite">Top-level test suite</b>
+        <select id="navSuite"></select>
+      </div>
+      <div class="nav-adv" id="navAdvanced">
+        <div class="hr"></div>
+        <div class="fld" id="navKwRow">
+          <b data-i18n="exnav.keywords">Keywords</b>
+          <select id="navKeywords" multiple size="3"></select>
+          <div style="margin-top:4px;">
+            <label class="inline"><input type="radio" name="nav_kw_type" value="Or" checked> <span data-i18n="exnav.kwOr">Or</span></label>
+            <label class="inline"><input type="radio" name="nav_kw_type" value="And"> <span data-i18n="exnav.kwAnd">And</span></label>
+          </div>
+        </div>
+        <div class="fld" id="navPriorityRow">
+          <b data-i18n="exnav.priority">Priority</b>
+          <select id="navPriority"></select>
+        </div>
+        <div class="fld" id="navExecTypeRow">
+          <b data-i18n="exnav.executionType">Execution type</b>
+          <select id="navExecType"></select>
+        </div>
+        <div class="fld" id="navAssignedRow">
+          <b data-i18n="exe.navAssigned">Assigned user</b>
+          <select id="navAssigned" multiple size="3"></select>
+          <label class="inline" style="margin-top:4px;"><input type="checkbox" id="navIncludeUnassigned"> <span data-i18n="exe.navIncludeUnassigned">Include unassigned</span></label>
+        </div>
+        <div class="fld" id="navBugsRow">
+          <b data-i18n="exe.navBugs">Bug ID</b>
+          <input type="text" id="navBugs" data-i18n-placeholder="exe.navBugsPh" placeholder="">
+        </div>
+        <div class="fld nav-cf" id="navCfWrap" style="display:none;">
+          <b data-i18n="exe.navCustomFields">Custom fields</b>
+          <div id="navCustomFields"></div>
+        </div>
+      </div>
+      <div class="nav-actions">
+        <button type="button" class="btn-teal" id="btnNavApply"><i class="fa fa-sync"></i> <span data-i18n="exnav.apply">Apply filter</span></button>
+        <button type="button" class="nav-link" id="btnNavReset"><span data-i18n="exnav.reset">Reset</span></button>
+        <button type="button" class="nav-link" id="btnNavAdvanced"><span data-i18n="exe.navAdvanced">Advanced filters</span></button>
+      </div>
+    </div>
+    <div class="nav-tree-col">
+      <div id="navTreeRoot" class="tree"></div>
+    </div>
   </div>
 </div>
 
@@ -287,11 +409,18 @@ var ctx = {
   tprojectId: parseInt(new URLSearchParams(window.location.search).get('tproject_id') || '0', 10),
   tplanId: parseInt(new URLSearchParams(window.location.search).get('tplan_id') || '0', 10)
 };
+var NAVAPI = '/api/execnavigator/index.php';
 var initData = null;
 var listItems = [];
 var current = null; // selected case details
 var roMode = false;
 var bulkMode = false;
+var navData = null;
+var navAllowed = null; // null => tree not loaded, otherwise map tcase_id=>true
+var navLoaded = false;
+var NOT_RUN_CODE = 'n';
+var LATEST_METHOD = 1;
+var SPECIFIC_BUILD_METHOD = 4;
 
 $(function () {
   TLi18n.load(function () {
@@ -341,13 +470,16 @@ function boot() {
       $('#planBadge').text(r.tplan.name);
       $('#projName').text(r.tproject.name);
       fillToolbar();
+      bindNavEvents();
       renderNotes();
       $('#toolbar').show();
       $('#layout').show();
+      $('#navPanel').show();
       $('#loadingBox').hide();
       if (!r.grants.can_execute && r.grants.ro_access) {
         $('#roBanner').html('<i class="fa fa-eye"></i> ' + esc(TLi18n.t('exe.readOnly'))).show();
       }
+      loadNav();
       loadList();
     })
     .fail(function (xhr) { showError(apiErr(xhr, 'exe.errInit')); });
@@ -424,8 +556,8 @@ function fillToolbar() {
     $sf.append('<option value="' + esc(st.code) + '">' + esc(st.label) + '</option>');
   });
 
-  $('#selBuild').on('change', function () { resetSelection(); loadList(); renderNotes(); });
-  $('#selPlatform').on('change', function () { resetSelection(); loadList(); renderNotes(); });
+  $('#selBuild').on('change', function () { resetSelection(); loadNav(); loadList(); renderNotes(); });
+  $('#selPlatform').on('change', function () { resetSelection(); loadNav(); loadList(); renderNotes(); });
   $('#selStatusFilter').on('change', function () { renderList(); });
   $('#txtSearch').on('input', debounce(renderList, 250));
 }
@@ -433,6 +565,242 @@ function fillToolbar() {
 function debounce(fn, ms) {
   var tm;
   return function () { clearTimeout(tm); tm = setTimeout(fn, ms); };
+}
+
+// Refs #1158: legacy execNavigator filter/tree panel ported into execTest.
+// The tree + filters are produced by the existing legacy-equivalent BFF
+// (/api/execnavigator/index.php) so behaviour/rights match execNavigator.php.
+function bindNavEvents() {
+  $('#btnNavApply').off('click.nav').on('click.nav', function () {
+    if (!navValidate()) return;
+    loadNav(false);
+  });
+  $('#btnNavReset').off('click.nav').on('click.nav', function () {
+    $('#navResult').val(null); $('#navMethod').val(''); $('#navResultBuild').val('');
+    $('#navTcId').val(''); $('#navName').val(''); $('#navSuite').val('');
+    $('#navKeywords').val(null); $('#navPriority').val(''); $('#navExecType').val('');
+    $('#navAssigned').val(null); $('#navIncludeUnassigned').prop('checked', false);
+    $('#navBugs').val(''); $('#navCustomFields').find('input,select').each(function () {
+      if ($(this).is('select[multiple]')) $(this).val(null); else $(this).val('');
+    });
+    loadNav(true);
+  });
+  $('#btnNavAdvanced').off('click.nav').on('click.nav', function () {
+    $('#navAdvanced').toggle();
+  });
+  $('#navMethod').off('change.nav').on('change.nav', function () {
+    $('#navResultBuildRow').toggle(String($(this).val()) === String(SPECIFIC_BUILD_METHOD));
+  });
+  $('#navExpandAll').off('click.nav').on('click.nav', function () {
+    $('#navTreeRoot .tchildren').show();
+    $('#navTreeRoot .ttoggle').html('<i class="fa fa-minus-square"></i>');
+  });
+  $('#navCollapseAll').off('click.nav').on('click.nav', function () {
+    $('#navTreeRoot .tchildren').hide();
+    $('#navTreeRoot .ttoggle').html('<i class="fa fa-plus-square"></i>');
+  });
+}
+
+function toggleNavPanel() {
+  var $p = $('#navPanel');
+  if ($p.is(':visible')) { $p.hide(); }
+  else {
+    $p.show();
+    if (!navLoaded) loadNav(false);
+  }
+}
+
+function refreshAll() {
+  loadNav(false);
+  loadList();
+  renderNotes();
+}
+
+function navSetSelect($sel, cfg) {
+  $sel.empty();
+  var items = (cfg && cfg.items) ? cfg.items : null;
+  if (!items) { $sel.append('<option value="">-</option>'); return; }
+  var sel = [];
+  if (cfg.selected != null) {
+    if (typeof cfg.selected === 'object') sel = cfg.selected.map(String);
+    else sel.push(String(cfg.selected));
+  }
+  $.each(items, function (k, v) {
+    $sel.append('<option value="' + esc(k) + '"'
+      + (sel.indexOf(String(k)) !== -1 ? ' selected' : '') + '>' + esc(v) + '</option>');
+  });
+}
+
+function navQueryString(reset) {
+  var q = ['action=init', 'tplan_id=' + ctx.tplanId, 'tproject_id=' + ctx.tprojectId,
+           'loadExecDashboard=0', 'setting_testplan=' + ctx.tplanId,
+           'setting_build=' + curBuildId(),
+           'setting_platform=' + Math.max(0, curPlatformId())];
+  if (reset) {
+    q.push('reset_filters=1');
+    return q.join('&');
+  }
+  var rs = $('#navResult').val() || [];
+  for (var i = 0; i < rs.length; i++) q.push('filter_result_result[]=' + encodeURIComponent(rs[i]));
+  if ($('#navMethod').val()) q.push('filter_result_method=' + encodeURIComponent($('#navMethod').val()));
+  if ($('#navResultBuild').val()) q.push('filter_result_build=' + encodeURIComponent($('#navResultBuild').val()));
+  if ($('#navTcId').val()) q.push('filter_tc_id=' + encodeURIComponent($('#navTcId').val()));
+  if ($('#navName').val()) q.push('filter_testcase_name=' + encodeURIComponent($('#navName').val()));
+  if ($('#navSuite').val()) q.push('filter_toplevel_testsuite=' + encodeURIComponent($('#navSuite').val()));
+  var kws = $('#navKeywords').val() || [];
+  for (var j = 0; j < kws.length; j++) q.push('filter_keywords[]=' + encodeURIComponent(kws[j]));
+  var kt = $('input[name=nav_kw_type]:checked').val();
+  if (kt) q.push('filter_keywords_filter_type=' + encodeURIComponent(kt));
+  if ($('#navPriority').val()) q.push('filter_priority=' + encodeURIComponent($('#navPriority').val()));
+  if ($('#navExecType').val()) q.push('filter_execution_type=' + encodeURIComponent($('#navExecType').val()));
+  var assigned = $('#navAssigned').val() || [];
+  for (var a = 0; a < assigned.length; a++) q.push('filter_assigned_user[]=' + encodeURIComponent(assigned[a]));
+  if ($('#navIncludeUnassigned').is(':checked')) q.push('filter_assigned_user_include_unassigned=1');
+  if ($('#navBugs').val()) q.push('filter_bugs=' + encodeURIComponent($('#navBugs').val()));
+  var cf = $('#navCustomFields :input').serialize();
+  if (cf) q.push(cf);
+  return q.join('&');
+}
+
+function applyNav(j) {
+  navData = j;
+  var c = j.context || {};
+  NOT_RUN_CODE = c.not_run || 'n';
+  LATEST_METHOD = c.latest_exec_method || 1;
+  var fr = (j.filters || {}).filter_result || {};
+  navSetSelect($('#navResult'), fr.result);
+  navSetSelect($('#navMethod'), fr.method);
+  navSetSelect($('#navResultBuild'), fr.build);
+  $('#navResultBuildRow').toggle(String((fr.method || {}).selected) === String(SPECIFIC_BUILD_METHOD));
+
+  var ftc = j.filters.filter_tc_id;
+  $('#navTcId').val(ftc && ftc.selected ? ftc.selected : '');
+  var fn = j.filters.filter_testcase_name;
+  $('#navName').val(fn && fn.selected ? fn.selected : '');
+  var fs = j.filters.filter_toplevel_testsuite;
+  if (fs && fs.items && Object.keys(fs.items).length > 1) {
+    navSetSelect($('#navSuite'), fs); $('#navSuite').closest('.fld').show();
+  } else { $('#navSuite').closest('.fld').hide(); }
+
+  var fkw = j.filters.filter_keywords;
+  if (fkw && fkw.items && Object.keys(fkw.items).length > 0) {
+    navSetSelect($('#navKeywords'), fkw);
+    var kft = fkw.filter_keywords_filter_type || {};
+    var ktVal = kft.selected || 'Or';
+    $('input[name=nav_kw_type][value="' + esc(ktVal) + '"]').prop('checked', true);
+    $('#navKwRow').show();
+  } else { $('#navKwRow').hide(); }
+  var fpr = j.filters.filter_priority;
+  if (fpr && fpr.items && Object.keys(fpr.items).length > 1) { navSetSelect($('#navPriority'), fpr); $('#navPriorityRow').show(); }
+  else { $('#navPriorityRow').hide(); }
+  var fet = j.filters.filter_execution_type;
+  if (fet && fet.items && Object.keys(fet.items).length > 0) { navSetSelect($('#navExecType'), fet); $('#navExecTypeRow').show(); }
+  else { $('#navExecTypeRow').hide(); }
+  var fa = j.filters.filter_assigned_user;
+  if (fa && fa.items && Object.keys(fa.items).length > 0) { navSetSelect($('#navAssigned'), fa); $('#navAssignedRow').show(); }
+  else { $('#navAssignedRow').hide(); }
+  $('#navIncludeUnassigned').prop('checked', !!j.filters.filter_assigned_user_include_unassigned);
+  var fcf = j.filters.filter_custom_fields;
+  if (fcf && fcf.html) {
+    $('#navCustomFields').html(fcf.html); $('#navCfWrap').show();
+  } else { $('#navCustomFields').empty(); $('#navCfWrap').hide(); }
+}
+
+function renderNavTree(j) {
+  var root = (j.tree && j.tree.root) || {};
+  var $tb = $('#navTreeRoot').empty();
+  $tb.html('<div class="tnode troot" title="' + esc(TLi18n.t('exnav.dashboard')) + '">'
+    + '<span class="fico"><i class="fa fa-cubes"></i></span><span class="tname">'
+    + (root.text || root.name || '') + '</span></div>');
+  var kids = (j.tree && j.tree.children) || [];
+  if (!kids.length) $tb.append('<div class="empty-tree">' + esc(TLi18n.t('exnav.emptyTree')) + '</div>');
+  navBuildBranch(kids, $tb);
+  $tb.find('.troot').on('click', function () {
+    window.open('/gui/templates/execute/execDashboard.html?tproject_id=' + ctx.tprojectId
+      + '&tplan_id=' + ctx.tplanId, '_blank');
+  });
+  var ids = {};
+  navCollectIds(kids, ids);
+  navAllowed = ids;
+}
+
+function navBuildBranch(nodes, $ul) {
+  var $l = $('<ul></ul>');
+  $ul.append($l);
+  $.each(nodes, function (i, n) {
+    var nt = n.testlink_node_type || 'node';
+    var leaf = !!n.leaf;
+    var kids = (n.children && n.children.length) ? n.children : [];
+    var txt = (n.text || n.name || '');
+    var $li = $('<li></li>');
+    var $row = $('<div class="tnode"></div>');
+    if (!leaf && nt !== 'testcase') $row.append('<span class="ttoggle"><i class="fa fa-minus-square"></i></span>');
+    else $row.append('<span class="ttoggle">&nbsp;</span>');
+    $row.append('<span class="fico">'
+      + (nt === 'testcase' ? '<i class="fa fa-file-alt"></i>'
+         : (nt === 'testsuite' ? '<i class="fa fa-folder-open"></i>' : '<i class="fa fa-folder"></i>')) + '</span>');
+    if (leaf && nt === 'testcase') {
+      var ext = n.version ? ('[' + esc(n.version) + ']') : '';
+      var $a = $('<a class="tlink" href="#" title="' + esc(TLi18n.t('exnav.execute')) + '"></a>');
+      $a.append('<span class="tname">' + txt + '</span>');
+      if (ext) $a.append('<span class="tlevel">' + ext + '</span>');
+      $row.append($a);
+      $li.data('tcid', n.id).data('tcvid', n.tcversion_id || 0);
+      $li.on('click', 'a', function (e) {
+        e.preventDefault(); e.stopPropagation();
+        openCase($li.data('tcid'), $li.data('tcvid'));
+      });
+    } else {
+      $row.append('<span class="tname">' + txt + '</span>');
+    }
+    $li.append($row);
+    if (!leaf && kids.length) {
+      var $sub = $('<div class="tchildren"></div>');
+      $li.append($sub);
+      navBuildBranch(kids, $sub);
+      $row.find('.ttoggle').on('click', function () {
+        var $lc = $(this);
+        if ($sub.is(':visible')) { $sub.hide(); $lc.html('<i class="fa fa-plus-square"></i>'); }
+        else { $sub.show(); $lc.html('<i class="fa fa-minus-square"></i>'); }
+      });
+    }
+    $l.append($li);
+  });
+}
+
+function navCollectIds(nodes, out) {
+  $.each(nodes || [], function (i, n) {
+    if (n.leaf && (n.testlink_node_type === 'testcase') && n.id) out[String(n.id)] = true;
+    if (n.children && n.children.length) navCollectIds(n.children, out);
+  });
+}
+
+function navValidate() {
+  if (String($('#navMethod').val()) === String(LATEST_METHOD)) {
+    var sel = $('#navResult').val() || [];
+    if (sel.indexOf(String(NOT_RUN_CODE)) !== -1) {
+      toast(TLi18n.t('exnav.blockNotRunLatest'), true);
+      return false;
+    }
+  }
+  return true;
+}
+
+function loadNav(reset) {
+  $.getJSON(NAVAPI + '?' + navQueryString(reset))
+    .done(function (j) {
+      if (!j || j.status !== 'ok') { toast((j && j.message) || TLi18n.t('exnav.loadFailed'), true); return; }
+      navLoaded = true;
+      applyNav(j);
+      renderNavTree(j);
+      renderList();
+    })
+    .fail(function (xhr) {
+      navAllowed = null;
+      var msg = (xhr.responseJSON && xhr.responseJSON.message) || TLi18n.t('exnav.loadFailed');
+      toast(msg, true);
+      renderList();
+    });
 }
 
 function curBuildId() { return parseInt($('#selBuild').val() || '0', 10); }
@@ -743,6 +1111,7 @@ function visibleItems() {
   var sf = $('#selStatusFilter').val();
 
   return listItems.filter(function (it) {
+    if (navAllowed !== null && !navAllowed[String(it.tcase_id)]) return false;
     if (q !== ''
       && (it.tcase_name + ' ' + it.full_external_id + ' ' + (it.tsuite_path || ''))
           .toLowerCase().indexOf(q) === -1) return false;
@@ -1559,6 +1928,7 @@ function deleteExecution(execId) {
       // refresh the test case form + list to reflect the deletion
       openCase(current.tcase.id, current.version.id);
       loadList();
+      loadNav(false);
     } else {
       toast(r.message || TLi18n.t('exe.errDelete'), true);
     }
@@ -1611,6 +1981,7 @@ function remoteExec() {
       // re-fetch the form (prior execution + history) and the list badge
       openCase(current.tcase.id, current.version.id);
       loadList();
+      loadNav(false);
     } else if (fb.system && fb.system.status) {
       // legacy remote feedback block: localized server message
       toast(fb.system.msg ? fb.system.msg :
@@ -1735,6 +2106,7 @@ function saveExecution(navTo) {
         toast(TLi18n.t('exe.attachmentsRejected'), true);
       }
       loadList();
+      loadNav(false);
       // save-and-move: land on the successor (wrap-around) like legacy
       if (nextTarget) {
         openCase(nextTarget.tcase_id, nextTarget.tcversion_id);

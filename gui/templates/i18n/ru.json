@@ -14633,5 +14633,16 @@
   "jjv.errInvalidJtl": "Неверный файл JTL",
   "jjv.errTooLarge": "Файл слишком большой",
   "jjv.errNetwork": "Ошибка сети",
-  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Просмотр JMeter JTL"
+  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Просмотр JMeter JTL",
+  "exe.navToggle": "Фильтры и дерево",
+  "exe.navExpandAll": "Развернуть всё",
+  "exe.navCollapseAll": "Свернуть всё",
+  "exe.navName": "Имя тест-кейса",
+  "exe.navSuite": "Корневой набор тестов",
+  "exe.navAssigned": "Назначенный пользователь",
+  "exe.navIncludeUnassigned": "Включить неназначенные",
+  "exe.navBugs": "ID ошибки",
+  "exe.navBugsPh": "напр. 799",
+  "exe.navCustomFields": "Пользовательские поля",
+  "exe.navAdvanced": "Расширенные фильтры"
 }

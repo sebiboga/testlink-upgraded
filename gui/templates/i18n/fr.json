@@ -14633,5 +14633,16 @@
   "jjv.errInvalidJtl": "Fichier JTL invalide",
   "jjv.errTooLarge": "Fichier trop volumineux",
   "jjv.errNetwork": "Erreur réseau",
-  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Visionneuse JMeter JTL"
+  "footers.jmeterJtlViewer": "TestLink 2.0.1 - Visionneuse JMeter JTL",
+  "exe.navToggle": "Filtres et arborescence",
+  "exe.navExpandAll": "Tout développer",
+  "exe.navCollapseAll": "Tout réduire",
+  "exe.navName": "Nom du cas",
+  "exe.navSuite": "Suite de tests principale",
+  "exe.navAssigned": "Utilisateur assigné",
+  "exe.navIncludeUnassigned": "Inclure non assignés",
+  "exe.navBugs": "ID de bogue",
+  "exe.navBugsPh": "p.ex. 799",
+  "exe.navCustomFields": "Champs personnalisés",
+  "exe.navAdvanced": "Filtres avancés"
 }
