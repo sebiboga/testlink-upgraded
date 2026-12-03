@@ -357,11 +357,14 @@ function jjvRunRow($r) {
 // ---------------------------------------------------------------------------
 // Routing
 // ---------------------------------------------------------------------------
-$table = jjvTable($db, $method === 'POST');
+$table = jjvTable($db, false);
 
 if ($method === 'GET' || $method === 'HEAD') {
-    if ($table === '' && in_array($action, array('runs', 'detail'), true)) {
+    if ($table === '' && $action === 'runs') {
         jjvOut(array('status' => 'ok', 'runs' => array()));
+    }
+    if ($table === '' && $action === 'detail') {
+        jjvFail('run_not_found', 'Run not found', 404);
     }
     if ($action === 'init') {
         $projects = jjvProjects($db, $user);
@@ -414,6 +417,7 @@ if ($method !== 'POST') {
 
 if ($action === 'upload') {
     $p = jjvProject($db, $user, true);
+    $table = jjvTable($db, true);
     $file = $_FILES['jtlFile'] ?? null;
     if (!is_array($file) || (int)($file['error'] ?? 1) !== UPLOAD_ERR_OK ||
         !is_uploaded_file((string)($file['tmp_name'] ?? ''))) {
@@ -452,6 +456,7 @@ if ($action === 'upload') {
 
 if ($action === 'delete') {
     $p = jjvProject($db, $user, true);
+    $table = jjvTable($db, true);
     $id = jjvInt('id');
     if ($id <= 0) { jjvFail('invalid_request', 'A run id is required', 400); }
     $row = $db->db->GetRow('SELECT id FROM ' . $table . ' WHERE id = ? AND testproject_id = ?',

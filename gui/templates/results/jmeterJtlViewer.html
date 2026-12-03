@@ -214,9 +214,10 @@ function req(url, opts) {
   });
 }
 function loadInit() {
+  STATE.runs = []; STATE.summary = null;
   $('#stateBox').empty().hide();
   $('#loadingBox').show();
-  $('#uploadSection, #kpis, #summarySection, #runsSection').hide();
+  $('#uploadSection, #kpis, #summarySection, #runsSection, #emptyBox').hide();
   req(apiUrl('init')).then(function(j) {
     $('#loadingBox').hide();
     if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
@@ -285,8 +286,12 @@ function loadRuns() {
 function loadLatestSummary() {
   if (!STATE.runs.length) { $('#summarySection, #kpis').hide(); return; }
   req(apiUrl('detail', 'id=' + encodeURIComponent(STATE.runs[0].id))).then(function(j) {
-    if (j.status === 'ok' && j.summary) { renderSummary(j.summary, j.run); }
-  }).catch(function(){});
+    if (j.status === 'ok' && j.summary) { renderSummary(j.summary, j.run); return; }
+    $('#summarySection, #kpis').hide(); STATE.summary = null;
+    if (j.code === 'session_expired' || j.code === 'not_authenticated' || j.code === 'no_right') {
+      showState(j.code, j.message);
+    }
+  }).catch(function(){ $('#summarySection, #kpis').hide(); STATE.summary = null; });
 }
 function openDetail(id) {
   req(apiUrl('detail', 'id=' + encodeURIComponent(id))).then(function(j) {
@@ -312,7 +317,7 @@ function openDetail(id) {
 }
 function deleteRun(r) {
   if (!window.confirm(t('jjv.deleteConfirm', 'Delete this saved run?'))) { return; }
-  req(apiUrl('delete'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: r.id, tproject_id: tproject_id }) })
+  req(apiUrl('delete'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ id: r.id, tproject_id: tproject_id }) })
     .then(function(j) {
       if (j.status !== 'ok') { toast(j.message || t('jjv.errGeneric', 'Delete failed'), true); return; }
       toast(t('jjv.deleted', 'Run deleted'));
