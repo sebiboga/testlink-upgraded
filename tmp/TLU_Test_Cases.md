@@ -50530,3 +50530,30 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - PASS: suite gate `TLU_REQUIRE_SUITE="Issue #2142" bash ai/verify_test_suites.sh`.
 
 **Result:** PASS — fix branch `fix/issue-2142` (Fixes #2142).
+
+## Modernize — Issue #2145: JMeter JTL Viewer (jmeterJtlViewer)
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- Fresh DB fixture `php tmp/fixtures_2145.php` → project `JJV2145` (id 1), plan `JJV Plan` (id 2), build `JJV Build 1` (id 1), case id 4.
+- JTL samples `tmp/jtl_2145.xml` (6 samples, 1 failure) and `tmp/jtl_2145.csv` (4 samples, 1 failure); not-a-JTL file `tmp/jtl_2145_bad.txt`.
+- Screen: `http://localhost:8082/gui/templates/results/jmeterJtlViewer.html?tproject_id=1&tplan_id=2&build_id=1`.
+- Restricted user `norights` (role 3, created by `php tmp/mkuser_norights.php`).
+
+| # | Case | Steps | Expected | Result |
+|---|------|-------|----------|--------|
+| 2145.1 | Init / context | Open the screen as admin. | Project selector lists `JJV2145`; context shows `JJV Plan / JJV Build 1`; upload + saved-runs panels visible. | PASS |
+| 2145.2 | Upload JTL XML | Choose `jtl_2145.xml`, title `XML smoke run`, environment `staging`, plan `JJV Plan`, build `JJV Build 1`, click Analyse. | Toast `JTL analysed`; KPIs 6 samples / 1 error / 16.67% / avg 273.33 / p90 610 / p95 745 / p99 853 / 1.2 req/s / 5556 bytes; Top labels Login 2, Search 2, Checkout 1, Logout 1; Saved runs gains the run. | PASS |
+| 2145.3 | Upload JTL CSV | Choose `jtl_2145.csv`, title `CSV smoke run`, click Analyse. | Toast `JTL analysed`; KPIs 4 samples / 1 error / 25% / avg 225; Top labels Home 3, Checkout 1; second run listed newest-first. | PASS |
+| 2145.4 | View detail modal | Click View on a run. | Modal shows title/file/environment, samples/min/max/median/p90/p95/p99/error/throughput, error breakdown (500 ×1) and raw JTL preview; Close works. | PASS |
+| 2145.5 | Delete run | Click Delete, confirm. | Toast `Run deleted`; row removed; list refreshes. | PASS |
+| 2145.6 | Latest run on load (bug #2146) | Reload the page with a saved run. | KPI strip + "Latest run" bars/top-labels render from the newest saved run without a new upload. | PASS (fixed) |
+| 2145.7 | Invalid file | Upload `jtl_2145_bad.txt`. | HTTP 422 `invalid_jtl`; toast/upload message `Not a JTL file`; existing runs unchanged. | PASS |
+| 2145.8 | Locale switch | Switch to Română. | Title `Vizualizator JMeter JTL`; labels `Proiect de test`, `Analizează un fișier JTL`, `Rulări salvate`, `Vezi`, `Șterge`; no raw `jjv.*` keys. | PASS |
+| 2145.9 | Anonymous | Call `GET /api/jmeterjtl/index.php?action=init&tproject_id=1` without cookies. | HTTP 401. | PASS |
+| 2145.10 | No-right user | Login `norights`, open the screen. | State card `No permission / no_right`; upload form hidden; API gives HTTP 403. | PASS |
+| 2145.11 | API contract | Same-origin fetch matrix. | init/runs 200; detail id 0 → 400, unknown → 404; unknown GET/POST action → 400; upload without file → 400; delete unknown → 404; PUT → 405; unknown project as admin → 404. | PASS |
+| 2145.12 | Reports wiring | Code + runtime check. | `cfg/reports.cfg.php` `jmeter_jtl_viewer`, `api/aside` `link_report_jmeter_jtl_viewer`, `$actions->jmeterJtlViewer` all map to the modern screen + BFF. | PASS (code-verified; ASIDE mapping present) |
+| 2145.13 | i18n + Event Viewer | Run coverage gate; inspect `events`. | `ai/verify_i18n_coverage.sh` 9/9 PASS (0 missing); `events` held only `log_level=16` AUDIT login rows, 0 Error/Warning; console clean except deliberate negative HTTP codes. | PASS |
+
+**Result:** PASS — BFF/screen/i18n/wiring from commits `4cf79e8e4` + `ba7f8b40d`; defect **#2146** found and fixed in `c45ed419e`. Docs/wiki/screenshots/ledger/CHANGELOG close out #2145.
