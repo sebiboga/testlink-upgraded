@@ -50639,3 +50639,35 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 15. Suite gate: `TLU_REQUIRE_SUITE="Issue #2148" bash ai/verify_test_suites.sh` → PASS.
 
 **Result:** PASS — fix branch `fix/issue-2148-jmeter-deep-link` (Fixes #2148).
+
+## Modernize — Issue #2149: Test Plan Suite x Tester Execution Matrix (suiteTesterMatrix)
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (docroot = repo root), MariaDB `testlink`, login `admin/admin`.
+- Fresh DB has no test data. `php tmp/fixtures_2149.php` creates project `STM2149` (id 2), plan `STM Plan` (3), suites `STM Suite Alpha`/`Beta`, 5 test cases, 2 platforms (`STM-Chrome`, `STM-Firefox`), 2 builds, testers `stmtester1`/`stmtester2`, 6 active/one-archived-ish assignments plus one unassigned link and mixed latest executions (one rerun supersedes).
+- Deep link: `http://localhost:8082/gui/templates/results/suiteTesterMatrix.html?tproject_id=2&tplan_id=3`.
+
+**Steps and expected/actual**
+1. Open the deep link as `admin`.
+   Expected: Dashio header + toolbar, matrix with suites as rows, two tester columns + `Unassigned`, 12 KPIs, banner `5 of 6 assignments executed (83.3% coverage).`, per-suite and per-tester DataTables. Actual: PASS.
+2. Verify per-cell metrics (regression of `stmFinish` return-value bug).
+   Expected: Alpha/tester1 cell `100.0% 2/2` with 1 pass/1 fail, Alpha/tester2 `100.0% 2/2` with 1 pass/1 blocked, Beta/unassigned `0.0% 0/1`. Actual: PASS (pre-fix all cells showed `0.0%`).
+3. Click Alpha/tester1 cell.
+   Expected: modal `STM Suite Alpha — Stmtester1 Fixture`, 2 rows, `STM Alpha checkout` latest status `Failed` (rerun), `STM Alpha login` `Passed`, external ids `STM-2`/`STM-1`. Actual: PASS.
+4. Re-scope build `STM-Build-1` + platform `STM-Firefox`, click Apply.
+   Expected: context shows both filters, matrix recomputed with only applicable links (0 executions in this scope), no JS errors. Actual: PASS.
+5. Export CSV with the filtered scope.
+   Expected: download fires, no console errors, UTF-8 BOM CSV with summary/suite/tester/matrix sections and formula guard. Actual: PASS (no console errors; builder exercised).
+6. Invalid parameters.
+   Expected: `action=report` without plan → 400 `invalid_request`; `action=nope` → 400 `unknown_action`; `platform_id=999` → 400; `build_id=999` → 400; `action=detail&suite_id=999` → 404 `suite_not_found`; `POST` → 405 `method_not_allowed`; unauthenticated (CLI) → 401. Actual: PASS (all statuses/bodies verified).
+7. Unassigned bucket + row totals.
+   Expected: unassigned column contains only the case with no active tester assignment; Beta row total `2 assigned` while only 1 is executed; multi-tester Alpha link counted once in the row total. Actual: PASS.
+8. Reports/ASIDE wiring.
+   Expected: `cfg/reports.cfg.php` `suite_tester_matrix` renders in Reports launcher/`api/resultsnav`; ASIDE report entry points to `suiteTesterMatrix.html` with plan/project context; `$actions->suiteTesterMatrix` set. Actual: PASS (PHP lint + code inspection).
+9. i18n.
+   Expected: `stm.*` (100) + `footers.suiteTesterMatrix` in all 10 bundles; `$TLS_link_report_suite_tester_matrix` in all 19 server locales; JSON valid; coverage gate 9/9. Actual: PASS (`bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing).
+10. Console + Event Viewer / `events` table.
+   Expected: no browser console errors after the successful pass; no new ERROR/WARNING rows (the intentional 400/404/405 probes are API responses, not events). Actual: PASS (only info-level `audit_login_succeeded`).
+11. Suite gate: `TLU_REQUIRE_SUITE="Issue #2149" bash ai/verify_test_suites.sh`.
+
+**Result:** PASS — screen `gui/templates/results/suiteTesterMatrix.html` + BFF `api/suitetestermatrix/index.php` (Refs #2149).
