@@ -610,7 +610,7 @@ function renderMatrix(data) {
         suite: s.name, tester: label, executed: c.executed, assigned: c.assigned,
         passRate: (parseFloat(c.pass_rate) || 0).toFixed(1)
       });
-      body += '<td><div class="cell ' + cellClass(c) + '" data-u="' + b.id + '" data-s="' + s.id
+      body += '<td><div class="cell ' + cellClass(c) + '" data-u="' + esc(String(b.id)) + '" data-s="' + esc(String(s.id))
         + '" title="' + esc(title) + '">'
         + '<div class="cell-top"><span class="cell-cov">' + pct(c.coverage) + '</span>'
         + '<span class="cell-frac">' + c.executed + '/' + c.assigned + '</span></div>'

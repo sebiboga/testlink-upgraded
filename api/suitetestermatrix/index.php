@@ -342,6 +342,16 @@ if ($action === 'init') {
         );
     }
 
+    if ($requestedPlanId > 0) {
+        $planBelongs = false;
+        foreach ($plans as $p) {
+            if (intval($p['id']) === $requestedPlanId) { $planBelongs = true; break; }
+        }
+        if (!$planBelongs) {
+            stmFail(404, 'tplan_not_found', 'Test plan not found');
+        }
+    }
+
     $platformName = array();
     foreach ((array)$db->get_recordset(
         "SELECT id, name FROM {$tbl['platforms']} WHERE testproject_id = " . $tpid .
@@ -402,15 +412,15 @@ if ($owningProjectId <= 0) {
     stmFail(404, 'tplan_not_found', 'Test plan not found');
 }
 
+if ($assertedProjectId > 0 && $assertedProjectId !== $owningProjectId) {
+    stmFail(404, 'tplan_not_found', 'Test plan not found');
+}
+
 if (!$user->hasRight($db, 'testplan_metrics', $owningProjectId, $requestedPlanId, true)) {
     tLog('BFF suitetestermatrix: user ' . intval($userId) .
          ' has no testplan_metrics right on tproject ' . $owningProjectId .
          ' (tplan ' . $requestedPlanId . ')', 'AUDIT');
     stmFail(403, 'no_right', 'testplan_metrics right required');
-}
-
-if ($assertedProjectId > 0 && $assertedProjectId !== $owningProjectId) {
-    stmFail(404, 'project_mismatch', 'Test plan belongs to another test project');
 }
 
 $planName = testplan::getName($db, $requestedPlanId);
