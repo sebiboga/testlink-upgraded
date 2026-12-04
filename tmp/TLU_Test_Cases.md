@@ -50565,3 +50565,24 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - PASS: `loadRuns()` no longer leaves `#emptyBox` visible after a successful reload; `loadLatestSummary()` hides the panels and routes auth/rights failures to `showState()` instead of swallowing them; delete sends `X-Requested-With`.
 - PASS: `events` table still only `log_level=16` AUDIT rows (0 Error/Warning).
 - Filed follow-ups: #2147 (stale async responses on project switch/refresh) and #2148 (runs/latest-run ignore the addressed plan/build deep link).
+
+## Regression — Issue #2112: Roles & Responsibilities authored notes
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), DB `testlink` on `127.0.0.1:3306` (`testlink/testlink`), login `admin/admin`.
+- Fresh DB had no projects; fixture project `Issue2112` / `I2112`, id=1, created via `POST /api/projects/index.php?action=create` (HTTP 200).
+- Screen: `http://localhost:8082/gui/templates/strategy/roles.html?tproject_id=1`; report: `http://localhost:8082/gui/templates/results/strategyReport.html?tproject_id=1`.
+
+| # | Case | Steps | Expected | Result |
+|---|------|-------|----------|--------|
+| 2112.1 | Repro (pre-fix) | `GET /api/strategychapter/index.php?action=init&tproject_id=1&chapter=roles`; `grep -c '<textarea' gui/templates/strategy/roles.html`. | Pre-fix: HTTP 400 `bad_chapter`; textarea count 0. | PASS (reproduced) |
+| 2112.2 | BFF allow-list | Same GET; then `POST ?action=save {"chapter":"roles","text":"QA lead owns sign-off.\nDev leads fix defects."}`. | 200 init with empty `chapter.text`; save 200 `{"chapter":"roles",...}`; reload returns the text verbatim with newline, `author:"admin"`, `update_ts` set. | PASS |
+| 2112.3 | Editor renders | Open the roles screen as admin. | Static QA/Other-roles cards remain; "Project-specific notes" editor shows the persisted text, author/timestamp meta, enabled textarea and Save button; back link carries `?tproject_id=1`. | PASS |
+| 2112.4 | Save via UI | Edit text to 3 lines, click Save. | Status `Notes saved.`; meta `Updated: ... by admin`; textarea keeps the 3 lines (no premature status reset). | PASS |
+| 2112.5 | Reload persistence | Reload the page. | Textarea shows the 3 saved lines, enabled; meta shows the author/timestamp. | PASS |
+| 2112.6 | Report aggregation | Open the strategy report for project 1. | Panel "11. Authored chapter notes" lists **Roles & Responsibilities** (translated `ts.chapterRoles`, no raw key) + author/updated + the authored text; API `?tproject_id=1` `chapters[]` contains the `roles` row. | PASS |
+| 2112.7 | Sibling regression | Init `chapter=environments`; init `chapter=bogus`; `?action=list`. | environments 200; bogus still 400 `bad_chapter`; list includes `roles`. | PASS |
+| 2112.8 | i18n gates | `python3 -m json.tool` all 10 bundles; `bash ai/verify_i18n_coverage.sh`. | All bundles valid; coverage gate 9/9 PASS (14651 keys each, 0 missing). | PASS |
+| 2112.9 | Event Viewer | Inspect `events` for `log_level IN ('ERROR','WARNING')`; confirm AUDIT `STRATEGY_CHAPTER_SAVE` rows. | 0 Error/Warning; saves logged as AUDIT. | PASS |
+
+**Result:** PASS — fix branch `fix/issue-2112` (Fixes #2112).
