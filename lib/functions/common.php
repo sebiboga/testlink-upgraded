@@ -2830,6 +2830,12 @@ function getActions(&$gui,$baseURL) {
   $actions->suiteTesterMatrix =
     "/gui/templates/results/suiteTesterMatrix.html?{$ctx}";
 
+  // Refs #2152: Cross-Tester Result Consistency (net-new report).
+  // Each tester's latest result per assigned test case; divergent /
+  // consistent / single-tester / never-run verdicts.
+  $actions->testerConsistency =
+    "/gui/templates/results/testerConsistency.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

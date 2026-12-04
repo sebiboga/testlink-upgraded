@@ -966,6 +966,16 @@ $tlCfg->reports_list['suite_tester_matrix'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2152: Test Plan Cross-Tester Result Consistency (net-new). Per
+// assigned (test-case version, platform) row, each tester's latest result is
+// compared: consistent_* / divergent / single_tester / never_run.
+$tlCfg->reports_list['tester_consistency'] = array(
+	'title' => 'link_report_tester_consistency',
+	'url' => 'gui/templates/results/testerConsistency.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2047: Requirement Traceability Gaps (net-new). Open, stale and
 // missing requirement-to-test-case links in one test project.
 $tlCfg->reports_list['requirement_traceability_gaps'] = array(

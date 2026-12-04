@@ -413,6 +413,11 @@ if ($tplan_id > 0) {
                 // execution coverage and results in each cell.
                 $hrefR = '/gui/templates/results/suiteTesterMatrix.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_tester_consistency') {
+                // Refs #2152: cross-tester agreement of the plan's latest
+                // execution results (divergent / consistent / single tester).
+                $hrefR = '/gui/templates/results/testerConsistency.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).

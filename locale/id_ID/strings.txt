@@ -3005,3 +3005,4 @@ $TLS_link_report_result_streak = "Rangkaian Hasil Eksekusi"; // Execution result
 $TLS_link_report_execution_heatmap = "Execution Heatmap"; // Execution heatmap report (Refs #2144)
 $TLS_link_report_jmeter_jtl_viewer = "JMeter JTL Viewer"; // Refs #2145
 $TLS_link_report_suite_tester_matrix = "Suite x Tester Matrix"; // Suite x tester execution matrix report (Refs #2149)
+$TLS_link_report_tester_consistency = "Tester Result Consistency"; // Cross-tester result consistency report (Refs #2152)
