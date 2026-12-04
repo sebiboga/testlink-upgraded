@@ -50565,3 +50565,28 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - PASS: `loadRuns()` no longer leaves `#emptyBox` visible after a successful reload; `loadLatestSummary()` hides the panels and routes auth/rights failures to `showState()` instead of swallowing them; delete sends `X-Requested-With`.
 - PASS: `events` table still only `log_level=16` AUDIT rows (0 Error/Warning).
 - Filed follow-ups: #2147 (stale async responses on project switch/refresh) and #2148 (runs/latest-run ignore the addressed plan/build deep link).
+
+## Task — Issue #1159: execTest "move to previous" navigation (move2previous)
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), MariaDB `testlink` fresh import, login `admin/admin`.
+- Fixture `mysql ... testlink < tmp/fixtures_1126.sql` → project `PATC Project` (id 1000), plan `Demo Plan` (id 2000), suite `Suite A`, test cases `PATC-LC1` (id 30011) and `PATC-LC2` (id 30021), both linked to plan 2000.
+- Extra setup: `INSERT INTO builds (id,testproject_id,name,active,is_open,author_id) VALUES (5000,1000,'Build 1',1,1,1); UPDATE users SET default_testproject_id=1000 WHERE id=1;`
+- Config default `exec_cfg->exec_mode->save_and_move = 'unlimited'`.
+
+**Steps and expected/actual**
+1. Open `gui/templates/execute/execTest.html?tplan_id=2000&tproject_id=1000`, click `PATC-1`.
+   Expected: execution form shows a `Previous` button (`fa-arrow-left`) next to `Next`. PASS (a11y snapshot: button `Previous` uid 3_28; `grep` confirms `moveToPrevious` @execTest.html:1194, button @1703).
+2. Click `Previous` while `PATC-1` (first item) is open.
+   Expected: unlimited mode wraps cyclically to the last visible item `PATC-2`. PASS (form title changed PATC-LC1 → PATC-LC2).
+3. Click `Previous` again while `PATC-2` is open.
+   Expected: opens the direct predecessor `PATC-1`. PASS (form title changed PATC-LC2 → PATC-LC1).
+4. Click `Next` from `PATC-1`.
+   Expected: forward navigation still works (`PATC-2`), proving both directions coexist. PASS.
+5. Console + Event Viewer / `events` table after the run.
+   Expected: no browser console errors/warnings; no new ERROR/WARNING event rows. PASS (console empty; only the audit_login_succeeded info row).
+6. i18n gates: `python3 -m json.tool` on all 10 bundles + `bash ai/verify_i18n_coverage.sh`.
+   Expected: `exe.moveToPrevious` and `exe.noPrevCase` present in all bundles, 9/9 compared bundles pass. PASS (14651 keys, 0 missing).
+7. Suite gate: `TLU_REQUIRE_SUITE="Issue #1159" bash ai/verify_test_suites.sh`.
+
+**Result:** PASS — backward navigation implemented on `task/issue-1159` (Refs #1159).
