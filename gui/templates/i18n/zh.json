@@ -9426,6 +9426,8 @@
   "ts.chapterEnvDesc": "测试所需的硬件和软件配置、操作系统补丁级别和数据要求。",
   "ts.envNotesHint": "记录您的项目用于测试的环境。",
   "ts.envNotesLabel": "测试环境备注",
+  "ts.rolesNotesHint": "记录您的项目所应用的职责分工。",
+  "ts.rolesNotesLabel": "角色与职责备注",
   "ts.chapterExit": "退出标准",
   "ts.chapterExitDesc": "在测试被认为完成之前必须满足的条件。",
   "ts.chapterIntro": "引言与背景",

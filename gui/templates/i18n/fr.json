@@ -9426,6 +9426,8 @@
   "ts.chapterEnvDesc": "Configurations matérielles et logicielles, niveaux de correctifs OS et exigences de données pour le test.",
   "ts.envNotesHint": "Indiquez les environnements utilisés par votre projet pour les tests.",
   "ts.envNotesLabel": "Notes sur les environnements de test",
+  "ts.rolesNotesHint": "Indiquez les rôles et responsabilités appliqués par votre projet.",
+  "ts.rolesNotesLabel": "Notes sur les rôles et responsabilités",
   "ts.chapterExit": "Critères de Sortie",
   "ts.chapterExitDesc": "Les conditions qui doivent être satisfaites avant que le test soit considéré comme terminé.",
   "ts.chapterIntro": "Introduction & Contexte",
