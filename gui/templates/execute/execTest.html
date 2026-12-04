@@ -1439,14 +1439,17 @@ function loadLinkedBugs(tcaseId) {
     }
   }
 
-  $.get(API + '?action=tcLinkedBugs&tplan_id=' + ctx.tplanId
+  $.ajax({
+    url: API + '?action=tcLinkedBugs&tplan_id=' + ctx.tplanId
       + '&tproject_id=' + ctx.tprojectId
       + '&tcase_id=' + tcaseId
       + '&tcversion_id=' + (current.version ? current.version.id : 0)
-      + '&build_id=' + curBuildId() + '&platform_id=' + curPlatformId())
-    .timeout(30000)
+      + '&build_id=' + curBuildId() + '&platform_id=' + curPlatformId(),
+    timeout: 30000
+  })
     .done(function (r) {
-      if (r.status !== 'ok' || !current.tcase || current.tcase.id !== tcaseId) {
+      if (r.status !== 'ok' || !current.tcase
+          || String(current.tcase.id) !== String(tcaseId)) {
         return;
       }
       current.linked_bugs = r.linked_bugs || [];

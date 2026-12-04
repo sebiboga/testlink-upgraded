@@ -526,7 +526,33 @@ function execTestEnrichLinkedBugs($linkedBugs, $enrichWith) {
         $statusColor = array('closed' => '#5cb85c', 'open' => '#e6605e');
         foreach ($linkedBugs as &$lb) {
             try {
-                $issue = $enrichWith->getIssue($lb['id']);
+                $issue = null;
+                if (method_exists($enrichWith, 'getIssue')) {
+                    $issue = $enrichWith->getIssue($lb['id']);
+                } else {
+                    // Legacy-style interfaces (e.g. the type-24
+                    // mantisrestInterface double) expose the generic getters
+                    // but not getIssue(). Build an issue-shaped object so the
+                    // card still shows title/status instead of fatally killing
+                    // the whole enrichment request (#2150).
+                    $summary = $enrichWith->getIssueSummary($lb['id']);
+                    if ($summary !== null && $summary !== false && $summary !== '') {
+                        $status = $enrichWith->getIssueStatusVerbose($lb['id']);
+                        $issue = (object) array(
+                            'title' => (string)$summary,
+                            'summary' => (string)$summary,
+                            'state' => ($status === false || $status === null)
+                                ? '' : (string)$status,
+                        );
+                        if (empty($lb['url'])
+                            && method_exists($enrichWith, 'buildViewBugLink')) {
+                            $lnk = $enrichWith->buildViewBugLink($lb['id']);
+                            if (is_string($lnk) && preg_match('#^https?://#i', $lnk)) {
+                                $lb['url'] = $lnk;
+                            }
+                        }
+                    }
+                }
                 if (is_object($issue)) {
                     $lb['unavailable'] = false;
                     if (!empty($issue->url)) { $lb['url'] = (string)$issue->url; }
@@ -546,8 +572,9 @@ function execTestEnrichLinkedBugs($linkedBugs, $enrichWith) {
                     // issue deleted / no longer reachable on the tracker
                     $lb['unavailable'] = true;
                 }
-            } catch (Exception $e) {
-                // tracker transient failure - keep id/url only
+            } catch (\Throwable $e) {
+                // tracker transient/fatal failure (incl. a getter that
+                // delegates to a missing getIssue) - keep id/url only
                 $lb['unavailable'] = true;
             }
         }
@@ -1481,7 +1508,7 @@ $linkedBugs[$bid] = [
     // fills the Linked Bugs card asynchronously via ?action=tcLinkedBugs.
     // (?enrich=1 keeps the old all-in-one behaviour for other callers.)
     $linkedBugs = execTestEnrichLinkedBugs(
-        $linkedBugs, $enrichNow ? $useITS : null);
+        $linkedBugs, $enrichNow ? $its : null);
 
     out([
         'status' => 'ok',
