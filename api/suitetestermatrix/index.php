@@ -232,7 +232,8 @@ function stmPlanPlatformIds($db, $tbl, $planId, $platformName)
             $ids[$pid] = true;
         }
     }
-    sort($ids = array_map('intval', array_keys($ids)), SORT_NUMERIC);
+    $ids = array_map('intval', array_keys($ids));
+    sort($ids, SORT_NUMERIC);
     return $ids;
 }
 
@@ -360,7 +361,7 @@ if ($action === 'init') {
     $builds = array();
     foreach ((array)$db->get_recordset(
         "SELECT b.id AS id, b.name AS name, b.active AS active, b.is_open AS is_open " .
-        "FROM {$tbl['builds']} b WHERE b.testplan_id = " . intval($requestedPlanId) .
+        "FROM {$tbl['builds']} b WHERE b.testproject_id = " . intval($tpid) .
         " ORDER BY b.name ASC, b.id ASC") as $r) {
         $builds[] = array(
             'id' => intval($r['id']),
@@ -446,7 +447,7 @@ foreach ($allPlatformIds as $pid) {
 $buildMeta = array();
 foreach ((array)$db->get_recordset(
     "SELECT b.id, b.name, b.active, b.is_open FROM {$tbl['builds']} b " .
-    "WHERE b.testplan_id = " . $requestedPlanId . " ORDER BY b.name, b.id") as $r) {
+    "WHERE b.testproject_id = " . $owningProjectId . " ORDER BY b.name, b.id") as $r) {
     $buildMeta[intval($r['id'])] = array(
         'id' => intval($r['id']),
         'name' => stmDecode($r['name']),
@@ -455,7 +456,7 @@ foreach ((array)$db->get_recordset(
     );
 }
 if ($buildFilterId > 0 && !isset($buildMeta[$buildFilterId])) {
-    stmFail(400, 'invalid_request', 'build_id does not belong to this test plan');
+    stmFail(400, 'invalid_request', 'build_id does not belong to this test project');
 }
 
 // ---------------------------------------------------------------------------
@@ -464,11 +465,12 @@ if ($buildFilterId > 0 && !isset($buildMeta[$buildFilterId])) {
 $assignSql =
     "SELECT tpt.id AS link_id, tpt.tcversion_id AS tcversion_id, " .
     "tpt.platform_id AS assign_platform, tc.tc_external_id AS external_id, " .
-    "tc.parent_id AS tcase_id, tcase.parent_id AS suite_id, " .
+    "tcvnh.parent_id AS tcase_id, tcase.parent_id AS suite_id, " .
     "tcase.name AS tcase_name " .
     "FROM {$tbl['testplan_tcversions']} tpt " .
     "JOIN {$tbl['tcversions']} tc ON tc.id = tpt.tcversion_id " .
-    "JOIN {$tbl['nodes_hierarchy']} tcase ON tcase.id = tc.parent_id " .
+    "JOIN {$tbl['nodes_hierarchy']} tcvnh ON tcvnh.id = tc.id AND tcvnh.node_type_id = 4 " .
+    "JOIN {$tbl['nodes_hierarchy']} tcase ON tcase.id = tcvnh.parent_id " .
     "WHERE tpt.testplan_id = " . $requestedPlanId;
 $links = array();   // link_id => link
 $suiteIds = array();
@@ -794,7 +796,7 @@ foreach ($suiteIds as $sid) {
                 $counts['not_run']++;
             }
         }
-        stmFinish($counts);
+        $counts = stmFinish($counts);
         $counts['suite_id'] = $sid;
         $counts['user_id'] = $tr['id'];
         $cells[] = $counts;
