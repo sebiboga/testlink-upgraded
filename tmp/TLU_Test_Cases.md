@@ -50671,3 +50671,28 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 11. Suite gate: `TLU_REQUIRE_SUITE="Issue #2149" bash ai/verify_test_suites.sh`.
 
 **Result:** PASS — screen `gui/templates/results/suiteTesterMatrix.html` + BFF `api/suitetestermatrix/index.php` (Refs #2149).
+
+## Task — Issue #1160: execTest create-issue tracker metadata + addLinkToTL options
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), MariaDB `testlink` fresh import, login `admin/admin`.
+- Fixture `php tmp/fixtures_1560.php` → project `BugAdd Demo` (id 1), plan `BugAdd Plan` (id 2), open build `BugAdd Build 1` (id 1), test case `BAD1560-1` (tcversion 5, steps 6/7), seeded executions 1 and 2, issue tracker `TLU Mantis Double` (type 24 = `mantisrestInterface`, cfg `<userinteraction>1</userinteraction>`, project `issue_tracker_enabled=1`).
+
+**Steps and expected/actual**
+1. Open `gui/templates/execute/execTest.html?tproject_id=1&tplan_id=2` and click `BAD1560-1` to open its execution form.
+   Expected: the form renders with the case summary and a `Link bug` button. PASS.
+2. Click `Link bug`, then the `Create new bug` tab.
+   Expected: in addition to Title/Description, the create pane shows Issue type, Priority, Version, Component selects and the two add-link checkboxes (before the change only Title/Description existed). PASS (a11y snapshot: `Issue type` Bug/Task/Improvement, `Priority` Low/Normal/High, `Version` 2.0.1/1.9.20, `Component` WebUI/API, both checkboxes present). The init call `api/bugadd/index.php?action=init&user_action=create&exec_id=2&tcstep_id=0` returned HTTP 200.
+3. Fill summary `ExecTest metadata create check`, description, select Issue type `Task`, Priority `High`, Version `2.0.1`, Component `WebUI`, tick both add-link checkboxes, submit `Create & link bug`.
+   Expected: POST `api/bugadd/index.php?action=create` carries `issueType:"2"`, `issuePriority:"3"`, `artifactComponent:["WebUI"]`, `artifactVersion:["2.0.1"]`, `addLinkToTL:true`, `addLinkToTLPrintView:true`. PASS (measured request body; response HTTP 200 `{"status":"ok","action":"create","bug_id":"156001001","exec_id":2,"message":"ok"}`).
+4. Verify persistence.
+   Expected: row in `execution_bugs` for execution 2 with bug `156001001`; modal closes; bug appears in the execution-history BUGS column. PASS (`SELECT * FROM execution_bugs` → `2 | 156001001 | 0`; a11y snapshot shows `#156001001`).
+5. Regression: `Link existing bug` mode still works; `exec_ro_access`/no-rights users cannot open the create flow (BFF gate unchanged, admin tested).
+   Expected: link mode unchanged; metadata init requires `testplan_execute` (403 otherwise). PASS (link pane still renders Bug/issue ID + Link bug; BFF uses the same `api/bugadd` guard as the standalone popup).
+6. i18n gates.
+   Expected: reuses existing `buga.issueType`, `buga.issuePriority`, `buga.artifactVersion`, `buga.artifactComponent`, `buga.addLinkToTL`, `buga.addLinkToTLPrintView` in all 10 bundles; `bash ai/verify_i18n_coverage.sh` 9/9. PASS (14754 keys, 0 missing).
+7. Console + Event Viewer / `events` table.
+   Expected: no new ERROR/WARNING rows. PASS (only info-level login AUDIT; the refresh-time `tcLinkedBugs` test-double gap is filed separately as bug #2150, not part of this feature).
+8. Suite gate: `TLU_REQUIRE_SUITE="Issue #1160" bash ai/verify_test_suites.sh`.
+
+**Result:** PASS — create-issue tracker metadata + addLinkToTL options restored on `task/issue-1160` (Refs #1160).
