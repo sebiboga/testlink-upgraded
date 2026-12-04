@@ -50739,3 +50739,28 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 8. Browser `execTest.html?tproject_id=1&tplan_id=2`, click `BAD1560-1`, inspect Network: `action=tcLinkedBugs` returns HTTP 200 — but console showed `Uncaught TypeError: $.get(...).timeout is not a function` (jQuery 3 removed `.timeout()`), so `.done()` never ran.
 9. After replacing `.timeout(30000)` with `$.ajax({url, timeout:30000})`: request 200 but card still stuck because the `.done()` guard compared numeric `current.tcase.id` (4) to the tree's string `tcaseId` ("4") with `!==`; changed to `String(...) !== String(...)`.
 10. Re-test: `Linked bugs` card renders the DataTables table — link `#156001001` → `https://issuetracker.example.org/view.php?id=156001001`, title `Issue 156001001`, status `new`; no console TypeError; screenshot `docs/screenshots/issue-2150-exectest-linkedbug-enriched.png`. PASS.
+
+## Regression — Issue #2152: Test Plan Cross-Tester Result Consistency (testerConsistency)
+
+**Precondition:** fresh TestLink DB; `php tmp/fixtures_2152.php` → project `TSC2152` (tproject 1, plan 2) with one suite, six cases, platforms `TSC Platform A/B`, builds `TSC Build 1/2`, testers `tsc_tester_a`/`tsc_tester_b`, 13 executions; logged in `admin/admin` (session cookie or browser).
+
+**API / BFF checks:**
+1. `GET /api/testerconsistency/index.php?action=init&tplan_id=2&tproject_id=1` → 200 with plan `TSC Plan`, project `TSC2152`, builds 1–2 and platforms A–B in `filters`.
+2. `GET ?action=report&tplan_id=2&tproject_id=1&build_id=0&platform_id=0&verdict=all` → 200; `summary.assigned=6`, `executed=6`, `multi_tester_cases=5`, `divergent_cases=1`, `consistent_cases=4`, `single_tester_cases=1`, `executions=13`; one divergent row (`TSC-2`) and five non-divergent rows.
+3. `GET ?action=report&...&verdict=divergent` → only the divergent row is returned.
+4. `GET ?action=report&...&platform_id=<TSC Platform B>` → 3 rows, all Platform B.
+5. `GET ?action=detail&tplan_id=2&tproject_id=1&tcversion_id=<TSC-2 version>&platform_id=<Platform A>` → 200 with three per-tester latest results and an execution history where each row carries a readable `tester_name` (no raw `#id`).
+6. `GET ?action=csv&tplan_id=2&tproject_id=1&verdict=divergent` → `text/csv`, UTF-8 BOM, `;` headers, one quoted divergent row.
+7. Anonymous → 401 `not_authenticated`; `tsc_norights` (role 3, no `testplan_metrics`) → 200 body `no_right`; unknown plan → 404 `tplan_not_found`; POST → 405 `method_not_allowed`.
+
+**Browser checks:**
+8. Open `gui/templates/results/testerConsistency.html?tproject_id=1&tplan_id=2`; KPI strip (6 assigned / 6 executed / 5 multi-tester / 1 divergent / 4 consistent / 1 single / 3 testers / 13 executions / 53.8% pass / 20% divergence / 80% agreement / 0 never-run) and divergent banner render.
+9. Select verdict `Divergent` → table shows 1 row; select platform `TSC Platform B` → 3 rows and the banner switches to the agreement state.
+10. Click `TSC-2` → modal lists Alice=passed, Bob=failed, Administrator=failed; execution history shows tester names, builds, platforms, timestamps and notes; close modal.
+11. Switch locale to `Română` (`?locale=ro`) → title, KPIs, table headers, verdicts and state text are translated.
+12. Click `Export CSV` → downloaded file has localized headers, BOM and quoted `tester_results`.
+13. Deep-link with no `tplan_id` and with an invalid plan renders the localized error card (no JS exception); console otherwise clean.
+
+**Expected:** per-assignment latest-result comparison, plan verdict `divergent`, filters re-scope the table only, modal shows per-tester evidence + named history, CSV guarded, rights/error contract 400/401/403/404/405, Event Viewer clean.
+
+**Actual result (2026-12-04):** PASS — all KPI values and verdicts matched the fixture; divergent and platform filters narrowed to 1 / 3 rows; modal showed named per-tester results and history after the fix; RO locale fully translated; CSV valid; anonymous 401, no-right denial, unknown-plan 404 and POST 405 as expected; `events` table had 0 Error/Warning rows; i18n gate 9/9.
