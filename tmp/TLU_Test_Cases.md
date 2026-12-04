@@ -50610,3 +50610,32 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 7. Suite gate: `TLU_REQUIRE_SUITE="Issue #1159" bash ai/verify_test_suites.sh`.
 
 **Result:** PASS — backward navigation implemented on `task/issue-1159` (Refs #1159).
+
+## Regression — Issue #2148: JMeter JTL Viewer ignores plan/build deep link
+
+**Preconditions**
+- TestLink 2.0.1 at `http://localhost:8082` (PHP built-in server, docroot = repo root), MariaDB `testlink` fresh import, login `admin/admin`.
+- Fresh DB has 0 projects. Fixtures inserted directly (the API creates `tc_jmeter_runs` on first write):
+  project 1 `JJV Project`; plans 2 `JJV Plan A`, 3 `JJV Plan B`; builds 1 `JJV Build 1`, 2 `JJV Build 2`;
+  project 2 `JJV Project 2`, plan 5 `JJV Plan C`, build 3 `JJV Build 3`.
+  Runs: #1 project1/plan2/build1 100 samples avg111 (old), #3 project1/plan2/build2 150 samples (newer), #2 project1/plan3/build2 200 samples, #4 project2/plan5/build3 50 samples.
+- Deep link under test: `http://localhost:8082/gui/templates/results/jmeterJtlViewer.html?tproject_id=1&tplan_id=2&build_id=1`.
+
+**Steps and expected/actual**
+1. Pre-fix repro: open the deep link. Expected before fix: toolbar `JJV Plan A / JJV Build 1`, but Saved runs lists run#2 and run#3 too and KPI `Samples=200` (run#2). Actual PRE-FIX: exactly that — confirmed via DOM + network (`?action=runs&tproject_id=1` no plan/build; `detail&id=2`). PASS (reproduced).
+2. Post-fix both filters: open the deep link. Expected: only run#1; KPI samples=100/avg=111; network `runs…&tplan_id=2&build_id=1`, `detail&id=1`; upload selects preselected Plan A/Build 1. Actual: PASS.
+3. Plan only `?tproject_id=1&tplan_id=2`: Expected runs #3,#1, KPI 150, ctx `Plan A / -`. Actual PASS.
+4. Build only `?tproject_id=1&build_id=2`: Expected runs #3,#2, KPI 150, ctx `- / Build 2`. Actual PASS.
+5. No filter `?tproject_id=1`: Expected project-wide #3,#2,#1, KPI 150, ctx `- / -`. Actual PASS.
+6. Stale ids `?tproject_id=1&tplan_id=5&build_id=3` (belong to project 2): Expected ids ignored → project-wide list, no false empty result. Actual PASS.
+7. Negative ids `?tplan_id=-1&build_id=-2`: Expected normalised to none, project-wide, ctx `- / -`. Actual PASS.
+8. Other project `?tproject_id=2&tplan_id=5&build_id=3`: Expected only run#4, KPI 50, ctx `Plan C / Build 3`. Actual PASS.
+9. Refresh button: click `#btnRefresh` while filtered. Expected filter and KPI retained. Actual PASS.
+10. Delete while filtered: delete a temporary plan2/build1 run. Expected it disappears, filter/ctx retained, KPI falls back to run#1. Actual PASS.
+11. Upload with preselected context: choose a CSV JTL, title `Deep Link Upload`, submit. Expected run saved to plan2/build1, appears first in filtered list, becomes Latest run. Actual PASS.
+12. Upload with changed context: change select to `JJV Plan B` then upload. Expected uploaded run visible, context switches to Plan B / Build 1. Actual PASS.
+13. Project switch: from project1 plan2/build1 change `#projectSel` to project 2. Expected filter cleared (ctx `- / -`), project2 runs only. Actual PASS.
+14. Console + Event Viewer: Expected no browser console errors; `events` has no new Error/Warning. Actual PASS (console empty; only info-level `audit_login_succeeded` rows).
+15. Suite gate: `TLU_REQUIRE_SUITE="Issue #2148" bash ai/verify_test_suites.sh` → PASS.
+
+**Result:** PASS — fix branch `fix/issue-2148-jmeter-deep-link` (Fixes #2148).
