@@ -50715,3 +50715,27 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 **Expected:** Editor loads/saves per project; report aggregates tools notes under translated title; read-only users cannot save; guards unchanged; Event Viewer clean.
 
 **Actual result (2026-12-04):** PASS — save/reload persisted, report panel 11 showed "Testing Tools & Automation" with the saved text, read-only controls disabled (POST 403 `no_right`), all guard codes as expected, only audit rows in `events` (`log_level=16`), i18n gate 9/9.
+
+## Regression — Issue #2150: execTest tcLinkedBugs 500 on type-24 mantisrestInterface (undefined getIssue)
+
+**Precondition:** fresh TestLink DB; `php tmp/fixtures_1560.php` → project `BugAdd Demo` (tproject 1, tracker 1 type 24 `mantisrestInterface`, plan 2, build 1, tcase 4/tcversion 5, executions 1+2); logged in `admin/admin` (curl cookie jar or browser).
+
+**Pre-fix repro (measured):** insert/link bug `156001001` to execution 2, then `GET /api/execute/index.php?action=tcLinkedBugs&tplan_id=2&tcase_id=4&tcversion_id=5&build_id=1&platform_id=0` → **HTTP 500 empty body**; `tmp/php_server.log`: `Uncaught Error: Call to undefined method mantisrestInterface::getIssue() in api/execute/index.php:529`.
+
+**Steps (post-fix):**
+1. `POST ?action=createBug` (Origin `http://localhost:8082`, JSON `{"tplan_id":2,"execution_id":2,"bug_summary":"Issue 2150 e2e created bug"}`) → expect HTTP 200 `created:true, bug_id 156001001`.
+2. `GET ?action=tcLinkedBugs` (params above) → expect HTTP 200 and `linked_bugs[0]` enriched: `id=156001001`, `url=https://issuetracker.example.org/view.php?id=156001001`, `title=Issue 2150 e2e created bug`, `status=new`, `unavailable=false`.
+3. `GET ?action=tcDetails&...&enrich=1` → expect HTTP 200 with the same enriched row (also verifies the boolean-`$useITS` fix).
+4. `GET ?action=history&...&enrich=1` → expect HTTP 200 (known unrelated legacy warnings tracked in #2151).
+5. Synthetic check of `execTestEnrichLinkedBugs()`: GitHub-style adapter with `getIssue()` keeps title/labels/status; legacy getters enrich; a tracker whose getter raises `Error` degrades to `unavailable=true` id/url-only (no fatal); `null` leaves rows untouched.
+6. Event Viewer / `events` table: primary `tcLinkedBugs` flow adds no Error/Warning rows (only audit/login info rows).
+7. Gate: `TLU_REQUIRE_SUITE="Issue #2150" bash ai/verify_test_suites.sh`.
+
+**Expected:** no 500; linked bug card enriches via generic getters for interfaces without `getIssue()`, or degrades gracefully; GitHub path unchanged; Event Viewer clean on the reported flow.
+
+**Actual result (2026-12-04):** PASS — pre-fix 500 reproduced; post-fix `tcLinkedBugs` 200 with title/status/url, `tcDetails?enrich=1` 200 enriched, `history?enrich=1` 200, synthetic harness all four cases as expected. Event rows from the reported flow: only `log_level=16` audit; the 3 E_WARNING rows seen on the optional `history?enrich=1` probe are a pre-existing test-double/legacy-contract mismatch filed as #2151.
+
+**UI follow-up found during verification (same reported symptom — card stuck on "Loading linked issues..."):**
+8. Browser `execTest.html?tproject_id=1&tplan_id=2`, click `BAD1560-1`, inspect Network: `action=tcLinkedBugs` returns HTTP 200 — but console showed `Uncaught TypeError: $.get(...).timeout is not a function` (jQuery 3 removed `.timeout()`), so `.done()` never ran.
+9. After replacing `.timeout(30000)` with `$.ajax({url, timeout:30000})`: request 200 but card still stuck because the `.done()` guard compared numeric `current.tcase.id` (4) to the tree's string `tcaseId` ("4") with `!==`; changed to `String(...) !== String(...)`.
+10. Re-test: `Linked bugs` card renders the DataTables table — link `#156001001` → `https://issuetracker.example.org/view.php?id=156001001`, title `Issue 156001001`, status `new`; no console TypeError; screenshot `docs/screenshots/issue-2150-exectest-linkedbug-enriched.png`. PASS.
