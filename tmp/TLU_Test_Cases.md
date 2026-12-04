@@ -50696,3 +50696,22 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 8. Suite gate: `TLU_REQUIRE_SUITE="Issue #1160" bash ai/verify_test_suites.sh`.
 
 **Result:** PASS — create-issue tracker metadata + addLinkToTL options restored on `task/issue-1160` (Refs #1160).
+
+## Regression — Issue #2113: Testing Tools & Automation chapter authored text
+
+**Precondition:** fresh TestLink DB; logged in `admin/admin`; fixture project `STRAT2113` (`tproject_id=1`, prefix `S13`) from `php tmp/fixtures_2113.php`; page `gui/templates/strategy/tools.html?tproject_id=1`.
+
+**Pre-fix repro:** `grep -c '<textarea' gui/templates/strategy/tools.html` = 0; `GET /api/strategychapter/index.php?action=init&chapter=tools&tproject_id=1` = HTTP 400 `bad_chapter`. No editor is rendered and no XHR fires.
+
+**Steps (post-fix):**
+1. Open `tools.html?tproject_id=1`; verify editor "Testing tools & automation notes" renders and footer shows `STRAT2113 (S13)`.
+2. Type `Selenium for UI regression; Postman/Newman for API; Jenkins nightly smoke.` and click **Save notes**.
+3. Reload the page; verify text persists and meta shows `Updated: ... by admin`.
+4. Open `strategyReport.html?tproject_id=1`; verify section "11. Authored chapter notes" shows heading "Testing Tools & Automation" + saved text + author/date; Export PDF/Print uses the same DOM.
+5. Log in as read-only `viewer2113` (role `tester`, `mgt_view_tc` only), open the page; verify textarea and Save are disabled and text is visible; POST save returns HTTP 403 `no_right` and stored text is unchanged.
+6. Regression guards: `chapter=nope` -> 400 `bad_chapter`; all 16 pre-existing chapter codes -> 200; unauthenticated -> 401 `session_expired`; `tproject_id=999999` -> 404 `tproject_not_found`.
+7. Event Viewer / `events` table: confirm `STRATEGY_CHAPTER_SAVE` audit row for `tools` and no new Error/Warning rows.
+
+**Expected:** Editor loads/saves per project; report aggregates tools notes under translated title; read-only users cannot save; guards unchanged; Event Viewer clean.
+
+**Actual result (2026-12-04):** PASS — save/reload persisted, report panel 11 showed "Testing Tools & Automation" with the saved text, read-only controls disabled (POST 403 `no_right`), all guard codes as expected, only audit rows in `events` (`log_level=16`), i18n gate 9/9.
