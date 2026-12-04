@@ -9426,6 +9426,8 @@
   "ts.chapterEnvDesc": "Configurações de hardware e software, níveis de patches do OS e requisitos de dados para os testes.",
   "ts.envNotesHint": "Registre os ambientes que seu projeto usa para os testes.",
   "ts.envNotesLabel": "Notas sobre ambientes de teste",
+  "ts.rolesNotesHint": "Registre as funções e responsabilidades que seu projeto aplica.",
+  "ts.rolesNotesLabel": "Notas sobre funções e responsabilidades",
   "ts.chapterExit": "Critérios de Saída",
   "ts.chapterExitDesc": "As condições que devem ser atendidas antes que os testes sejam considerados concluídos.",
   "ts.chapterIntro": "Introdução e Contexto",

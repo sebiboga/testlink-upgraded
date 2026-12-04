@@ -9426,6 +9426,8 @@
   "ts.chapterEnvDesc": "Configurații hardware și software, niveluri de patch OS și datele necesare pentru testare.",
   "ts.envNotesHint": "Consemnați mediile pe care proiectul dumneavoastră le utilizează pentru testare.",
   "ts.envNotesLabel": "Note privind mediile de testare",
+  "ts.rolesNotesHint": "Consemnați rolurile și responsabilitățile pe care le aplică proiectul dumneavoastră.",
+  "ts.rolesNotesLabel": "Note privind rolurile și responsabilitățile",
   "ts.chapterExit": "Criterii de Ieșire",
   "ts.chapterExitDesc": "Condițiile care trebuie îndeplinite înainte ca testarea să fie considerată finalizată.",
   "ts.chapterIntro": "Introducere și Context",

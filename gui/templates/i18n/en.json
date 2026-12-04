@@ -9426,6 +9426,8 @@
   "ts.chapterEnvDesc": "Hardware and software configurations, OS patch levels and data requirements needed for testing.",
   "ts.envNotesHint": "Record the environments your project uses for testing.",
   "ts.envNotesLabel": "Test environment notes",
+  "ts.rolesNotesHint": "Record the roles and responsibilities your project applies.",
+  "ts.rolesNotesLabel": "Roles & responsibilities notes",
   "ts.chapterExit": "Exit Criteria",
   "ts.chapterExitDesc": "The conditions that must be met before testing is considered complete.",
   "ts.chapterIntro": "Introduction & Background",
