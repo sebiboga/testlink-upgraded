@@ -384,7 +384,37 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
           <label for="bugCreateSummary" data-i18n="exe.bugSummary">Title / summary</label>
           <input type="text" class="form-control" id="bugCreateSummary" maxlength="200" placeholder="">
           <label for="bugCreateDescription" data-i18n="exe.bugDescription">Description</label>
-          <textarea class="form-control" id="bugCreateDescription" rows="4" maxlength="4000"></textarea>
+          <textarea class="form-control" id="bugCreateDescription" rows="3" maxlength="4000"></textarea>
+          <div id="bugMetaFields" style="display:none;">
+            <div class="row" style="margin-top:8px;">
+              <div class="col-sm-6" id="bugMetaTypeWrap">
+                <label for="bugIssueType" data-i18n="buga.issueType">Issue type</label>
+                <select class="form-control" id="bugIssueType"></select>
+              </div>
+              <div class="col-sm-6" id="bugMetaPriorityWrap">
+                <label for="bugIssuePriority" data-i18n="buga.issuePriority">Priority</label>
+                <select class="form-control" id="bugIssuePriority"></select>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6" id="bugMetaVersionWrap">
+                <label for="bugArtifactVersion" data-i18n="buga.artifactVersion">Version</label>
+                <select class="form-control" id="bugArtifactVersion" multiple size="3"></select>
+              </div>
+              <div class="col-sm-6" id="bugMetaComponentWrap">
+                <label for="bugArtifactComponent" data-i18n="buga.artifactComponent">Component</label>
+                <select class="form-control" id="bugArtifactComponent" multiple size="3"></select>
+              </div>
+            </div>
+          </div>
+          <div id="bugLinkOpts" style="margin-top:8px;">
+            <label class="check-row" style="display:block;font-weight:normal;">
+              <input type="checkbox" id="bugAddLinkToTL">
+              <span data-i18n="buga.addLinkToTL">Add link in tracker to this execution</span></label>
+            <label class="check-row" style="display:block;font-weight:normal;">
+              <input type="checkbox" id="bugAddLinkToTLPrintView">
+              <span data-i18n="buga.addLinkToTLPrintView">Add link in tracker to the execution print view</span></label>
+          </div>
         </div>
       </div>
       <div class="modal-footer">
@@ -405,6 +435,11 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
 <script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
 <script>
 var API = '/api/execute/index.php';
+// Bug Add/Link BFF: the fully-ported legacy issue-tracker metadata + addLink
+// flows live here (api/bugadd), shared with the standalone Bug Add/Link popup.
+var BUGAPI = '/api/bugadd/index.php';
+var bugMeta = null;        // last action=init response
+var bugMetaExecId = 0;     // execution the cache belongs to
 var ctx = {
   tprojectId: parseInt(new URLSearchParams(window.location.search).get('tproject_id') || '0', 10),
   tplanId: parseInt(new URLSearchParams(window.location.search).get('tplan_id') || '0', 10)
@@ -2247,6 +2282,7 @@ function openLinkBug(stepId, stepNumber) {
   $('#linkBugId').val('');
   $('#bugCreateSummary').val('');
   $('#bugCreateDescription').val('');
+  resetBugMeta(execId);
   $('#linkBugModal').modal('show');
   setTimeout(function () { $('#linkBugId').focus(); }, 250);
 }
@@ -2262,6 +2298,127 @@ function setBugMode(mode) {
   $('#bugModeCreate').toggle(isCreate);
   $('#btnLinkBug').toggle(!isCreate);
   $('#btnCreateBug').toggle(isCreate);
+  if (isCreate) { loadBugMeta(); }
+}
+
+// --- issue-tracker metadata (legacy issueTrackerMetadata.inc.tpl) ----------
+// The create-issue pane mirrors the tracker config: when userinteraction is
+// off (edit_issue_attr=0) the tracker uses its configured defaults and no
+// selects are shown; otherwise the selects are filled from the tracker's
+// get*ForHTMLSelect() metadata. addLinkToTL / addLinkToTLPrintView defaults
+// come from exec_cfg->exec_mode, exactly like the legacy dialog.
+function resetBugMeta(execId) {
+  bugMeta = null;
+  bugMetaExecId = execId || 0;
+  $('#bugMetaFields').hide();
+  $('#bugIssueType').empty();
+  $('#bugIssuePriority').empty();
+  $('#bugArtifactVersion').empty();
+  $('#bugArtifactComponent').empty();
+  $('#bugAddLinkToTL').prop('checked', false);
+  $('#bugAddLinkToTLPrintView').prop('checked', false);
+}
+
+function bugMetaList(items) {
+  if (!items) { return null; }
+  var out = [];
+  try {
+    if (Array.isArray(items)) {
+      items.forEach(function (o) {
+        if (o && typeof o === 'object' && o.value != null) {
+          out.push({ value: o.value, label: (o.label != null) ? o.label : o.value });
+        } else if (o && typeof o === 'object' && o.id != null) {
+          out.push({ value: o.id, label: (o.name != null) ? o.name : o.id });
+        } else {
+          out.push({ value: o, label: o });
+        }
+      });
+    } else if (typeof items === 'object') {
+      if (items.items != null &&
+          Object.keys(items).every(function (k) { return k === 'items' || k === 'isMultiSelect'; })) {
+        return bugMetaList(items.items);
+      }
+      Object.keys(items).forEach(function (k) { out.push({ value: k, label: items[k] }); });
+    }
+  } catch (e) {}
+  return out.length ? out : null;
+}
+
+function fillBugSelect(sel, items, selected, multi) {
+  var $s = $(sel).empty();
+  var has = !!(items && items.length);
+  if (!has) {
+    $s.append('<option value="">&mdash;</option>');
+  } else {
+    items.forEach(function (it) {
+      var $o = $('<option>').attr('value', it.value).text(it.label);
+      var isSel = multi
+        ? (Array.isArray(selected) && selected.indexOf(String(it.value)) !== -1)
+        : (selected != null && String(selected) === String(it.value));
+      $o.prop('selected', isSel);
+      $s.append($o);
+    });
+  }
+  $s.prop('disabled', !has);
+  return has;
+}
+
+function applyBugMeta(res) {
+  var cfg = (res && res.issue_tracker) || {};
+  var ctx = (res && res.context) || {};
+  var md = (res && res.issue_metadata) || {};
+  $('#bugAddLinkToTL').prop('checked', !!ctx.add_link_to_tl_checked);
+  $('#bugAddLinkToTLPrintView').prop('checked', !!ctx.add_link_to_tl_print_view_checked);
+  if (cfg.bug_summary_max_length && !$('#bugCreateSummary').val()) {
+    $('#bugCreateSummary').attr('maxlength', cfg.bug_summary_max_length);
+  }
+  if (cfg.tl_can_create_issue === false) {
+    $('#bugMetaFields').hide();
+    return;
+  }
+  if (res.edit_issue_attr && res.edit_issue_attr !== 0) {
+    var types = bugMetaList(md.issueTypes);
+    var prios = bugMetaList(md.priorities);
+    var comps = bugMetaList(md.components);
+    var vers = bugMetaList(md.versions);
+    var any = false;
+    any = fillBugSelect('#bugIssueType', types, null, false) || any;
+    any = fillBugSelect('#bugIssuePriority', prios, null, false) || any;
+    any = fillBugSelect('#bugArtifactVersion', vers, [], true) || any;
+    any = fillBugSelect('#bugArtifactComponent', comps, [], true) || any;
+    $('#bugMetaTypeWrap').toggle(!!types);
+    $('#bugMetaPriorityWrap').toggle(!!prios);
+    $('#bugMetaVersionWrap').toggle(!!vers);
+    $('#bugMetaComponentWrap').toggle(!!comps);
+    $('#bugMetaFields').toggle(any);
+  } else {
+    $('#bugMetaFields').hide();
+  }
+}
+
+function loadBugMeta(force) {
+  var tgt = window._linkBug;
+  if (!tgt || !tgt.execId) { return; }
+  if (!force && bugMeta && bugMetaExecId === tgt.execId) {
+    applyBugMeta(bugMeta);
+    return;
+  }
+  $.ajax({
+    url: BUGAPI + '?action=init&user_action=create&exec_id=' + encodeURIComponent(tgt.execId) +
+      '&tcstep_id=' + encodeURIComponent(tgt.stepId || 0),
+    method: 'GET',
+    dataType: 'json',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).done(function (r) {
+    if (r && r.status === 'ok') {
+      bugMeta = r;
+      bugMetaExecId = tgt.execId;
+      applyBugMeta(r);
+    }
+  }).fail(function () {
+    // metadata is optional; leave the summary/description create path usable
+    $('#bugMetaFields').hide();
+  });
 }
 
 function doLinkBug() {
@@ -2296,31 +2453,47 @@ function doLinkBug() {
   .always(function () { $btn.prop('disabled', false); });
 }
 
-// Create a brand-new issue on the configured tracker (GitHub) from TestLink and
-// link it to the execution — legacy bugAdd.php?user_action=doCreate. The BFF
-// calls its->addIssue() (creating the issue) and then write_execution_bug().
+// Create a brand-new issue on the configured tracker from TestLink and link
+// it to the execution — legacy bugAdd.php?user_action=doCreate. Uses the fully
+// ported api/bugadd create flow so the tracker metadata (type/priority/
+// version/component) and addLinkToTL / addLinkToTLPrintView options are sent
+// and applied exactly like the legacy bugAdd dialog.
 function doCreateBug() {
   var tgt = window._linkBug;
   if (!tgt) { return; }
   var summary = $.trim($('#bugCreateSummary').val());
   if (summary === '') { toast(TLi18n.t('exe.bugSummaryRequired'), true); return; }
   var description = $.trim($('#bugCreateDescription').val());
+  var payload = {
+    exec_id: tgt.execId,
+    tcstep_id: tgt.stepId || 0,
+    bug_summary: summary,
+    bug_notes: description,
+    addLinkToTL: $('#bugAddLinkToTL').is(':checked'),
+    addLinkToTLPrintView: $('#bugAddLinkToTLPrintView').is(':checked')
+  };
+  var editAttr = bugMeta && bugMeta.edit_issue_attr && bugMeta.edit_issue_attr !== 0;
+  if (editAttr) {
+    payload.issueType = $('#bugIssueType').val();
+    payload.issuePriority = $('#bugIssuePriority').val();
+    payload.artifactComponent = $('#bugArtifactComponent').val() || [];
+    payload.artifactVersion = $('#bugArtifactVersion').val() || [];
+  } else if (bugMeta) {
+    payload.issueType = bugMeta.issue_type;
+    payload.issuePriority = bugMeta.issue_priority;
+    payload.artifactComponent = bugMeta.artifact_component;
+    payload.artifactVersion = bugMeta.artifact_version;
+  }
   var $btn = $('#btnCreateBug').prop('disabled', true);
   $.ajax({
-    url: API + '?action=createBug',
+    url: BUGAPI + '?action=create',
     method: 'POST',
     contentType: 'application/json',
     headers: { 'X-Requested-With': 'XMLHttpRequest' },
-    data: JSON.stringify({
-      tplan_id: ctx.tplanId,
-      execution_id: tgt.execId,
-      tcstep_id: tgt.stepId,
-      bug_summary: summary,
-      bug_description: description
-    })
+    data: JSON.stringify(payload)
   })
   .done(function (r) {
-    if (r.status === 'ok' && r.created) {
+    if (r.status === 'ok' && r.bug_id) {
       $('#linkBugModal').modal('hide');
       toast(TLi18n.t('exe.createBugDone', { id: r.bug_id }));
       // refresh so the newly created bug shows in the execution history
