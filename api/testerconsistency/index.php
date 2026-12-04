@@ -396,6 +396,10 @@ foreach ($cases as $item) {
     $vid = intval($item['tcversion_id']);
     $info = tscVersionInfo($db, $tbl, $vid, $prefix, $versionCache, $pathCache);
     $runs = $item['runs'];
+    foreach ($item['evidence'] as $evIdx => $evRow) {
+        $item['evidence'][$evIdx]['tester_name'] =
+            tscTesterName($testerNames, $evRow['tester_id']);
+    }
     $testerList = array();
     foreach ($item['tester_latest'] as $tid => $latest) {
         $latest['tester_name'] = tscTesterName($testerNames, $tid);

@@ -428,7 +428,8 @@ function showDetails(vid, pid) {
           esc(t('tsc.colNotes', 'Notes')) + '</th></tr></thead><tbody>';
         execs.forEach(function(e) {
           html += '<tr><td>' + esc(e.execution_id) + '</td><td>' + badge(e.status) +
-            '</td><td>' + esc(e.tester_id ? ('#' + e.tester_id) : '-') +
+            '</td><td>' + esc(e.tester_name ||
+              (e.tester_id ? ('#' + e.tester_id) : '-')) +
             '</td><td>' + esc(e.build || '') + '</td><td>' + esc(e.platform || '') +
             '</td><td>' + esc(e.execution_ts) + '</td><td>' + esc(e.notes || '') +
             '</td></tr>';
