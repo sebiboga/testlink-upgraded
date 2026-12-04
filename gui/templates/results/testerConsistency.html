@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tester Result Consistency</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.toolbar label { color: #aaa; font-size: 12px; margin: 0; }
+.toolbar select { background: #2e3138; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 5px 8px; font-size: 12px; max-width: 190px; }
+.btn-ghost { background: transparent; color: #ccc; border: 1px solid #555; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.btn-ghost:hover { border-color: #4ECDC4; color: #4ECDC4; }
+.btn-ghost[disabled] { opacity: .5; cursor: not-allowed; }
+.kpis { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 24px 0; }
+.kpi { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px 18px; min-width: 120px; flex: 1; }
+.kpi .v { font-size: 24px; font-weight: 700; color: #22242a; line-height: 1.1; }
+.kpi .l { font-size: 11.5px; color: #667; margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+.kpi.alert .v { color: #e6605e; }
+.kpi.teal .v { color: #259b93; }
+.verdict { margin: 12px 24px 0; border-radius: 6px; padding: 10px 14px; font-size: 13px; display: none; border: 1px solid transparent; }
+.verdict.consistent { background: #d4edda; color: #155724; border-color: #b7dfc0; }
+.verdict.single_tester { background: #fff8e1; color: #7a5b00; border-color: #ffe08a; }
+.verdict.divergent, .verdict.no_data { background: #fdecea; color: #b94a48; border-color: #f5c6cb; }
+.section { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px 0; overflow: hidden; }
+.section-head { padding: 13px 20px; border-bottom: 1px solid #eee; font-size: 15px; font-weight: 700; color: #22242a; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.section-head i { color: #4ECDC4; }
+.section-head .bmeta { font-size: 12px; font-weight: 400; color: #667; margin-left: auto; }
+.section-body { padding: 12px 20px 16px; overflow-x: auto; }
+table.flat { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.flat th { background: #22242a; color: #fff; padding: 8px 10px; text-align: left; white-space: nowrap; font-size: 11.5px; }
+table.flat td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+table.flat tr:hover td { background: #f4fbfa; }
+td.tc a, td.tc span.link { color: #259b93; font-weight: 700; text-decoration: none; cursor: pointer; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-passed, .badge-consistent_pass { background: #d4edda; color: #155724; }
+.badge-failed, .badge-consistent_fail, .badge-divergent { background: #f5c6cb; color: #b94a48; }
+.badge-blocked, .badge-consistent_blocked { background: #ffecb5; color: #856404; }
+.badge-single_tester { background: #e2e3f5; color: #3d3a7a; }
+.badge-not_run, .badge-never_run { background: #e9ecef; color: #555; }
+.tester-chip { display: inline-block; margin: 1px 3px 1px 0; }
+.empty { background: #fff; border-radius: 8px; padding: 30px; text-align: center; color: #888; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.empty i { font-size: 34px; color: #4ECDC4; display: block; margin-bottom: 10px; }
+.state { background: #fff; border-radius: 8px; padding: 30px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.state i { font-size: 36px; color: #e6605e; display: block; margin-bottom: 10px; }
+.state h4 { margin: 0 0 6px; color: #22242a; }
+.state p { color: #667; margin: 0 0 6px; }
+.state code { color: #b94a48; background: #fdecea; padding: 2px 6px; border-radius: 3px; }
+.footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; margin-top: 16px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toast.err { background: #e6605e; }
+.spin { text-align: center; color: #888; font-size: 13px; padding: 40px 24px; }
+.spin i { font-size: 22px; color: #4ECDC4; animation: spin 1s linear infinite; display: inline-block; margin-bottom: 8px; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.modal-header { background: #22242a; color: #fff; border-bottom: none; }
+.modal-header .close { color: #fff; opacity: .8; }
+.modal-title { font-size: 16px; }
+.modal-body { padding: 16px 20px; }
+.detail-meta { font-size: 12px; color: #667; margin-bottom: 10px; }
+.detail-list { font-size: 12px; color: #667; margin: 8px 0 14px; }
+.detail-list b { color: #22242a; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px; font-size: 12px; }
+.dataTables_wrapper .dataTables_length select { border: 1px solid #ccc; border-radius: 4px; padding: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="fa fa-users" style="margin-right:8px;"></i>
+  <span data-i18n="tsc.header">Tester Result Consistency</span>
+  <span class="sub" data-i18n="tsc.subtitle">do different testers agree on the result of the same test case?</span>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+
+<div class="toolbar">
+  <span class="ctx" data-i18n="tsc.testPlan">Test Plan</span>: <b id="tplanName">-</b>
+  <span class="ctx" data-i18n="tsc.testProject">Project</span>: <b id="tprojectName">-</b>
+  <label for="buildFilter" data-i18n="tsc.build">Build</label>
+  <select id="buildFilter"><option value="0" data-i18n="tsc.allBuilds">All builds</option></select>
+  <label for="platformFilter" data-i18n="tsc.platform">Platform</label>
+  <select id="platformFilter"><option value="0" data-i18n="tsc.allPlatforms">All platforms</option></select>
+  <label for="verdictFilter" data-i18n="tsc.verdictFilter">Verdict</label>
+  <select id="verdictFilter">
+    <option value="all" data-i18n="tsc.allVerdicts">All verdicts</option>
+    <option value="divergent" data-i18n="tsc.divergent">Divergent</option>
+    <option value="consistent_pass" data-i18n="tsc.consistent_pass">Agree: passed</option>
+    <option value="consistent_fail" data-i18n="tsc.consistent_fail">Agree: failed</option>
+    <option value="consistent_blocked" data-i18n="tsc.consistent_blocked">Agree: blocked</option>
+    <option value="single_tester" data-i18n="tsc.single_tester">Single tester</option>
+    <option value="never_run" data-i18n="tsc.never_run">Never run</option>
+  </select>
+  <span style="flex:1"></span>
+  <button class="btn-ghost" id="btnRefresh"><i class="fa fa-rotate"></i> <span data-i18n="common.refresh">Refresh</span></button>
+  <button class="btn-ghost" id="btnExport" disabled><i class="fa fa-file-csv"></i> <span data-i18n="tsc.exportCsv">Export CSV</span></button>
+  <button class="btn-ghost" id="btnClose"><i class="fa fa-xmark"></i> <span data-i18n="tsc.close">Close</span></button>
+</div>
+
+<div class="kpis" id="kpis" style="display:none;">
+  <div class="kpi teal"><div class="v" id="kpiAssigned">0</div><div class="l" data-i18n="tsc.kpiAssigned">Assigned rows</div></div>
+  <div class="kpi"><div class="v" id="kpiExecuted">0</div><div class="l" data-i18n="tsc.kpiExecuted">Executed rows</div></div>
+  <div class="kpi"><div class="v" id="kpiMulti">0</div><div class="l" data-i18n="tsc.kpiMulti">Rows with 2+ testers</div></div>
+  <div class="kpi alert"><div class="v" id="kpiDivergent">0</div><div class="l" data-i18n="tsc.kpiDivergent">Divergent rows</div></div>
+  <div class="kpi"><div class="v" id="kpiConsistent">0</div><div class="l" data-i18n="tsc.kpiConsistent">Consistent rows</div></div>
+  <div class="kpi"><div class="v" id="kpiSingle">0</div><div class="l" data-i18n="tsc.kpiSingle">Single-tester rows</div></div>
+  <div class="kpi"><div class="v" id="kpiTesters">0</div><div class="l" data-i18n="tsc.kpiTesters">Distinct testers</div></div>
+  <div class="kpi"><div class="v" id="kpiExecutions">0</div><div class="l" data-i18n="tsc.kpiExecutions">Executions in scope</div></div>
+  <div class="kpi"><div class="v" id="kpiPassRate">0%</div><div class="l" data-i18n="tsc.kpiPassRate">Passed executions</div></div>
+  <div class="kpi alert"><div class="v" id="kpiDivergence">0%</div><div class="l" data-i18n="tsc.kpiDivergence">Divergence rate</div></div>
+  <div class="kpi"><div class="v" id="kpiAgreement">0%</div><div class="l" data-i18n="tsc.kpiAgreement">Agreement rate</div></div>
+  <div class="kpi"><div class="v" id="kpiNever">0</div><div class="l" data-i18n="tsc.kpiNever">Never run</div></div>
+</div>
+
+<div class="verdict" id="verdictBox"></div>
+<div id="loadingBox" class="spin"><i class="fa fa-circle-notch"></i><br><span data-i18n="common.loading">Loading...</span></div>
+<div id="stateBox"></div>
+<div id="reportArea"></div>
+<div class="empty" id="emptyBox" style="display:none;"></div>
+
+<div class="footer" id="footerInfo"></div>
+<div class="footer"><span data-i18n="footers.testerConsistency">TestLink 2.0.1 - Tester Result Consistency</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="detailTitle"><span data-i18n="tsc.detailTitle">Tester agreement evidence</span></h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script>
+var params = new URLSearchParams(window.location.search);
+var tplan_id = parseInt(params.get('tplan_id')) || 0;
+var tproject_id = parseInt(params.get('tproject_id')) || 0;
+var STATE = { rows: [], summary: {}, context: {}, dtCases: null, seq: 0, detailSeq: 0 };
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function t(key, fallback) {
+  var v = TLi18n.t(key);
+  return (v && v !== key) ? v : (fallback || key);
+}
+function toast(msg, isErr) {
+  var $el = $('#toast').text(msg).show();
+  if (isErr) { $el.addClass('err'); } else { $el.removeClass('err'); }
+  setTimeout(function(){ $el.fadeOut(300); }, 3000);
+}
+function resetView() {
+  $('#stateBox').empty().hide();
+  $('#reportArea').empty();
+  $('#emptyBox').hide().empty();
+  $('#verdictBox').hide().empty().removeClass('consistent single_tester divergent no_data');
+  $('#kpis').hide();
+  $('#footerInfo').empty();
+  $('#btnExport').prop('disabled', true);
+  if (STATE.dtCases) { try { STATE.dtCases.destroy(); } catch (e) {} STATE.dtCases = null; }
+}
+function showState(code) {
+  $('#loadingBox').hide();
+  if (code === 'session_expired' || code === 'not_authenticated') {
+    window.location.assign('/login.php?note=expired');
+    return;
+  }
+  resetView();
+  var map = {
+    invalid_request: ['tsc.errBadRequest', 'Invalid request', 'tsc.errBadRequestBody', 'The report parameters are not valid.'],
+    no_right: ['tsc.errNoRight', 'No permission', 'tsc.errNoRightBody', 'You need the report right on this test project.'],
+    tplan_not_found: ['tsc.errNotFound', 'Test plan not found', 'tsc.errNotFoundBody', 'The requested test plan does not exist.'],
+    project_mismatch: ['tsc.errMismatch', 'Wrong test project', 'tsc.errMismatchBody', 'This test plan belongs to another test project.'],
+    method_not_allowed: ['tsc.errMethod', 'Method not allowed', 'tsc.errMethodBody', 'This action is not allowed.'],
+    test_case_not_found: ['tsc.errCaseNotFound', 'Test case not found', 'tsc.errCaseNotFoundBody', 'This test case is not part of the current report.']
+  };
+  var m = map[code] || ['tsc.errGeneric', 'Could not load the report', 'tsc.errGenericBody', 'Unexpected server error.'];
+  $('#stateBox').html('<div class="state"><i class="fa fa-triangle-exclamation"></i>' +
+    '<h4>' + esc(t(m[0], m[1])) + '</h4><p>' + esc(t(m[2], m[3])) + '</p>' +
+    '<p>' + esc(t('tsc.code', 'Code')) + ': <code>' + esc(code) + '</code></p></div>').show();
+  TLi18n.apply($('#stateBox')[0]);
+}
+function filterParams(action) {
+  return {
+    action: action || 'report',
+    tplan_id: tplan_id,
+    tproject_id: tproject_id,
+    build_id: parseInt($('#buildFilter').val(), 10) || 0,
+    platform_id: parseInt($('#platformFilter').val(), 10) || 0,
+    verdict: $('#verdictFilter').val() || 'all',
+    locale: typeof TLi18n !== 'undefined' && TLi18n.getLocale ? TLi18n.getLocale() : 'en'
+  };
+}
+function fillSelect($sel, items, allKey, allFallback) {
+  var current = $sel.val() || '0';
+  $sel.empty().append($('<option>').val('0').text(t(allKey, allFallback)));
+  (items || []).forEach(function(item) {
+    $sel.append($('<option>').val(item.id).text(item.name));
+  });
+  $sel.val(current);
+  if (!$sel.val()) { $sel.val('0'); }
+}
+function loadInit() {
+  var seq = ++STATE.seq;
+  $('#loadingBox').show();
+  $.ajax({
+    url: '/api/testerconsistency/index.php',
+    data: { action: 'init', tplan_id: tplan_id, tproject_id: tproject_id },
+    dataType: 'json',
+    success: function(d) {
+      if (seq !== STATE.seq) { return; }
+      if (d.status === 'error') { showState(d.code); return; }
+      STATE.context = d.context || {};
+      tplan_id = STATE.context.tplan_id || tplan_id;
+      tproject_id = STATE.context.tproject_id || tproject_id;
+      fillSelect($('#buildFilter'), (d.filters || {}).builds, 'tsc.allBuilds', 'All builds');
+      fillSelect($('#platformFilter'), (d.filters || {}).platforms, 'tsc.allPlatforms', 'All platforms');
+      $('#tplanName').text(STATE.context.tplan_name || '-');
+      $('#tprojectName').text(STATE.context.tproject_name || '-');
+      loadReport();
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+    }
+  });
+}
+function loadReport() {
+  var seq = ++STATE.seq;
+  $('#loadingBox').show();
+  resetView();
+  $.ajax({
+    url: '/api/testerconsistency/index.php',
+    data: filterParams('report'),
+    dataType: 'json',
+    success: function(d) {
+      if (seq !== STATE.seq) { return; }
+      $('#loadingBox').hide();
+      if (d.status === 'error') { showState(d.code); return; }
+      STATE.rows = d.rows || [];
+      STATE.summary = d.summary || {};
+      STATE.context = d.context || {};
+      var s = STATE.summary;
+      $('#kpiAssigned').text(s.assigned || 0);
+      $('#kpiExecuted').text(s.executed || 0);
+      $('#kpiMulti').text(s.multi_tester_cases || 0);
+      $('#kpiDivergent').text(s.divergent_cases || 0);
+      $('#kpiConsistent').text(s.consistent_cases || 0);
+      $('#kpiSingle').text(s.single_tester_cases || 0);
+      $('#kpiTesters').text(s.testers || 0);
+      $('#kpiExecutions').text(s.executions || 0);
+      $('#kpiPassRate').text((s.pass_rate || 0) + '%');
+      $('#kpiDivergence').text((s.divergence_rate || 0) + '%');
+      $('#kpiAgreement').text((s.agreement_rate || 0) + '%');
+      $('#kpiNever').text(s.never_run || 0);
+      $('#kpis').show();
+      var vmap = {
+        no_data: ['tsc.verdictNoData', 'No executions in this scope.', 'no_data'],
+        divergent: ['tsc.verdictDivergent', 'Testers disagree on the result of at least one test case.', 'divergent'],
+        single_tester: ['tsc.verdictSingle', 'Every executed test case was run by a single tester; no cross-tester evidence yet.', 'single_tester'],
+        consistent: ['tsc.verdictConsistent', 'Testers agree on the result of every multi-tester test case in this scope.', 'consistent']
+      };
+      var v = vmap[d.verdict] || vmap.no_data;
+      $('#verdictBox').addClass(v[2] || '').html(
+        '<i class="fa fa-circle-info"></i> ' + esc(t(v[0], v[1]))).show();
+      if (!STATE.rows.length) {
+        $('#emptyBox').html('<i class="fa fa-info-circle"></i>' +
+          esc(t('tsc.empty', 'No test cases match this filter.'))).show();
+        return;
+      }
+      renderTable();
+      $('#btnExport').prop('disabled', false);
+      $('#footerInfo').text(t('tsc.generatedOn', 'Generated on') + ': ' + new Date().toLocaleString());
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+      toast(t('tsc.toastError', 'Error loading data'), true);
+    }
+  });
+}
+function badge(value) {
+  if (!value) {
+    return '<span class="badge badge-never_run">' +
+      esc(t('tsc.never_run', 'Never run')) + '</span>';
+  }
+  return '<span class="badge badge-' + esc(value) + '">' +
+    esc(t('tsc.' + value, value)) + '</span>';
+}
+function testerChips(row) {
+  var list = row.testers || [];
+  if (!list.length) { return '<span class="badge badge-never_run">' + esc(t('tsc.never_run', 'Never run')) + '</span>'; }
+  return list.map(function(tester) {
+    return '<span class="tester-chip">' + esc(tester.tester_name) + ' ' + badge(tester.status) + '</span>';
+  }).join('');
+}
+function dtLanguage(emptyText) {
+  return {
+    search: t('common.filter', 'Filter') + ':',
+    lengthMenu: t('common.showEntries', 'Show') + ' _MENU_ ' + t('common.entries', 'entries'),
+    info: t('common.pageInfo', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+    infoFiltered: t('tsc.infoFiltered', '(filtered from _MAX_ total entries)'),
+    infoEmpty: t('tsc.infoEmpty', 'No entries'),
+    zeroRecords: t('tsc.zeroRecords', 'No matching records'),
+    paginate: { previous: t('common.prev', 'Previous'), next: t('common.next', 'Next') },
+    aria: {
+      sortAscending: ' ' + t('dt.aria.sortAscending', 'activate to sort column ascending'),
+      sortDescending: ' ' + t('dt.aria.sortDescending', 'activate to sort column descending')
+    },
+    emptyTable: emptyText
+  };
+}
+function renderTable() {
+  var emptyText = t('tsc.empty', 'No test cases match this filter.');
+  $('#reportArea').append('<div class="section"><div class="section-head">' +
+    '<i class="fa fa-users-viewfinder"></i> ' + esc(t('tsc.casesTitle', 'Assigned test cases by tester agreement')) +
+    '<span class="bmeta">' + esc(t('tsc.rowCountRows', 'Rows')) + ': ' + STATE.rows.length +
+    '</span></div><div class="section-body"><table id="dtCases" class="flat" style="width:100%"></table></div></div>');
+  STATE.dtCases = $('#dtCases').DataTable({
+    data: STATE.rows,
+    columns: [
+      { title: t('tsc.colCase', 'Test case'), data: 'test_case', className: 'tc',
+        render: function(data, type, row) {
+          if (type !== 'display') { return data; }
+          return '<span class="link" data-vid="' + esc(row.tcversion_id) +
+            '" data-pid="' + esc(row.platform_id) + '">' + esc(data) + '</span>';
+        } },
+      { title: t('tsc.colSuite', 'Suite'), data: 'suite',
+        render: function(data) { return esc(data || '-'); } },
+      { title: t('tsc.colPlatform', 'Platform'), data: 'platform_name',
+        render: function(data) { return esc(data || '-'); } },
+      { title: t('tsc.colTesters', 'Testers'), data: 'tester_count' },
+      { title: t('tsc.colRuns', 'Runs'), data: 'runs' },
+      { title: t('tsc.colTesterResults', 'Tester results'), data: 'tester_display',
+        render: function(data, type, row) { return type !== 'display' ? data : testerChips(row); } },
+      { title: t('tsc.colPassRate', 'Pass rate'), data: 'pass_rate',
+        render: function(data) { return esc(data) + '%'; } },
+      { title: t('tsc.colLastStatus', 'Last result'), data: 'last_status',
+        render: function(data, type) { return type !== 'display' ? data : badge(data); } },
+      { title: t('tsc.colVerdict', 'Verdict'), data: 'verdict',
+        render: function(data, type) { return type !== 'display' ? data : badge(data); } },
+      { title: t('tsc.colLastTs', 'Last execution'), data: 'last_ts',
+        render: function(data) { return esc(data); } }
+    ],
+    order: [[8, 'asc'], [3, 'desc'], [0, 'asc']],
+    pageLength: 25,
+    language: dtLanguage(emptyText)
+  });
+  $('#dtCases').on('click', '.link', function() {
+    showDetails(parseInt($(this).attr('data-vid'), 10), parseInt($(this).attr('data-pid'), 10) || 0);
+  });
+}
+function showDetails(vid, pid) {
+  var detailSeq = ++STATE.detailSeq;
+  var p = filterParams('detail');
+  p.tcversion_id = vid;
+  p.consistency_platform_id = pid || 0;
+  $('#detailBody').html('<i class="fa fa-circle-notch"></i> ' +
+    esc(t('common.loading', 'Loading...')));
+  $('#detailModal').modal('show');
+  $.ajax({
+    url: '/api/testerconsistency/index.php',
+    data: p,
+    dataType: 'json',
+    success: function(d) {
+      if (detailSeq !== STATE.detailSeq) { return; }
+      if (d.status === 'error') {
+        $('#detailModal').modal('hide');
+        toast(t('tsc.toastError', 'Error loading data') + ': ' + d.code, true);
+        return;
+      }
+      var item = d.item || {};
+      var execs = d.executions || [];
+      var testers = item.testers || [];
+      var html = '<div class="detail-meta">' + esc(item.test_case || '') + ' &mdash; ' +
+        esc(t('tsc.colVerdict', 'Verdict')) + ': ' + badge(item.verdict) + ' &mdash; ' +
+        esc(t('tsc.colRuns', 'Runs')) + ': ' + esc(item.runs || 0) + ' &mdash; ' +
+        esc(t('tsc.colTesters', 'Testers')) + ': ' + esc(item.tester_count || 0) + '</div>';
+      html += '<div class="detail-list"><b>' + esc(t('tsc.colSuite', 'Suite')) + '</b>: ' +
+        esc(item.suite || '-') + '<br><b>' +
+        esc(t('tsc.colBuilds', 'Builds')) + '</b>: ' +
+        esc((item.build_names || []).join(' | ') || '-') + '<br><b>' +
+        esc(t('tsc.colPlatforms', 'Platforms')) + '</b>: ' +
+        esc((item.platform_names || []).join(' | ') || '-') + '</div>';
+      html += '<h5 style="font-size:13px;color:#22242a;margin:4px 0 8px;">' +
+        esc(t('tsc.latestPerTester', 'Latest result per tester')) + '</h5>';
+      if (!testers.length) {
+        html += '<div class="empty">' + esc(t('tsc.detailNoExec', 'No executions in this scope.')) + '</div>';
+      } else {
+        html += '<table class="flat"><thead><tr><th>' +
+          esc(t('tsc.colTester', 'Tester')) + '</th><th>' +
+          esc(t('tsc.colResult', 'Result')) + '</th><th>' +
+          esc(t('tsc.colExecution', 'Run')) + '</th><th>' +
+          esc(t('tsc.colBuild', 'Build')) + '</th><th>' +
+          esc(t('tsc.colPlatform', 'Platform')) + '</th><th>' +
+          esc(t('tsc.colTimestamp', 'Executed on')) + '</th></tr></thead><tbody>';
+        testers.forEach(function(tester) {
+          html += '<tr><td>' + esc(tester.tester_name) + '</td><td>' + badge(tester.status) +
+            '</td><td>' + esc(tester.execution_id) + '</td><td>' + esc(tester.build || '') +
+            '</td><td>' + esc(tester.platform || '') + '</td><td>' + esc(tester.execution_ts) +
+            '</td></tr>';
+        });
+        html += '</tbody></table>';
+        html += '<h5 style="font-size:13px;color:#22242a;margin:16px 0 8px;">' +
+          esc(t('tsc.history', 'Execution history')) + '</h5>';
+        html += '<table class="flat"><thead><tr><th>' +
+          esc(t('tsc.colExecution', 'Run')) + '</th><th>' +
+          esc(t('tsc.colResult', 'Result')) + '</th><th>' +
+          esc(t('tsc.colTester', 'Tester')) + '</th><th>' +
+          esc(t('tsc.colBuild', 'Build')) + '</th><th>' +
+          esc(t('tsc.colPlatform', 'Platform')) + '</th><th>' +
+          esc(t('tsc.colTimestamp', 'Executed on')) + '</th><th>' +
+          esc(t('tsc.colNotes', 'Notes')) + '</th></tr></thead><tbody>';
+        execs.forEach(function(e) {
+          html += '<tr><td>' + esc(e.execution_id) + '</td><td>' + badge(e.status) +
+            '</td><td>' + esc(e.tester_id ? ('#' + e.tester_id) : '-') +
+            '</td><td>' + esc(e.build || '') + '</td><td>' + esc(e.platform || '') +
+            '</td><td>' + esc(e.execution_ts) + '</td><td>' + esc(e.notes || '') +
+            '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      $('#detailBody').html(html);
+      TLi18n.apply($('#detailBody')[0]);
+    },
+    error: function(xhr) {
+      if (detailSeq !== STATE.detailSeq) { return; }
+      $('#detailModal').modal('hide');
+      toast(t('tsc.toastError', 'Error loading data') + ': ' +
+        esc((xhr.responseJSON || {}).code || 'error'), true);
+    }
+  });
+}
+function exportCsv() {
+  var seq = ++STATE.seq;
+  $.ajax({
+    url: '/api/testerconsistency/index.php',
+    data: filterParams('csv'),
+    dataType: 'text',
+    success: function(csv) {
+      if (seq !== STATE.seq) { return; }
+      if (!csv) { toast(t('tsc.toastError', 'Error loading data'), true); return; }
+      if (csv.charAt(0) !== '\ufeff') { csv = '\ufeff' + csv; }
+      var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'tester-consistency-tplan-' + tplan_id + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+      toast(t('tsc.toastError', 'Error loading data'), true);
+    }
+  });
+}
+$(function() {
+  $('#btnRefresh').on('click', loadInit);
+  $('#btnExport').on('click', exportCsv);
+  $('#buildFilter, #platformFilter, #verdictFilter').on('change', loadReport);
+  $('#btnClose').on('click', function() {
+    if (window.parent && window.parent !== window) { window.parent.postMessage({ action: 'close' }, window.location.origin); }
+    window.close();
+  });
+  TLi18n.load(function() {
+    TLi18n.apply();
+    document.title = t('footers.testerConsistency', 'TestLink 2.0.1 - Tester Result Consistency');
+    $('#detailModal .close').attr('aria-label', t('tsc.close', 'Close'));
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>
