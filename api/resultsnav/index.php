@@ -233,6 +233,8 @@ $bff = function ($action) use ($db, $user) {
             'result_streak' => 'gui/templates/results/resultStreak.html',
             // Refs #2144: Test Plan Execution Heatmap.
             'execution_heatmap' => 'gui/templates/results/executionHeatmap.html',
+            // Refs #2149: Test Plan Suite x Tester Execution Matrix.
+            'suite_tester_matrix' => 'gui/templates/results/suiteTesterMatrix.html',
         );
 
         $reportList = config_get('reports_list');

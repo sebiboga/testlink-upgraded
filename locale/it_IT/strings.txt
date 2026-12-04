@@ -2532,3 +2532,4 @@ $TLS_link_report_tester_platform_matrix = "Matrice di esecuzione tester × piatt
 $TLS_link_report_result_streak = "Serie dei risultati di esecuzione"; // Execution result streak report (Refs #2139)
 $TLS_link_report_execution_heatmap = "Execution Heatmap"; // Execution heatmap report (Refs #2144)
 $TLS_link_report_jmeter_jtl_viewer = "Visualizzatore JMeter JTL"; // Refs #2145
+$TLS_link_report_suite_tester_matrix = "Suite x Tester Matrix"; // Suite x tester execution matrix report (Refs #2149)

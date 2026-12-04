@@ -2825,6 +2825,11 @@ function getActions(&$gui,$baseURL) {
   $actions->executionHeatmap =
     "/gui/templates/results/executionHeatmap.html?{$ctx}";
 
+  // Refs #2149: Suite x Tester Execution Matrix report (net-new screen).
+  // Suites as rows, assigned testers as columns, execution coverage per cell.
+  $actions->suiteTesterMatrix =
+    "/gui/templates/results/suiteTesterMatrix.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

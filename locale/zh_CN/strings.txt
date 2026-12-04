@@ -4264,3 +4264,4 @@ $TLS_link_report_tester_platform_matrix = "测试计划测试人员 × 平台执
 $TLS_link_report_result_streak = "执行结果连续"; // Execution result streak report (Refs #2139)
 $TLS_link_report_execution_heatmap = "Execution Heatmap"; // Execution heatmap report (Refs #2144)
 $TLS_link_report_jmeter_jtl_viewer = "JMeter JTL 查看器"; // Refs #2145
+$TLS_link_report_suite_tester_matrix = "Suite x Tester Matrix"; // Suite x tester execution matrix report (Refs #2149)

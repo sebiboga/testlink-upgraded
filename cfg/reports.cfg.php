@@ -955,6 +955,17 @@ $tlCfg->reports_list['execution_heatmap'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2149: Test Plan Suite x Tester Execution Matrix (net-new). Rows are
+// test suites, columns are the plan's assigned testers (+unassigned); each
+// cell shows assignment and latest-execution coverage. Backed by the
+// api/suitetestermatrix BFF (init/report/detail).
+$tlCfg->reports_list['suite_tester_matrix'] = array(
+	'title' => 'link_report_suite_tester_matrix',
+	'url' => 'gui/templates/results/suiteTesterMatrix.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2047: Requirement Traceability Gaps (net-new). Open, stale and
 // missing requirement-to-test-case links in one test project.
 $tlCfg->reports_list['requirement_traceability_gaps'] = array(

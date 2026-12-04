@@ -408,6 +408,11 @@ if ($tplan_id > 0) {
                 // Refs #2144: day-of-week x hour execution activity heatmap.
                 $hrefR = '/gui/templates/results/executionHeatmap.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_suite_tester_matrix') {
+                // Refs #2149: test suites as rows, assigned testers as columns,
+                // execution coverage and results in each cell.
+                $hrefR = '/gui/templates/results/suiteTesterMatrix.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).
