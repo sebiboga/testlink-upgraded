@@ -163,7 +163,8 @@ pre.raw { max-height: 220px; overflow: auto; background: #f7f7f7; padding: 10px;
 <script>
 var params = new URLSearchParams(window.location.search);
 var tproject_id = parseInt(params.get('tproject_id')) || 0;
-var STATE = { projects: [], context: null, grants: { write: false }, runs: [], summary: null };
+var STATE = { projects: [], context: null, grants: { write: false }, runs: [], summary: null,
+  planFilter: 0, buildFilter: 0, filterInit: false };
 
 function esc(s) {
   if (s === null || s === undefined) return '';
@@ -183,6 +184,12 @@ function apiUrl(action, extra) {
   if (tproject_id > 0) { u += '&tproject_id=' + encodeURIComponent(tproject_id); }
   if (extra) { u += '&' + extra; }
   return u;
+}
+function filterExtra() {
+  var parts = [];
+  if (STATE.planFilter > 0) { parts.push('tplan_id=' + encodeURIComponent(STATE.planFilter)); }
+  if (STATE.buildFilter > 0) { parts.push('build_id=' + encodeURIComponent(STATE.buildFilter)); }
+  return parts.join('&');
 }
 function showState(code, detail) {
   $('#loadingBox').hide();
@@ -213,8 +220,9 @@ function req(url, opts) {
       .then(function(j){ j._http = r.status; return j; });
   });
 }
-function loadInit() {
+function loadInit(resetFilter) {
   STATE.runs = []; STATE.summary = null;
+  if (resetFilter) { STATE.planFilter = 0; STATE.buildFilter = 0; }
   $('#stateBox').empty().hide();
   $('#loadingBox').show();
   $('#uploadSection, #kpis, #summarySection, #runsSection, #emptyBox').hide();
@@ -245,18 +253,29 @@ function loadInit() {
     (opts.plans || []).forEach(function(p){ $p.append($('<option>').val(p.id).text(p.name)); });
     var $b = $('#buildSel').empty().append($('<option>').val(0).text(t('jjv.none', 'None')));
     (opts.builds || []).forEach(function(b){ $b.append($('<option>').val(b.id).text(b.name)); });
-    var wantPlan = parseInt(params.get('tplan_id')) || 0;
-    var wantBuild = parseInt(params.get('build_id')) || 0;
-    var planName = (opts.plans || []).filter(function(p){ return (+p.id) === wantPlan; })[0];
-    var buildName = (opts.builds || []).filter(function(b){ return (+b.id) === wantBuild; })[0];
-    $('#ctxPlan').text(planName ? planName.name : (wantPlan ? String(wantPlan) : '-'));
-    $('#ctxBuild').text(buildName ? buildName.name : (wantBuild ? String(wantBuild) : '-'));
+    if (!STATE.filterInit) {
+      var deepProject = parseInt(params.get('tproject_id')) || 0;
+      var wantPlan = Math.max(0, parseInt(params.get('tplan_id')) || 0);
+      var wantBuild = Math.max(0, parseInt(params.get('build_id')) || 0);
+      if (deepProject && deepProject !== tproject_id) { wantPlan = 0; wantBuild = 0; }
+      if (wantPlan > 0 && !(opts.plans || []).some(function(p){ return (+p.id) === wantPlan; })) { wantPlan = 0; }
+      if (wantBuild > 0 && !(opts.builds || []).some(function(b){ return (+b.id) === wantBuild; })) { wantBuild = 0; }
+      STATE.planFilter = wantPlan;
+      STATE.buildFilter = wantBuild;
+      STATE.filterInit = true;
+    }
+    var planName = (opts.plans || []).filter(function(p){ return (+p.id) === STATE.planFilter; })[0];
+    var buildName = (opts.builds || []).filter(function(b){ return (+b.id) === STATE.buildFilter; })[0];
+    $('#ctxPlan').text(planName ? planName.name : (STATE.planFilter ? String(STATE.planFilter) : '-'));
+    $('#ctxBuild').text(buildName ? buildName.name : (STATE.buildFilter ? String(STATE.buildFilter) : '-'));
+    if (STATE.planFilter > 0) { $('#planSel').val(STATE.planFilter); }
+    if (STATE.buildFilter > 0) { $('#buildSel').val(STATE.buildFilter); }
     loadRuns();
   }).catch(function() { $('#loadingBox').hide(); showState('network', t('jjv.errNetwork', 'Network error')); });
 }
 function loadRuns() {
   $('#runsBody').empty(); $('#runsEmpty').hide();
-  req(apiUrl('runs')).then(function(j) {
+  req(apiUrl('runs', filterExtra())).then(function(j) {
     if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
     STATE.runs = j.runs || [];
     var $body = $('#runsBody').empty();
@@ -369,7 +388,16 @@ function upload(formData) {
       }
       toast(t('jjv.uploadOk', 'JTL analysed'));
       var fname = ($('#fileInput')[0].files[0] || {}).name || '';
+      var keepPlan = $('#planSel').val(), keepBuild = $('#buildSel').val();
+      var keepPlanTxt = $('#planSel option:selected').text();
+      var keepBuildTxt = $('#buildSel option:selected').text();
       $('#uploadForm')[0].reset();
+      $('#planSel').val(keepPlan);
+      $('#buildSel').val(keepBuild);
+      STATE.planFilter = parseInt(keepPlan) || 0;
+      STATE.buildFilter = parseInt(keepBuild) || 0;
+      $('#ctxPlan').text(STATE.planFilter > 0 ? keepPlanTxt : '-');
+      $('#ctxBuild').text(STATE.buildFilter > 0 ? keepBuildTxt : '-');
       renderSummary(j.summary, { file_name: fname, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') });
       loadRuns();
     }).catch(function() {
@@ -379,8 +407,8 @@ function upload(formData) {
     });
 }
 $(function() {
-  $('#btnRefresh').on('click', loadInit);
-  $('#projectSel').on('change', function() { tproject_id = parseInt($(this).val()) || 0; loadInit(); });
+  $('#btnRefresh').on('click', function() { loadInit(); });
+  $('#projectSel').on('change', function() { tproject_id = parseInt($(this).val()) || 0; loadInit(true); });
   $('#btnClose').on('click', function() {
     if (window.parent && window.parent !== window) { window.parent.postMessage({ action: 'close' }, window.location.origin); }
     window.close();
