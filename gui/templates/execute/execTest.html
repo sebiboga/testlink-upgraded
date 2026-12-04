@@ -1156,11 +1156,45 @@ function execNextTarget() {
   return vis[(idx + 1) % vis.length];
 }
 
+// predecessor of the currently open case inside the visible (filtered) list.
+// Mirror of execNextTarget() (Refs #1159): 'unlimited' walks the whole visible
+// list with cyclic wrap; 'limited' wraps only among the members of the SAME
+// test suite. This is the modern flat-list equivalent of the legacy backward
+// direction (moveTowards = backward, execSetResults.php move2previous).
+function execPrevTarget() {
+  if (!current || !current.tcase) return null;
+  var vis = visibleItems();
+  if (vis.length === 0) return null;
+  var idx = -1;
+  for (var i = 0; i < vis.length; i++) {
+    if (vis[i].tcase_id === current.tcase.id) { idx = i; break; }
+  }
+  if (idx === -1) return vis[vis.length - 1]; // filtered out -> tail of list
+  if (saveAndMoveMode() === 'limited') {
+    var suite = vis[idx].tsuite_path;
+    var members = [];
+    for (var j = 0; j < vis.length; j++) {
+      if (vis[j].tsuite_path === suite) members.push(vis[j]);
+    }
+    var mi = members.indexOf(vis[idx]);
+    return members[(mi - 1 + members.length) % members.length];
+  }
+  return vis[(idx - 1 + vis.length) % vis.length];
+}
+
 // legacy "move2next" (execSetResults.php:617): navigate WITHOUT saving
 function moveToNext() {
   if (roMode) return;
   var target = execNextTarget();
   if (!target) { toast(TLi18n.t('exe.noNextCase'), true); return; }
+  openCase(target.tcase_id, target.tcversion_id);
+}
+
+// legacy "move2previous": navigate WITHOUT saving, backward direction
+function moveToPrevious() {
+  if (roMode) return;
+  var target = execPrevTarget();
+  if (!target) { toast(TLi18n.t('exe.noPrevCase'), true); return; }
   openCase(target.tcase_id, target.tcversion_id);
 }
 
@@ -1666,6 +1700,9 @@ function renderForm() {
   h += '<button class="btn-teal" onclick="saveExecution(\'next\')"'
     + (roMode ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '')
     + '><i class="fa fa-forward-step"></i> <span data-i18n="exe.saveAndMoveNext">Save and move to next</span></button>';
+  h += '<button class="btn-dark" onclick="moveToPrevious()"'
+    + (roMode ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '')
+    + '><i class="fa fa-arrow-left"></i> <span data-i18n="exe.moveToPrevious">Previous</span></button>';
   h += '<button class="btn-dark" onclick="moveToNext()"'
     + (roMode ? ' disabled style="opacity:.5;cursor:not-allowed;"' : '')
     + '><i class="fa fa-arrow-right"></i> <span data-i18n="exe.moveToNext">Next</span></button>';
