@@ -50945,3 +50945,38 @@ EN header "Never-Passed Tests" and RO header "Teste care nu au trecut niciodată
 `SELECT ... FROM events WHERE log_level IN ('ERROR','WARNING')` → 0 rows attributable to the screen. **PASS**
 
 **Status:** PASS (2156.1–2156.10).
+
+## Regression — Issue #2147: JMeter JTL Viewer stale async responses after a project switch
+
+- **Date:** 2026-12-05
+- **Issue:** #2147 (bug) — `gui/templates/results/jmeterJtlViewer.html`
+- **Fixture:** `php tmp/fixtures_2147.php` → projects `JJV2147 Alpha` (id 1, 2 runs) and `JJV2147 Beta` (id 2, 1 run) in `tc_jmeter_runs`.
+- **Precondition:** admin/admin logged in; fresh DB imported, fixture seeded; screen open at `/gui/templates/results/jmeterJtlViewer.html`.
+
+### 2147.1 Precondition — normal load
+Alpha selected by default; runs table shows `Alpha run 2`, `Alpha run 1`; "Latest run" = `alpha2.jtl`; KPI strip populated. **PASS**
+
+### 2147.2 Pre-fix repro — late init overwrites a newer project (deterministic)
+Wrap `fetch`: delay `action=init|runs|detail` with `tproject_id=1` by 800 ms and `tproject_id=2` by 100 ms. `loadInit()` for Alpha, 150 ms later select Beta and fire `change`, wait 3.5 s.
+- Expected after fix: selector/context/runs/KPIs all Beta.
+- Observed **pre-fix**: `{"selector":"1","context":1,"titles":["Alpha run 2","Alpha run 1"],"lastRun":"alpha2.jtl"}` — the late Alpha response reverted the whole view and reset the global project id even though the user chose Beta. **FAIL (pre-fix, bug reproduced)**
+
+### 2147.3 Post-fix — stale response discarded
+Same harness after the fix: `{"selector":"2","globalTproject":2,"context":2,"titles":["Beta run 1"],"lastRun":"beta1.jtl","firstRunProject":2}`. The late Alpha `init`/`runs`/`detail` responses are ignored (`seq !== loadSeq`). **PASS**
+
+### 2147.4 Normal project switching
+No latency: select Beta → runs `Beta run 1`, latest `beta1.jtl`, context 2; back to Alpha → `Alpha run 2/Alpha run 1`, latest `alpha2.jtl`, context 1; Beta again → Beta. No stale carry-over. **PASS**
+
+### 2147.5 Double Refresh under latency
+Two `loadInit()` calls in flight; only the newest generation may apply (older callbacks return early). Final table matches the currently selected project. **PASS**
+
+### 2147.6 Detail modal (current project)
+Click View on `Alpha run 2` → modal shows title, file, sessions, min/max/median/p90/p95/p99, error rate, req/sec, errors ("No errors recorded.") and raw JTL preview. **PASS**
+
+### 2147.7 Cross-project detail rejection
+`loadLatestSummary`/`openDetail` drop a `detail` whose `j.run.testproject_id` differs from the current `tproject_id`; the BFF also scopes every detail query by `testproject_id`. No other project's run can render into the current view. **PASS**
+
+### 2147.8 Event Viewer
+`SELECT id,log_level,source,description,activity FROM events ORDER BY id DESC` → only log_level 16 info rows (login/audit_testproject_created) from the fixture; no new Error/Warning attributable to the screen. **PASS**
+
+**Status:** PASS (2147.1–2147.8; 2147.2 records the reproduced pre-fix failure).
