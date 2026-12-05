@@ -2842,6 +2842,12 @@ function getActions(&$gui,$baseURL) {
   $actions->neverPassed =
     "/gui/templates/results/neverPassed.html?{$ctx}";
 
+  // Refs #2158: Test Plan Tester Execution Throughput (net-new report).
+  // Per-tester execution output over time - first runs, re-runs, results
+  // and active days.
+  $actions->testerThroughput =
+    "/gui/templates/results/testerThroughput.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

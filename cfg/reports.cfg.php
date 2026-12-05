@@ -1039,6 +1039,16 @@ $tlCfg->reports_list['tc_keyword_coverage'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2158: Test Plan Tester Execution Throughput (net-new). Per-tester
+// execution output over time for the addressed plan - first runs, re-runs,
+// results and active days (distinct from assignment workload).
+$tlCfg->reports_list['tester_throughput'] = array(
+	'title' => 'link_report_tester_throughput',
+	'url' => 'gui/templates/results/testerThroughput.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Add custom configuration
 clearstatcache();
 $f2inc = TL_ABS_PATH . 'cfg/custom_reports.cfg.php';

@@ -423,6 +423,11 @@ if ($tplan_id > 0) {
                 // execution (never run / failed only / blocked only / mixed).
                 $hrefR = '/gui/templates/results/neverPassed.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_tester_throughput') {
+                // Refs #2158: per-tester execution output over time (first
+                // runs, re-runs, results and active days).
+                $hrefR = '/gui/templates/results/testerThroughput.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).

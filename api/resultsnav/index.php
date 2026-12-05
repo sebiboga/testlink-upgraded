@@ -239,6 +239,8 @@ $bff = function ($action) use ($db, $user) {
             'tester_consistency' => 'gui/templates/results/testerConsistency.html',
             // Refs #2156: Test Plan Never-Passed Tests.
             'never_passed' => 'gui/templates/results/neverPassed.html',
+            // Refs #2158: Test Plan Tester Execution Throughput.
+            'tester_throughput' => 'gui/templates/results/testerThroughput.html',
         );
 
         $reportList = config_get('reports_list');
