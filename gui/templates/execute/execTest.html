@@ -227,16 +227,16 @@ a.bug-badge:hover { background: #f8d7da; color: #a93226; }
 <div class="loading" id="loadingBox"><i class="fa fa-spinner fa-spin"></i> <span data-i18n="exe.loading">Loading execution context...</span></div>
 
 <div id="notesPanel" style="display:none;margin:12px 24px 0;">
-  <div class="notes-box" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
-    <div class="notes-head" data-i18n="exe.tplanNotes" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Test Plan Notes</div>
+  <div id="tplanNotesBox" class="notes-box" data-notes-key="tpn_view_status" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
+    <div class="notes-head" data-i18n="exe.tplanNotes" role="button" aria-expanded="false" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Test Plan Notes</div>
     <div class="notes-body" style="padding:10px 14px;color:#555;font-size:13px;white-space:pre-wrap;"></div>
   </div>
-  <div id="buildNotesBox" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
-    <div class="notes-head" data-i18n="exe.buildNotes" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Build Notes</div>
+  <div id="buildNotesBox" class="notes-box" data-notes-key="bn_view_status" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
+    <div class="notes-head" data-i18n="exe.buildNotes" role="button" aria-expanded="false" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Build Notes</div>
     <div class="notes-body" style="padding:10px 14px;color:#555;font-size:13px;white-space:pre-wrap;"></div>
   </div>
-  <div id="platformNotesBox" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
-    <div class="notes-head" data-i18n="exe.platformNotes" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Platform Notes</div>
+  <div id="platformNotesBox" class="notes-box" data-notes-key="platform_notes_view_status" style="border:1px solid #ddd;border-radius:6px;background:#fff;margin-bottom:8px;">
+    <div class="notes-head" data-i18n="exe.platformNotes" role="button" aria-expanded="false" style="cursor:pointer;padding:8px 14px;font-weight:700;color:#333;background:#f7f7f7;border-bottom:1px solid #eee;border-radius:6px 6px 0 0;">Platform Notes</div>
     <div class="notes-body" style="padding:10px 14px;color:#555;font-size:13px;white-space:pre-wrap;"></div>
   </div>
 </div>
@@ -524,7 +524,6 @@ function boot() {
 // (legacy execSetResults.tpl tplan_notes / build_notes / platform_notes
 // sections; show/hide + per-section status memory mirror legacy behavior)
 function renderNotes() {
-  var body = $('.notes-body', $('#notesPanel').parent());
   var tplanNotes = (initData.tplan && initData.tplan.notes) || '';
   var build = currentBuildObj();
   var buildNotes = (build && build.notes) || '';
@@ -533,18 +532,64 @@ function renderNotes() {
 
   if (!tplanNotes && !buildNotes && !platNotes) { $('#notesPanel').hide(); return; }
 
-  $('#notesPanel .notes-box:first .notes-body').text(tplanNotes);
+  $('#tplanNotesBox .notes-body').text(tplanNotes);
   $('#buildNotesBox .notes-body').text(buildNotes);
   $('#platformNotesBox .notes-body').text(platNotes);
   $('#buildNotesBox').toggle(!!buildNotes);
   $('#platformNotesBox').toggle(!!platNotes);
   $('#notesPanel').show();
+  $('#notesPanel .notes-box').each(function () { applyNotesViewState(this); });
   bindNotesToggle();
+}
+
+// Per-user expand/collapse memory, mirroring legacy execSetResults.php
+// manageCookies() (Refs #1163): keys tpn_view_status / bn_view_status /
+// platform_notes_view_status, default 0 = collapsed (LAST_USER_CHOICE
+// fallback in config.inc.php:1190-1192). Persists in localStorage and also a
+// legacy-style cookie so the classic screen sees the same last choice.
+var NOTES_COOKIE_PREFIX = 'TL_execSetResults_';
+function notesReadViewState(key) {
+  try {
+    var v = window.localStorage.getItem(key);
+    if (v !== null) { return v; }
+  } catch (e) {}
+  var needle = NOTES_COOKIE_PREFIX + key;
+  var cs = document.cookie ? document.cookie.split(';') : [];
+  for (var i = 0; i < cs.length; i++) {
+    var c = cs[i].replace(/^\s+/, '');
+    var eq = c.indexOf('=');
+    var name = eq >= 0 ? c.substring(0, eq) : c;
+    if (name === needle || name.slice(-needle.length) === needle) {
+      return eq >= 0 ? c.substring(eq + 1) : '';
+    }
+  }
+  return null;
+}
+function notesWriteViewState(key, expanded) {
+  var s = expanded ? '1' : '0';
+  try { window.localStorage.setItem(key, s); } catch (e) {}
+  try {
+    document.cookie = NOTES_COOKIE_PREFIX + key + '=' + s +
+      '; path=/; max-age=' + (60 * 60 * 24 * 30) + '; samesite=Lax';
+  } catch (e) {}
+}
+function applyNotesViewState(box) {
+  var key = $(box).attr('data-notes-key');
+  if (!key) { return; }
+  var expanded = notesReadViewState(key) === '1';
+  $(box).find('.notes-body').toggle(expanded);
+  $(box).find('.notes-head').attr('aria-expanded', expanded ? 'true' : 'false');
 }
 
 function bindNotesToggle() {
   $('#notesPanel .notes-head').off('click').on('click', function () {
-    $(this).next('.notes-body').toggle();
+    var $head = $(this);
+    var $body = $head.next('.notes-body');
+    var expand = !$body.is(':visible');
+    $body.toggle(expand);
+    $head.attr('aria-expanded', expand ? 'true' : 'false');
+    var key = $head.closest('.notes-box').attr('data-notes-key');
+    if (key) { notesWriteViewState(key, expand); }
   });
 }
 

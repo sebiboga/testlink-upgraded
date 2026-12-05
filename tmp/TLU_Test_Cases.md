@@ -50990,3 +50990,18 @@ Override `fetch`: `action=init` delayed 800 ms, `action=delete` delayed 1400 ms.
 `loadRuns()` no longer bumps `loadSeq` on its own (fallback captures the current generation), so Delete/Upload reloads cannot supersede an in-flight `loadInit`. `upload()` captures the project id and drops a response only if the selected project changed; same-project late responses still render and reload. Delete/Upload only call `loadRuns(loadSeq)` with the current generation. **PASS**
 
 **Status (final):** PASS (2147.1–2147.10; 2147.2 records the reproduced pre-fix failure; 2147.9–2147.10 cover the code-review follow-up).
+
+## Task — Issue #1163: execTest notes panels per-user view memory
+
+**Precondition:** run `php tmp/fixtures_1163.php` (creates project `NTS1163`, plan `NTS1163 Plan` id 2, build `NTS Build 1` with notes, platform `NTS Platform A` with notes, plan notes; one TC + execution). Open `http://localhost:8082/gui/templates/execute/execTest.html?tproject_id=1&tplan_id=2` as admin.
+
+| # | Step | Expected | Actual |
+|---|------|----------|--------|
+| 1163.1 | Load screen | Test Plan / Build / Platform Notes headers render; all bodies collapsed by default (legacy `LAST_USER_CHOICE` fallback 0) | 3 headers, all bodies `display:none`, `aria-expanded=false` — PASS |
+| 1163.2 | Click "Test Plan Notes" | body expands and `localStorage.tpn_view_status=1`, legacy cookie written | visible, `aria-expanded=true`, ls `1` — PASS |
+| 1163.3 | Reload page | Test Plan Notes stays expanded (per-user memory) | expanded after reload — PASS |
+| 1163.4 | Expand Build+Platform, collapse Test Plan, reload | independent states persist (`bn=1`,`platform_notes_view_status=1`,`tpn=0`) | tplan collapsed, build+platform expanded — PASS |
+| 1163.5 | Clear localStorage, reload (cookie fallback) | state restored from legacy-style cookie `TL_execSetResults_<key>` | same states restored — PASS |
+| 1163.6 | Check console | no JS errors/warnings | no console messages — PASS |
+
+**Status:** PASS (1163.1–1163.6). Implementation: `gui/templates/execute/execTest.html` renderNotes/bindNotesToggle + notesReadViewState/notesWriteViewState/applyNotesViewState. Existing BFF payload (`api/execute/index.php` tplan/builds/platforms notes) reused. No new i18n keys (existing exe.tplanNotes/buildNotes/platformNotes).
