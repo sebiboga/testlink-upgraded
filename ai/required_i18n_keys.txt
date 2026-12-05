@@ -55,3 +55,8 @@ ts.metricsNotesTitle
 ts.metricsNotesHint
 ts.metricsNotesLabel
 ts.metricsNotesSave
+
+ts.bugStructureNotesTitle
+ts.bugStructureNotesHint
+ts.bugStructureNotesLabel
+ts.bugStructureNotesSave
