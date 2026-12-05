@@ -50788,3 +50788,19 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - `GET /api/execute/index.php?action=tcLinkedBugs&tplan_id=2&tcase_id=4&tcversion_id=5&build_id=1&platform_id=0` → `linked_bugs[0].url=https://issuetracker.example.org/view.php?id=156001001` (the enrichment branch now extracts the href from the legacy object's `->link`; a string-only check would have left the #2150 card non-clickable).
 - Direct `get_bugs_for_exec($db,$its,2,array('id','summary'))` probe with the type-24 double returns both `id=156001001` and `summary`, so `reports?action=by_status` no longer hits an undefined `id` key.
 - Unrelated pre-existing defect found during this check (filed separately): `reports?action=by_status` → HTTP 500 `count(): Argument #1 must be Countable|array, null given` at `api/reports/index.php:2332` when the project has no custom fields and a failed execution exists.
+
+## Task — Issue #1161: Execute Tests copy issues from latest execution
+
+**Precondition:** fresh TestLink DB; `php tmp/fixtures_1161.php` → project `CopyIssues1161` (tproject 1, plan 2, open build 1, tcase 4 / tcversion 5), with an OLDER execution (`CI-OLD-1`) and a LATEST execution (`CI-LATEST-1`, `CI-LATEST-2`); `custom_config.inc.php` sets `exec_cfg->copyLatestExecIssues->enabled = TRUE` and `->default = TRUE`; logged in `admin/admin`.
+
+**Steps:**
+1. Open `gui/templates/execute/execTest.html?tplan_id=2&tproject_id=1`, click `CI1161-1`. Expect a **Copy issues from latest execution** checkbox after the Linked Bugs card, **pre-checked** (config default).
+2. Select status *Passed* and click *Save execution*. Expect a `copyIssuesDone` toast; a new execution row appears in the history with bug chips `CI-LATEST-1`/`CI-LATEST-2`.
+3. DB check: `SELECT execution_id, bug_id FROM execution_bugs ORDER BY execution_id, bug_id` → the new execution has `CI-LATEST-1`, `CI-LATEST-2`; it must NOT have the older run's `CI-OLD-1`.
+4. API gate: set `enabled = FALSE` in `custom_config.inc.php`, then `POST /api/execute/index.php?action=save` with `copy_issues=1` → expect `copy_issues.requested = 0` and no bugs copied.
+5. Set `enabled = TRUE`, reload → checkbox present again.
+6. `php -l api/execute/index.php`; `bash ai/verify_i18n_coverage.sh`; check `events` for new Error/Warning rows.
+
+**Expected:** the checkbox is config-gated and default-checked; saving copies the bug ids of the system-wide latest execution of the version (not an older run) onto the fresh execution; a config-disabled instance ignores a forged `copy_issues` payload; no raw i18n keys; Event Viewer clean.
+
+**Actual result (2026-12-05):** PASS — checkbox rendered pre-checked in the browser; browser save created execution 4 carrying `CI-LATEST-1`/`CI-LATEST-2` (not `CI-OLD-1`) with the toast; curl `copy_issues=1` returned `{"requested":1,"status_ok":1,"copied":2}`; config-disabled forged POST returned `{"requested":0,...}` and copied nothing; `php -l` PASS; i18n gate 9/9 PASS; `events` clean.
