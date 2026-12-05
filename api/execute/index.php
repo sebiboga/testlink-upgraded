@@ -810,6 +810,17 @@ if ($action === 'init') {
         'new_exec_latest' => (isset($execCfg->exec_mode)
             && isset($execCfg->exec_mode->new_exec)
             && strval($execCfg->exec_mode->new_exec) === 'latest') ? 1 : 0,
+        // Refs #1161: legacy exec_cfg->copyLatestExecIssues (config.inc.php:
+        // 1197-1208, default DISABLED) gates the "Copy issues from latest
+        // execution" checkbox; ->default pre-checks it. Same contract as the
+        // Set Results BFF (api/execsetresults/index.php:899-906).
+        'copy_latest_exec_issues_enabled' =>
+            (isset($execCfg->copyLatestExecIssues)
+             && !empty($execCfg->copyLatestExecIssues->enabled)) ? 1 : 0,
+        'copy_latest_exec_issues_default' =>
+            (isset($execCfg->copyLatestExecIssues)
+             && !empty($execCfg->copyLatestExecIssues->enabled)
+             && !empty($execCfg->copyLatestExecIssues->default)) ? 1 : 0,
         // Refs #1157: legacy execute_cases button visibility
         // (execSetResults.tpl:275, exec_cfg->enable_test_automation).
         'test_automation_enabled' => empty($execCfg->enable_test_automation) ? 0 : 1,
@@ -1599,6 +1610,15 @@ if ($action === 'save') {
     $copyAttFromLEXEC = (isset($payload['copy_att_from_lexec'])
         && in_array(strtolower(strval($payload['copy_att_from_lexec'])),
                     ['1', 'true', 'on', 'yes']));
+    // Refs #1161: legacy copyIssues checkbox (exec_controls.inc.tpl:74-79,
+    // exec_img_controls.inc.tpl:91-97 -> name 'copyIssues[tcversion_id]').
+    // Gated on exec_cfg->copyLatestExecIssues->enabled exactly like the legacy
+    // form, so a forged payload cannot enable a config-disabled feature.
+    $copyIssuesFlag = (isset($payload['copy_issues'])
+        && in_array(strtolower(strval($payload['copy_issues'])),
+                    ['1', 'true', 'on', 'yes'])
+        && isset($execCfgSave->copyLatestExecIssues)
+        && !empty($execCfgSave->copyLatestExecIssues->enabled));
     $stepsIn = isset($payload['steps']) && is_array($payload['steps'])
         ? $payload['steps'] : [];
 
@@ -1763,6 +1783,21 @@ if ($action === 'save') {
         }
     }
 
+    // Refs #1161: 'Copy issues from latest execution' (legacy copyIssues ->
+    // testcase::getSystemWideLastestExecutionID(), testcase.class.php:8433).
+    // The source is the system-wide latest execution of THIS version, captured
+    // BEFORE write_execution() so the fresh row cannot become the source.
+    $copyLexecId = 0;
+    if ($copyIssuesFlag) {
+        try {
+            $copyTcaseMgr = new testcase($db);
+            $copyLexecId =
+                intval($copyTcaseMgr->getSystemWideLastestExecutionID($tcversionId));
+        } catch (Exception $e) {
+            $copyLexecId = 0;
+        }
+    }
+
     $issueTracker = null;
     write_execution($db, $execSign, $execData, $issueTracker);
 
@@ -1838,6 +1873,28 @@ if ($action === 'save') {
         }
     }
 
+    // Refs #1161: re-link the bug ids of the source execution onto the fresh
+    // one (legend: lib/functions/exec.inc.php:766 copyIssues()).
+    $copyIssuesInfo = ['status_ok' => 0, 'copied' => 0];
+    if ($copyIssuesFlag && $newExecId > 0
+        && $copyLexecId > 0 && $copyLexecId !== $newExecId) {
+        try {
+            $bugTbl = tlObjectWithDB::getDBTables(array('execution_bugs'));
+            $blist = $db->fetchRowsIntoMap(
+                "SELECT bug_id FROM {$bugTbl['execution_bugs']}" .
+                " WHERE execution_id = " . intval($copyLexecId), 'bug_id');
+            if (is_array($blist) && count($blist) > 0) {
+                copyIssues($db, $copyLexecId, $newExecId);
+                $copyIssuesInfo = ['status_ok' => 1, 'copied' => count($blist)];
+                logAuditEvent('Issues copied from execution ' . $copyLexecId .
+                    ' to execution ' . $newExecId,
+                    'CREATE', $newExecId, 'executions');
+            }
+        } catch (\Throwable $e) {
+            $copyIssuesInfo = ['status_ok' => 0, 'copied' => 0];
+        }
+    }
+
     // Upload attachments at EXECUTION level, same sink the legacy
     // write_execution() uses (addAttachmentsToExec, exec.inc.php:206-216,
     // 1036+). The frontend posts this dedicated 'exec_attachments' field
@@ -1889,6 +1946,12 @@ if ($action === 'save') {
         // extension/name filtered by allowed_files): surface it instead of the
         // silent success the legacy flow gives (attachments whitelist)
         'attachments_rejected' => ($sentCount > 0 && $uploadedCount === 0),
+        // Refs #1161: outcome of the legacy copyIssues option
+        'copy_issues' => [
+            'requested' => $copyIssuesFlag ? 1 : 0,
+            'status_ok' => $copyIssuesInfo['status_ok'],
+            'copied' => $copyIssuesInfo['copied'],
+        ],
     ]);
 }
 

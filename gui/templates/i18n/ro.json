@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "Ștergeți această execuție? Nu poate fi anulată.",
   "exe.confirmSwitchVersion": "Comutați la această versiune a cazului de test? Modificările nesalvate se vor pierde.",
   "exe.copyAttFromLatest": "Copiază atașamentele de la ultima execuție",
+  "exe.copyLatestIssues": "Copiază problemele de la ultima execuție",
+  "exe.copyIssuesDone": "Probleme copiate de la ultima execuție",
   "exe.copyDirectLink": "Copiază link-ul direct către execuție",
   "exe.createBug": "Creează și leagă bug",
   "exe.createBugDone": "Bug {id} creat și legat.",

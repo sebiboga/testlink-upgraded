@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "Diese Ausführung löschen? Dies kann nicht rückgängig gemacht werden.",
   "exe.confirmSwitchVersion": "Zu dieser Testfall-Version wechseln? Nicht gespeicherte Änderungen gehen verloren.",
   "exe.copyAttFromLatest": "Anhänge von der letzten Ausführung kopieren",
+  "exe.copyLatestIssues": "Issues aus letzter Ausführung kopieren",
+  "exe.copyIssuesDone": "Issues aus letzter Ausführung kopiert",
   "exe.copyDirectLink": "Direkten Link zur Ausführung kopieren",
   "exe.createBug": "Bug erstellen & verknüpfen",
   "exe.createBugDone": "Bug {id} erstellt und verknüpft.",

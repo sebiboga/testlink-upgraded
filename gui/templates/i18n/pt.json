@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "Excluir esta execução? Não pode ser desfeita.",
   "exe.confirmSwitchVersion": "Alternar para esta versão do caso de teste? As alterações não salvas serão perdidas.",
   "exe.copyAttFromLatest": "Copiar anexos da última execução",
+  "exe.copyLatestIssues": "Copiar defeitos da última execução",
+  "exe.copyIssuesDone": "Defeitos copiados da última execução",
   "exe.copyDirectLink": "Copiar link direto para a execução",
   "exe.createBug": "Criar e vincular bug",
   "exe.createBugDone": "Bug {id} criado e vinculado.",

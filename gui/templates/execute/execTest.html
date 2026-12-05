@@ -1533,6 +1533,25 @@ function execDurationEnabled() {
   return !!(initData && initData.exec_duration_enabled);
 }
 
+// Refs #1161: legacy exec_cfg->copyLatestExecIssues gate (config.inc.php:
+// 1197-1208). The checkbox is pre-checked from ->default, mirroring
+// exec_controls.inc.tpl:74-79 / exec_img_controls.inc.tpl:91-97.
+function copyIssuesEnabled() {
+  return !!(initData && initData.copy_latest_exec_issues_enabled);
+}
+
+function renderCopyIssuesBlock() {
+  if (!copyIssuesEnabled()) { return ''; }
+  var checked = !!(initData && initData.copy_latest_exec_issues_default);
+  var h = '<label style="font-size:12.5px;font-weight:600;color:#444;display:flex;'
+    + 'align-items:center;gap:6px;margin:10px 0 8px;cursor:pointer;">'
+    + '<input type="checkbox" id="copyIssues"'
+    + (checked ? ' checked' : '') + (roMode ? ' disabled' : '') + '>'
+    + '<span data-i18n="exe.copyLatestIssues">'
+    + esc(TLi18n.t('exe.copyLatestIssues')) + '</span></label>';
+  return h;
+}
+
 function fmtBytes(b) {
   if (!b) return '0 B';
   if (b < 1024) return b + ' B';
@@ -1609,6 +1628,8 @@ function renderForm() {
   }
 
   h += renderLinkedBugsTable();
+
+  h += renderCopyIssuesBlock();
 
   if (current.exec_history && current.exec_history.length > 0) {
     h += renderHistoryHtml();
@@ -2142,6 +2163,12 @@ function saveExecution(navTo) {
     fd.append('copy_att_from_lexec', '1');
   }
 
+  // copy issues from the latest execution (legacy copyIssues checkbox)
+  var $copi = $('#copyIssues');
+  if ($copi.length && $copi.is(':checked')) {
+    fd.append('copy_issues', '1');
+  }
+
   // claim the execution task for the current user (legacy execSetResults
   // assignTask checkbox, only offered while the version has no tester)
   var $asg = $('#assignTask');
@@ -2179,6 +2206,10 @@ function saveExecution(navTo) {
       // like a silent success, see execTestIssueViewUrl()/attachments
       if (r.attachments_rejected) {
         toast(TLi18n.t('exe.attachmentsRejected'), true);
+      }
+      // Refs #1161: legacy copyIssues feedback
+      if (r.copy_issues && r.copy_issues.status_ok) {
+        toast(TLi18n.t('exe.copyIssuesDone'));
       }
       loadList();
       loadNav(false);

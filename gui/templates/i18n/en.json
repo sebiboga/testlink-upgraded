@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "Delete this execution? This cannot be undone.",
   "exe.confirmSwitchVersion": "Switch to this test case version? Unsaved changes will be lost.",
   "exe.copyAttFromLatest": "Copy attachments from latest execution",
+  "exe.copyLatestIssues": "Copy issues from latest execution",
+  "exe.copyIssuesDone": "Issues copied from latest execution",
   "exe.copyDirectLink": "Copy direct link to execution",
   "exe.createBug": "Create & link bug",
   "exe.createBugDone": "Bug {id} created and linked.",

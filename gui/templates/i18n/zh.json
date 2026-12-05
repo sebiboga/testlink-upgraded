@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "删除此执行？无法撤消。",
   "exe.confirmSwitchVersion": "切换到该测试用例版本？未保存的更改将丢失。",
   "exe.copyAttFromLatest": "从最近一次执行复制附件",
+  "exe.copyLatestIssues": "从最新执行复制问题",
+  "exe.copyIssuesDone": "已从最新执行复制问题",
   "exe.copyDirectLink": "复制执行的直接链接",
   "exe.createBug": "创建并关联 Bug",
   "exe.createBugDone": "Bug {id} 已创建并关联。",

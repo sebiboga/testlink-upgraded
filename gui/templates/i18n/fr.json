@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "Supprimer cette exécution ? Cette action est irréversible.",
   "exe.confirmSwitchVersion": "Basculer vers cette version du cas de test ? Les modifications non enregistrées seront perdues.",
   "exe.copyAttFromLatest": "Copier les pièces jointes de la dernière exécution",
+  "exe.copyLatestIssues": "Copier les anomalies de la dernière exécution",
+  "exe.copyIssuesDone": "Anomalies copiées depuis la dernière exécution",
   "exe.copyDirectLink": "Copier le lien direct vers l'exécution",
   "exe.createBug": "Créer et lier le bug",
   "exe.createBugDone": "Bug {id} créé et lié.",

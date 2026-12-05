@@ -2417,6 +2417,8 @@
   "exe.confirmDeleteExecution": "この実行を削除しますか？元に戻せません。",
   "exe.confirmSwitchVersion": "このテストケースのバージョンに切り替えますか？保存されていない変更は失われます。",
   "exe.copyAttFromLatest": "最新の実行から添付ファイルをコピー",
+  "exe.copyLatestIssues": "最新の実行から課題をコピー",
+  "exe.copyIssuesDone": "最新の実行から課題をコピーしました",
   "exe.copyDirectLink": "実行への直接リンクをコピー",
   "exe.createBug": "新規作成してリンク",
   "exe.createBugDone": "バグ {id} を作成しリンクしました。",
