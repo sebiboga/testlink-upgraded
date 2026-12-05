@@ -50804,3 +50804,22 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 **Expected:** the checkbox is config-gated and default-checked; saving copies the bug ids of the system-wide latest execution of the version (not an older run) onto the fresh execution; a config-disabled instance ignores a forged `copy_issues` payload; no raw i18n keys; Event Viewer clean.
 
 **Actual result (2026-12-05):** PASS — checkbox rendered pre-checked in the browser; browser save created execution 4 carrying `CI-LATEST-1`/`CI-LATEST-2` (not `CI-OLD-1`) with the toast; curl `copy_issues=1` returned `{"requested":1,"status_ok":1,"copied":2}`; config-disabled forged POST returned `{"requested":0,...}` and copied nothing; `php -l` PASS; i18n gate 9/9 PASS; `events` clean.
+
+## Regression — Issue #2114: Communication & Status Reporting chapter notes
+
+**Precondition:** fresh TestLink DB with a valid project (`Demo Project`, tproject_id=1) and `testproject_strategy_chapters` table present; logged in `admin/admin` (has `mgt_modify_tc`); a read-only user `readonly` (role `tester`, `mgt_view_tc` only) assigned to the same project.
+
+**Steps:**
+1. Pre-fix probe: `GET /api/strategychapter/index.php?action=init&chapter=communication&tproject_id=1` → expect HTTP 400 `bad_chapter`; `grep -c '<textarea' gui/templates/strategy/communication.html` → `0`.
+2. Open `gui/templates/strategy/communication.html?tproject_id=1` as admin. Expect a "Project-specific notes" editor with a `<textarea>`, Save button, and the two static Reporting/Cadence columns still present.
+3. Type text and click *Save notes*. Expect "Notes saved." to persist after the metadata refresh and the "Updated: ... by admin" line to refresh.
+4. Reload the page. Expect the saved text plus author/timestamp to reappear.
+5. `POST /api/strategychapter/index.php?action=save` with the note → HTTP 200; `GET ?action=list&tproject_id=1` includes the `communication` row.
+6. Open `gui/templates/results/strategyReport.html?tproject_id=1`. Expect panel 11 to list the note under the localized *Communication & Status Reporting* title with author/updated; Export/Markdown/PDF include it.
+7. Log in as `readonly`; `GET init` → `can_modify:false`, textarea/Save disabled; `POST save` → HTTP 403 `no_right`, stored text unchanged.
+8. Guest (no cookie) `GET init` → HTTP 401; `chapter=bogus` → HTTP 400 `bad_chapter`; sibling `chapter=tools` still HTTP 200.
+9. `php -l api/strategychapter/index.php`; `python3 -m json.tool` on all 10 bundles; `bash ai/verify_i18n_coverage.sh`; check `events` for new Error/Warning rows.
+
+**Expected:** the chapter has a persisted, project-scoped text area aggregated into report panel 11/PDF; rights-aware read-only and guest paths behave; no raw i18n keys; Event Viewer clean.
+
+**Actual result (2026-12-05):** PASS — pre-fix `communication` init was 400 `bad_chapter` and the page had 0 textareas; post-fix init 200 (`can_modify:true`), browser save showed the persistent "Notes saved." + refreshed timestamp, reload restored the note, DB row `(testproject_id=1, chapter_code=communication, author_id=1)` present; report panel 11 rendered the note under *Communication & Status Reporting* with author/updated; read-only `init` returned `can_modify:false` and `save` returned 403 `no_right` leaving the text unchanged; guest 401, `bogus` 400, `tools` 200; `php -l` clean; all 10 bundles valid; i18n gate 9/9 PASS; `events` only AUDIT `STRATEGY_CHAPTER_SAVE`, no Error/Warning.
