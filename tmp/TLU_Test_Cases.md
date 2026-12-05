@@ -50848,3 +50848,29 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - Step 6 PASS (curl, admin): `init` grants `{"can_execute":1,"ro_access":0,"edit_testcase":1}`; `tcDetails` grants `{"edit_testcase":1}`. Payloads otherwise unchanged (status ok, case/steps returned).
 - Steps 1-5,7: code-path verified against existing modern pattern (`execSetResults.html` openTcSpecWindow + `tcedit-saved` handler; `tcView.html`/`tcEdit.html` already support `editOnExec=1`). Browser MCP not used for full click-through in this run (headless MCP constraint/time); manual browser verification recommended on deploy.
 - PASS (API/permission contract + implementation parity). No regressions observed in changed files' syntax.
+
+## Regression — Issue #2153: results_by_status 500 (count(null) / missing exec.inc.php)
+
+**Context:** `GET /api/reports/index.php?action=by_status&tproject_id=1&tplan_id=2` returned HTTP 500 for a project with no execution custom fields once an assigned execution entered the metrics loop. Two stacked defects on the same path: (1) `count($cfSet)` at `:2332` when `get_linked_cfields_at_execution()` returned `null` (fixed on HEAD by 1a349068a, `is_array` guard); (2) `get_bugs_for_exec()` called at `:2406` but `lib/functions/exec.inc.php` was only required inside the unrelated `issues_by_target_for_tproject_for_tester` action (`:4087`), so by_status hit `Uncaught Error: Call to undefined function get_bugs_for_exec()` when ITS was enabled. This run fixed (2).
+
+**Preconditions**
+- Fresh DB. `php tmp/fixtures_1560.php` (tproject 1 "BugAdd Demo", `testcasecfEnabled=0`, ITS enabled type mantisrestInterface; tplan 2; build 1; tcase 4/tcversion 5/tptcv id 1; exec 1=p, exec 2=f).
+- Assignment row so the metrics loop runs: `INSERT INTO user_assignments (type,feature_id,user_id,build_id,deadline_ts,assigner_id,creation_ts,status) VALUES (1,1,1,1,NULL,1,NOW(),1);`
+- Logged in as admin/admin (Origin + X-Requested-With headers).
+
+**Steps (pre-fix reproduction)**
+1. `curl -b cj -H 'X-Requested-With: XMLHttpRequest' 'http://localhost:8082/api/reports/index.php?action=by_status&tproject_id=1&tplan_id=2'`
+2. Observe `HTTP 500`, empty body; `tmp/php_server.log`: `Uncaught Error: Call to undefined function get_bugs_for_exec() in .../api/reports/index.php:2406`.
+
+**Expected (post-fix)**
+- Same request returns HTTP 200 JSON: `status=ok`, `hasData=true`, `status_type=failed`, failed row for `BAD1560-1:BugAdd Login Check` with tester/build/ts, `bugs:[]`, `cf_columns:[]`, no 500.
+- `status=blocked` and `status=not_run` on same plan return HTTP 200 with `hasData=false`, empty rows (no fatal).
+- No new Error in `events` attributable to the fix.
+
+**Actual result (2026-12-05, HEAD after fix, branch fix/issue-2153-results-by-status-count-null)**
+- Step 1 (reported case, `status=failed` default): `HTTP:200` body `{"status":"ok","hasData":true,...,"status_type":"failed","title":"Failed Test Cases","bug_interface_on":true,"without_bugs_counter":1,"cf_columns":[],"rows":[{"suite_name":"BugAdd Suite","test_title":"BAD1560-1:BugAdd Login Check","version":"1","build":"BugAdd Build 1","tester":"Testlink Administrator","execution_ts":"2026-12-05 11:04:04","notes":"","bugs":[]}]...}`. PASS.
+- `status=blocked`: `HTTP:200`, `status_type=blocked hasData=false rows=0`. PASS.
+- `status=not_run`: `HTTP:200`, `status_type=not_run hasData=false rows=0`. PASS.
+- `events` tail: id=3 WARNING "string 'no_notrun_with_tester' is not localized..." (pre-existing missing locale key, triggered by the not_run probe; not caused by this diff) — no new Error attributable to fix. PASS.
+
+**Status:** PASS (fix verified). Defect (1) count(null) already guarded on HEAD (1a349068a); defect (2) undefined get_bugs_for_exec() fixed by requiring exec.inc.php in by_status action.
