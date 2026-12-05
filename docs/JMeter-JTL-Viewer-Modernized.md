@@ -117,3 +117,37 @@ preselected context / upload with a changed plan / project switch — all PASS;
 the browser console is empty and the Event Viewer has no new Error/Warning rows.
 Test suite: `tmp/TLU_Test_Cases.md`, suite `Regression — Issue #2148` (15 cases).
 Fix commit `85e42a24d` on `fix/issue-2148-jmeter-deep-link`.
+
+## Defect #2147 — stale async responses after a project switch (fixed)
+
+Switching the **Test project** selector (or double-clicking **Refresh**) while a
+request was still in flight could leave the Saved runs table, the KPI strip and
+the "Latest run" panel showing the **previous** project. A late `init`
+response even reset the global `tproject_id`, reverting the selector after the
+user had already chosen another project.
+
+Root cause (`gui/templates/results/jmeterJtlViewer.html`): `loadInit()`,
+`loadRuns()` and `loadLatestSummary()` issued their `init`/`runs`/`detail`
+fetch with no request identity, and every callback applied its result
+unconditionally (`STATE.context = j.context; tproject_id = j.context.id`,
+`STATE.runs = j.runs`, `renderSummary(...)`). With latency, an older project's
+response could land after a newer one and overwrite the UI. The BFF was not at
+fault — every query is already scoped by `testproject_id`
+(`api/jmeterjtl/index.php:390,402`).
+
+Fix: a monotonic `loadSeq` generation is captured at the start of `loadInit()`;
+each async callback returns early when its generation is no longer current
+(`seq !== loadSeq`) *before* touching state or the global project id.
+`loadRuns()`/`loadLatestSummary()` inherit the generation, while standalone
+reloads (Delete/Upload) start a new one. The `detail` callbacks additionally
+drop a response whose `run.testproject_id` differs from the current
+`tproject_id`. The existing `STATE.runs`/`STATE.summary` reset in `loadInit()`
+is kept.
+
+Verification: a deterministic latency harness (Alpha `init|runs|detail` delayed
+800 ms, Beta 100 ms, switch Alpha→Beta after 150 ms) reproduced the failure
+before the fix (selector/context/runs all reverted to Alpha) and is clean after
+it (all remain Beta). Normal switching, double Refresh, Delete/Upload reloads
+and the run-detail modal still work; no new Event Viewer Error/Warning rows.
+Test suite: `tmp/TLU_Test_Cases.md`, suite `Regression — Issue #2147`.
+Fix commit `ad6295ab7` on `fix/issue-2147`.
