@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Plan Tester Execution Throughput report of TestLink 2.0.1 (Refs #2158)">
+<title>Test Plan Tester Execution Throughput</title>
+<!--
+  Test Plan Tester Execution Throughput report (Refs #2158).
+
+  Net-new modern Reports-menu screen. The existing testerWorkload report
+  (#1977) answers "how much is ASSIGNED to each tester"; this screen answers a
+  different question - how much did each tester actually EXECUTE over time:
+  first runs vs re-runs, result split, active days, average per active day,
+  peak day, timed duration and last activity, with an idle/low/steady/high
+  throughput verdict.
+
+  Numbers come from api/testerthroughput/index.php (actions init / report /
+  detail / csv); see that file for the documented semantics.
+-->
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 220px; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 118px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card .u { font-size: 11px; color: #5c6470; font-weight: 400; margin-left: 3px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.state .spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 12px; padding: 10px 10px; white-space: nowrap; }
+table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: middle; }
+.badge-v { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; }
+.badge-v.high { background: #1e7a34; }
+.badge-v.steady { background: #2a5fb8; }
+.badge-v.low { background: #b7791f; }
+.badge-v.idle { background: #6c757d; }
+.pill { display: inline-block; min-width: 22px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; text-align: center; background: #eceef2; color: #33363f; }
+.pill.bad { background: #f5c6cb; color: #8a2b28; }
+.pill.warn { background: #ffe8ad; color: #7a5611; }
+.pill.good { background: #d4edda; color: #1e5d34; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.btn-detail { background: #22242a; color: #fff; border: none; border-radius: 4px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
+.btn-detail:hover { background: #3a3e48; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.dataTables_scrollBody { background: #fff; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+#detailModal .modal-header { background: #22242a; color: #fff; }
+#detailModal .modal-title { font-size: 15px; }
+#detailModal .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+#detailModal .kpi-row .mini { flex: 1 1 90px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 8px 10px; }
+#detailModal .kpi-row .mini .k { font-size: 10px; color: #5c6470; text-transform: uppercase; }
+#detailModal .kpi-row .mini .v { font-size: 16px; font-weight: 700; color: #22242a; }
+#detailModal table { width: 100%; font-size: 12px; }
+#detailModal table thead th { background: #22242a; color: #fff; padding: 7px 8px; }
+#detailModal table tbody td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+#detailModal .expired { color: #8a2b28; }
+</style>
+</head>
+<body>
+
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-gauge-high" style="margin-right:8px;"></i>
+  <span data-i18n="ttp.title">Test Plan Tester Execution Throughput</span>
+  <span class="sub" data-i18n="ttp.subtitle">how much each tester actually executed, over time</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="ttp.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="ttp.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selBuild" data-i18n="ttp.build">Build</label>
+  <select id="selBuild"></select>
+  <label for="selPlatform" data-i18n="ttp.platform">Platform</label>
+  <select id="selPlatform"></select>
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="ttp.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="ttp.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="ttp.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="ttp.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="ttp.ctxPlan">Test plan</span><span class="v" id="ctxPlan">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="ttp.ctxBuild">Build</span><span class="v" id="ctxBuild">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="ttp.ctxPlatform">Platform</span><span class="v" id="ctxPlatform">&mdash;</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-gauge-high"></i><span data-i18n="ttp.summaryTitle">Execution throughput summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="ttp.kpiTesters">Testers</div><div class="v" id="sTesters">0</div></div>
+      <div class="card good"><div class="k" data-i18n="ttp.kpiActive">Active testers</div><div class="v" id="sActive">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="ttp.kpiIdle">Idle testers</div><div class="v" id="sIdle">0</div></div>
+      <div class="card"><div class="k" data-i18n="ttp.kpiExecutions">Executions</div><div class="v" id="sExec">0</div></div>
+      <div class="card"><div class="k" data-i18n="ttp.kpiFirstRuns">First runs</div><div class="v" id="sFirst">0</div></div>
+      <div class="card"><div class="k" data-i18n="ttp.kpiReRuns">Re-runs</div><div class="v" id="sRerun">0</div></div>
+      <div class="card info"><div class="k" data-i18n="ttp.kpiRerunPct">Re-run %</div><div class="v"><span id="sRerunPct">0</span><span class="u">%</span></div></div>
+      <div class="card good"><div class="k" data-i18n="ttp.kpiPassed">Passed</div><div class="v" id="sPassed">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="ttp.kpiFailed">Failed</div><div class="v" id="sFailed">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="ttp.kpiBlocked">Blocked</div><div class="v" id="sBlocked">0</div></div>
+      <div class="card info"><div class="k" data-i18n="ttp.kpiPassRate">Pass rate</div><div class="v"><span id="sPassRate">0</span><span class="u">%</span></div></div>
+      <div class="card"><div class="k" data-i18n="ttp.kpiActiveDays">Active days</div><div class="v" id="sDays">0</div></div>
+      <div class="card"><div class="k" data-i18n="ttp.kpiAvgPerDay">Avg / active day</div><div class="v" id="sAvg">0</div></div>
+      <div class="card"><div class="k" data-i18n="ttp.kpiPeak">Peak day</div><div class="v" id="sPeak">&mdash;</div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="ttp.tableCaption">Testers of the plan with their execution output over time</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="ttp.colTester">Tester</th>
+          <th scope="col" data-i18n="ttp.colLogin">Login</th>
+          <th scope="col" data-i18n="ttp.colAssigned">Assigned</th>
+          <th scope="col" data-i18n="ttp.colExecutions">Executions</th>
+          <th scope="col" data-i18n="ttp.colFirstRuns">First runs</th>
+          <th scope="col" data-i18n="ttp.colReRuns">Re-runs</th>
+          <th scope="col" data-i18n="ttp.colRerunPct">Re-run %</th>
+          <th scope="col" data-i18n="ttp.colPassed">Passed</th>
+          <th scope="col" data-i18n="ttp.colFailed">Failed</th>
+          <th scope="col" data-i18n="ttp.colBlocked">Blocked</th>
+          <th scope="col" data-i18n="ttp.colPassRate">Pass rate</th>
+          <th scope="col" data-i18n="ttp.colActiveDays">Active days</th>
+          <th scope="col" data-i18n="ttp.colAvgPerDay">Avg / day</th>
+          <th scope="col" data-i18n="ttp.colPeakDay">Peak day</th>
+          <th scope="col" data-i18n="ttp.colDurationAvg">Avg duration</th>
+          <th scope="col" data-i18n="ttp.colLastActivity">Last activity</th>
+          <th scope="col" data-i18n="ttp.colVerdict">Verdict</th>
+          <th scope="col" data-i18n="ttp.colDetails">Details</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<div class="footer"><span data-i18n="footers.testerThroughput"></span><span id="localeSwitcher"></span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="detailTitle">Tester details</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-dark" data-dismiss="modal" data-i18n="ttp.detailClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/testerthroughput/index.php';
+var currentData = null;
+var dt = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function q(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function stateFor(code, httpStatus, rawMessage) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'ttp.deniedTitle',  body: 'ttp.deniedBody' },
+    session_expired:   { cls: 'deny', title: 'ttp.deniedTitle',  body: 'ttp.expiredBody' },
+    no_right:          { cls: 'deny', title: 'ttp.deniedTitle',  body: 'ttp.noRightBody' },
+    tplan_not_found:   { cls: 'warn', title: 'ttp.notFoundTitle', body: 'ttp.notFoundBody' },
+    project_mismatch:  { cls: 'warn', title: 'ttp.notFoundTitle', body: 'ttp.mismatchBody' },
+    tester_not_found:  { cls: 'warn', title: 'ttp.notFoundTitle', body: 'ttp.notFoundBody' },
+    invalid_request:   { cls: 'warn', title: 'ttp.badRequestTitle', body: 'ttp.badRequestBody' },
+    invalid_parameter: { cls: 'warn', title: 'ttp.badRequestTitle', body: 'ttp.badRequestBody' },
+    method_not_allowed:{ cls: 'warn', title: 'ttp.badRequestTitle', body: 'ttp.badRequestBody' }
+  };
+  var m = map[code];
+  var detail = '';
+  if (!m) {
+    m = { cls: 'warn', title: 'ttp.serverErrorTitle', body: 'ttp.serverErrorBody' };
+    if (rawMessage) { detail = '<div class="code">' + esc(rawMessage) + '</div>'; }
+  }
+  return '<div class="state ' + m.cls + '"><h4>' + esc(TLi18n.t(m.title)) + '</h4><div>'
+       + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div>' + detail
+       + '<div class="code">' + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+
+function isAuthError(code) {
+  return code === 'session_expired' || code === 'not_authenticated';
+}
+
+function redirectToLogin() {
+  window.location.href = '/login.php?note=expired&destination='
+    + encodeURIComponent(window.location.pathname + window.location.search);
+}
+
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+
+function showLoading() {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html('<div class="state"><div class="spinner"></div>'
+    + esc(TLi18n.t('ttp.loading')) + '</div>');
+}
+
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+
+var VERDICTS = ['idle', 'low', 'steady', 'high'];
+function verdictLabel(v) {
+  if (VERDICTS.indexOf(v) === -1) { return v; }
+  return TLi18n.t('ttp.verdict.' + v);
+}
+
+function statusLabel(s) {
+  return TLi18n.t('ttp.status.' + s);
+}
+
+function dtLang() {
+  return {
+    search: TLi18n.t('common.filter', 'Filter') + ':',
+    lengthMenu: TLi18n.t('common.showEntries', 'Show') + ' _MENU_ '
+      + TLi18n.t('common.entries', 'entries'),
+    info: TLi18n.t('common.pageInfo', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+    paginate: { previous: TLi18n.t('common.prev', 'Previous'), next: TLi18n.t('common.next', 'Next') },
+    emptyTable: TLi18n.t('ttp.noRows')
+  };
+}
+
+function renderBanner(s, verdict) {
+  var html = '';
+  if (verdict === 'no_data') {
+    html = '<div class="banner info"><i class="fa fa-info-circle"></i><span>'
+         + esc(TLi18n.t('ttp.bannerNoData')) + '</span></div>';
+  } else if (verdict === 'idle') {
+    html = '<div class="banner warn"><i class="fa fa-bed"></i><span>'
+         + esc(TLi18n.t('ttp.bannerIdle')) + '</span></div>';
+  } else if (verdict === 'high') {
+    html = '<div class="banner good"><i class="fa fa-rocket"></i><span>'
+         + esc(TLi18n.t('ttp.bannerHigh', { avg: s.avg_per_day })) + '</span></div>';
+  } else if (verdict === 'low') {
+    html = '<div class="banner warn"><i class="fa fa-person-walking"></i><span>'
+         + esc(TLi18n.t('ttp.bannerLow', { avg: s.avg_per_day })) + '</span></div>';
+  } else {
+    html = '<div class="banner good"><i class="fa fa-gauge-high"></i><span>'
+         + esc(TLi18n.t('ttp.bannerSteady', { avg: s.avg_per_day })) + '</span></div>';
+  }
+  $('#bannerBox').html(html);
+}
+
+function buildLabel(id) {
+  if (!id) { return TLi18n.t('ttp.allBuilds'); }
+  var found = '\u2014';
+  $.each(currentData && currentData.filters ? currentData.filters.builds : [], function (i, b) {
+    if (String(b.id) === String(id)) { found = b.name; }
+  });
+  return found;
+}
+function platformLabel(id) {
+  if (!id) { return TLi18n.t('ttp.allPlatforms'); }
+  var found = '\u2014';
+  $.each(currentData && currentData.filters ? currentData.filters.platforms : [], function (i, p) {
+    if (String(p.id) === String(id)) { found = p.name; }
+  });
+  return found;
+}
+
+function renderSummary(data) {
+  var s = data.summary;
+  $('#ctxProject').text(data.context.tproject_name || '-');
+  $('#ctxPlan').text(data.context.tplan_name || '-');
+  $('#ctxBuild').text(buildLabel(data.filter.build_id));
+  $('#ctxPlatform').text(platformLabel(data.filter.platform_id));
+  $('#sTesters').text(s.testers);
+  $('#sActive').text(s.active_testers);
+  $('#sIdle').text(s.idle_testers);
+  $('#sExec').text(s.executions);
+  $('#sFirst').text(s.first_runs);
+  $('#sRerun').text(s.re_runs);
+  $('#sRerunPct').text(s.rerun_pct);
+  $('#sPassed').text(s.passed);
+  $('#sFailed').text(s.failed);
+  $('#sBlocked').text(s.blocked);
+  $('#sPassRate').text(s.pass_rate);
+  $('#sDays').text(s.active_days);
+  $('#sAvg').text(s.avg_per_day);
+  $('#sPeak').text(s.peak_day ? (s.peak_day + ' (' + s.peak_count + ')') : '\u2014');
+}
+
+function renderTable(data) {
+  var rows = '';
+  $.each(data.rows, function (i, r) {
+    var rerunCls = r.rerun_pct >= 60 ? 'bad' : (r.rerun_pct > 0 ? 'warn' : 'good');
+    var passCls = r.pass_rate >= 80 ? 'good' : (r.pass_rate > 0 ? 'warn' : 'bad');
+    rows += '<tr>'
+      + '<td><strong>' + esc(r.display_name) + '</strong></td>'
+      + '<td>' + esc(r.login) + '</td>'
+      + '<td class="num">' + (parseInt(r.assigned, 10) || 0) + '</td>'
+      + '<td class="num">' + (parseInt(r.executions, 10) || 0) + '</td>'
+      + '<td class="num">' + (parseInt(r.first_runs, 10) || 0) + '</td>'
+      + '<td class="num">' + (parseInt(r.re_runs, 10) || 0) + '</td>'
+      + '<td class="num"><span class="pill ' + rerunCls + '">' + esc(r.rerun_pct) + '%</span></td>'
+      + '<td class="num">' + (parseInt(r.passed, 10) || 0) + '</td>'
+      + '<td class="num">' + (parseInt(r.failed, 10) || 0) + '</td>'
+      + '<td class="num">' + (parseInt(r.blocked, 10) || 0) + '</td>'
+      + '<td class="num"><span class="pill ' + passCls + '">' + esc(r.pass_rate) + '%</span></td>'
+      + '<td class="num">' + (parseInt(r.active_days, 10) || 0) + '</td>'
+      + '<td class="num">' + esc(r.avg_per_day) + '</td>'
+      + '<td>' + esc(r.peak_day || '-') + (r.peak_count ? ' <span class="pill">' + esc(r.peak_count) + '</span>' : '') + '</td>'
+      + '<td class="num">' + (r.timed > 0 ? (esc(r.duration_avg) + ' min') : '-') + '</td>'
+      + '<td>' + esc(r.last_ts || '-') + '</td>'
+      + '<td><span class="badge-v ' + esc(r.verdict) + '">' + esc(verdictLabel(r.verdict)) + '</span></td>'
+      + '<td><button type="button" class="btn-detail" data-uid="' + esc(r.tester_id) + '">'
+      + '<i class="fa fa-magnifying-glass"></i></button></td>'
+      + '</tr>';
+  });
+  if (dt) { dt.destroy(); dt = null; }
+  if (rows === '') {
+    $('#tbl tbody').html('<tr><td colspan="18" style="color:#5c6470;text-align:center;">'
+      + esc(TLi18n.t('ttp.noRows')) + '</td></tr>');
+    return;
+  }
+  $('#tbl tbody').html(rows);
+  dt = $('#tbl').DataTable({
+    paging: true, pageLength: 25, searching: true, info: true,
+    scrollX: true,
+    language: dtLang(),
+    order: [[3, 'desc']],
+    columnDefs: [{ targets: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 14], className: 'num' }]
+  });
+  setTimeout(function () {
+    var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'testerThroughputTableSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'testerThroughputTableSearch'); }
+    }
+  }, 0);
+}
+
+function fillFilters(filters, filter) {
+  var build = '<option value="0">' + esc(TLi18n.t('ttp.allBuilds')) + '</option>';
+  $.each(filters.builds, function (i, b) {
+    build += '<option value="' + b.id + '">' + esc(b.name) + '</option>';
+  });
+  $('#selBuild').html(build).val(String(filter && filter.build_id ? filter.build_id : 0));
+
+  var plat = '<option value="0">' + esc(TLi18n.t('ttp.allPlatforms')) + '</option>';
+  $.each(filters.platforms, function (i, p) {
+    plat += '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+  });
+  $('#selPlatform').html(plat).val(String(filter && filter.platform_id ? filter.platform_id : 0));
+}
+
+function paramsFor(action, extra) {
+  var params = { action: action, tplan_id: q('tplan_id') };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  var b = $('#selBuild').val();
+  if (b && b !== '0') { params.build_id = b; }
+  var p = $('#selPlatform').val();
+  if (p && p !== '0') { params.platform_id = p; }
+  if (extra) { $.extend(params, extra); }
+  return params;
+}
+
+function load() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) {
+    showState('<div class="state warn"><h4>' + esc(TLi18n.t('ttp.badRequestTitle')) + '</h4><div>'
+      + esc(TLi18n.t('ttp.badRequestBody', { status: 400 })) + '</div>'
+      + '<div class="code">missing_tplan_id</div></div>');
+    return;
+  }
+  showLoading();
+  $.ajax({ url: API, data: paramsFor('report'), dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      currentData = data;
+      $('#stateBox').html('');
+      $('#report').show();
+      fillFilters(data.filters, data.filter);
+      renderSummary(data);
+      renderBanner(data.summary, data.verdict);
+      renderTable(data);
+      $('#btnCsv').prop('disabled', data.rows.length === 0);
+    })
+    .fail(function (xhr) {
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function loadInit() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) { load(); return; }
+  showLoading();
+  var params = { action: 'init', tplan_id: tplanId };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      fillFilters(data.filters, data.filter);
+      load();
+    })
+    .fail(function (xhr) {
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function openDetail(uid) {
+  if (!uid) { return; }
+  $('#detailTitle').text(TLi18n.t('ttp.detailTitle'));
+  $('#detailBody').html('<div class="state"><div class="spinner"></div>'
+    + esc(TLi18n.t('ttp.loading')) + '</div>');
+  $('#detailModal').modal('show');
+  var params = paramsFor('detail', { tester_id: uid });
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (!data || data.status !== 'ok') {
+        $('#detailBody').html(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      renderDetail(data);
+    })
+    .fail(function (xhr) {
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { $('#detailModal').modal('hide'); redirectToLogin(); return; }
+      $('#detailBody').html(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function renderDetail(data) {
+  var r = data.item;
+  var html = '<div class="kpi-row">'
+    + '<div class="mini"><div class="k">' + esc(TLi18n.t('ttp.colExecutions')) + '</div><div class="v">' + esc(r.executions) + '</div></div>'
+    + '<div class="mini"><div class="k">' + esc(TLi18n.t('ttp.colFirstRuns')) + '</div><div class="v">' + esc(r.first_runs) + '</div></div>'
+    + '<div class="mini"><div class="k">' + esc(TLi18n.t('ttp.colReRuns')) + '</div><div class="v">' + esc(r.re_runs) + '</div></div>'
+    + '<div class="mini"><div class="k">' + esc(TLi18n.t('ttp.colPassRate')) + '</div><div class="v">' + esc(r.pass_rate) + '%</div></div>'
+    + '<div class="mini"><div class="k">' + esc(TLi18n.t('ttp.colActiveDays')) + '</div><div class="v">' + esc(r.active_days) + '</div></div>'
+    + '<div class="mini"><div class="k">' + esc(TLi18n.t('ttp.colAvgPerDay')) + '</div><div class="v">' + esc(r.avg_per_day) + '</div></div>'
+    + '</div>';
+  html += '<h5 style="margin:4px 0 8px;font-weight:700;">' + esc(r.display_name)
+    + ' <span style="color:#5c6470;font-weight:400;">(' + esc(r.login) + ')</span></h5>';
+  html += '<div style="max-height:340px;overflow:auto;"><table><thead><tr>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolTestcase')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolBuild')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolPlatform')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolStatus')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolDuration')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolFirstRun')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolWhen')) + '</th>'
+    + '<th>' + esc(TLi18n.t('ttp.dcolNotes')) + '</th>'
+    + '</tr></thead><tbody>';
+  if (!data.executions || data.executions.length === 0) {
+    html += '<tr><td colspan="8" style="text-align:center;color:#5c6470;">'
+      + esc(TLi18n.t('ttp.detailNoExecutions')) + '</td></tr>';
+  } else {
+    $.each(data.executions, function (i, ev) {
+      html += '<tr>'
+        + '<td>' + esc(ev.test_case || ('#' + ev.tcversion_id)) + '</td>'
+        + '<td>' + esc(ev.build || '-') + '</td>'
+        + '<td>' + esc(ev.platform || '-') + '</td>'
+        + '<td>' + esc(statusLabel(ev.status)) + '</td>'
+        + '<td>' + (ev.duration > 0 ? (esc(ev.duration) + ' min') : '-') + '</td>'
+        + '<td>' + (ev.first_run ? esc(TLi18n.t('ttp.firstRunYes')) : esc(TLi18n.t('ttp.firstRunNo'))) + '</td>'
+        + '<td>' + esc(ev.execution_ts || '-') + '</td>'
+        + '<td>' + esc(ev.notes || '') + '</td>'
+        + '</tr>';
+    });
+  }
+  html += '</tbody></table></div>';
+  $('#detailBody').html(html);
+}
+
+function exportCsv() {
+  if (!currentData) { return; }
+  var params = paramsFor('csv');
+  params.locale = (window.TLi18n && TLi18n.getLocale) ? TLi18n.getLocale() : 'en';
+  var url = API + '?' + $.param(params);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'tester-throughput-' + (q('tplan_id') || 'plan') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast(TLi18n.t('ttp.csvDone'));
+}
+
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#btnCsv').on('click', exportCsv);
+  $('#btnClose').on('click', function () {
+    if (window.opener && !window.opener.closed) { window.close(); }
+    else { window.location.href = '/index.php'; }
+  });
+  $('#tbl').on('click', '.btn-detail', function () {
+    openDetail($(this).data('uid'));
+  });
+  TLi18n.load(function () {
+    TLi18n.apply();
+    document.title = TLi18n.t('ttp.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>
