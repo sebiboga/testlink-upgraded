@@ -14856,22 +14856,5 @@
   "tsc.csv.pass_rate": "pass_rate",
   "tsc.csv.last_status": "last_status",
   "tsc.csv.verdict": "verdict",
-  "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency",
-  "ftp.title": "Fix orphan test plans",
-  "ftp.subtitle": "Assign orphan test plans to a test project",
-  "ftp.back": "Back",
-  "ftp.panelTitle": "Orphan test plans",
-  "ftp.btnAssign": "Assign selected",
-  "ftp.colPlan": "Test plan",
-  "ftp.colProject": "Assign to test project",
-  "ftp.selectProject": "-- Select test project --",
-  "ftp.noOrphans": "No orphan test plans found.",
-  "ftp.summary": "Found {count} orphan test plan(s) without a valid test project.",
-  "ftp.errLoad": "Could not load orphan test plans.",
-  "ftp.errSave": "Could not assign test plans.",
-  "ftp.errNoRights": "You do not have permission to perform this action.",
-  "ftp.errAuth": "Your session has expired. Please log in again.",
-  "ftp.errNothingSelected": "Select at least one test project assignment.",
-  "ftp.saved": "Assigned {count} test plan(s) successfully.",
-  "footers.fixTplans": "TestLink 2.0.1 - Fix orphan test plans"
+  "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency"
 }

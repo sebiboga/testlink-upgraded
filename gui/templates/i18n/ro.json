@@ -14856,22 +14856,5 @@
   "tsc.csv.pass_rate": "rata_de_trecere",
   "tsc.csv.last_status": "ultimul_rezultat",
   "tsc.csv.verdict": "verdict",
-  "footers.testerConsistency": "TestLink 2.0.1 - Consistența rezultatelor testerilor",
-  "ftp.title": "Remediază planurile de test orfane",
-  "ftp.subtitle": "Asociază planurile de test orfane unui proiect de test",
-  "ftp.back": "Înapoi",
-  "ftp.panelTitle": "Planuri de test orfane",
-  "ftp.btnAssign": "Asociază selecția",
-  "ftp.colPlan": "Plan de test",
-  "ftp.colProject": "Asociază la proiectul de test",
-  "ftp.selectProject": "-- Selectează proiectul de test --",
-  "ftp.noOrphans": "Nu au fost găsite planuri de test orfane.",
-  "ftp.summary": "Au fost găsite {count} plan(uri) de test orfane fără proiect de test valid.",
-  "ftp.errLoad": "Nu s-au putut încărca planurile de test orfane.",
-  "ftp.errSave": "Nu s-au putut asocia planurile de test.",
-  "ftp.errNoRights": "Nu aveți permisiunea de a efectua această acțiune.",
-  "ftp.errAuth": "Sesiunea a expirat. Vă rugăm să vă autentificați din nou.",
-  "ftp.errNothingSelected": "Selectați cel puțin o asociere cu un proiect de test.",
-  "ftp.saved": "Au fost asociate cu succes {count} plan(uri) de test.",
-  "footers.fixTplans": "TestLink 2.0.1 - Remediază planurile de test orfane"
+  "footers.testerConsistency": "TestLink 2.0.1 - Consistența rezultatelor testerilor"
 }
