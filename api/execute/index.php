@@ -549,6 +549,15 @@ function execTestEnrichLinkedBugs($linkedBugs, $enrichWith) {
                             $lnk = $enrichWith->buildViewBugLink($lb['id']);
                             if (is_string($lnk) && preg_match('#^https?://#i', $lnk)) {
                                 $lb['url'] = $lnk;
+                            } elseif (is_object($lnk) && !empty($lnk->link)
+                                && preg_match('/href=[\'"]([^\'"]+)[\'"]/i',
+                                    (string)$lnk->link, $m)) {
+                                // Legacy object contract: buildViewBugURL() is
+                                // the bare URL, the HTML fragment is in ->link.
+                                $u = html_entity_decode($m[1], ENT_QUOTES);
+                                if (preg_match('#^https?://#i', $u)) {
+                                    $lb['url'] = $u;
+                                }
                             }
                         }
                     }

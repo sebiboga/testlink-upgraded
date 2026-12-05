@@ -128,6 +128,7 @@ class mantisrestInterface extends issueTrackerInterface
         $opt = (array)$opt;
         if (!empty($opt['raw']) && is_array($opt['raw'])) {
             $attrValues = array(
+                'id' => strval($issueID),
                 'summary' => $this->getIssueSummary($issueID),
                 'statusVerbose' => $this->getIssueStatusVerbose($issueID),
                 'statusCode' => $this->getIssueStatusCode($issueID),

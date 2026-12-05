@@ -181,8 +181,8 @@ function minutesToHHMMSS($minutes) {
 // tracker inherits or overrides.
 //
 // $linkHtml is only a fallback for interfaces whose buildViewBugURL() yields
-// nothing usable (or any adapter that returns a bare URL string from
-// buildViewBugLink() instead of the legacy object).
+// nothing usable: it extracts the href from the legacy HTML fragment returned
+// by buildViewBugLink().
 //
 // The returned value goes into the JSON contract, so it is filtered here with
 // the same allow-list the screen applies before building an href
