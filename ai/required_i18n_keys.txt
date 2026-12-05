@@ -50,3 +50,8 @@ ts.approachNotesTitle
 ts.approachNotesHint
 ts.approachNotesLabel
 ts.approachNotesSave
+
+ts.metricsNotesTitle
+ts.metricsNotesHint
+ts.metricsNotesLabel
+ts.metricsNotesSave
