@@ -50764,3 +50764,22 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 **Expected:** per-assignment latest-result comparison, plan verdict `divergent`, filters re-scope the table only, modal shows per-tester evidence + named history, CSV guarded, rights/error contract 400/401/403/404/405, Event Viewer clean.
 
 **Actual result (2026-12-04):** PASS — all KPI values and verdicts matched the fixture; divergent and platform filters narrowed to 1 / 3 rows; modal showed named per-tester results and history after the fix; RO locale fully translated; CSV valid; anonymous 401, no-right denial, unknown-plan 404 and POST 405 as expected; `events` table had 0 Error/Warning rows; i18n gate 9/9.
+
+## Regression — Issue #2151: execHistory get_bugs_for_exec warnings on mantisrestInterface
+
+**Precondition:** fresh TestLink DB; `php tmp/fixtures_1560.php` → project `BugAdd Demo` (tproject 1, tracker 1 type 24 `mantisrestInterface` cfg `<configuration><userinteraction>1</userinteraction></configuration>`, plan 2, build 1, tcase 4/tcversion 5, executions 1+2); logged in `admin/admin`.
+
+**Pre-fix repro (measured):**
+1. `POST /api/bugadd/index.php?action=create` `{"exec_id":2,"tcstep_id":0,"bug_summary":"Repro issue 2151","bug_notes":"note"}` (Origin `http://localhost:8082`) → `bug_id 156001001`; `execution_bugs` = `2 / 156001001 / 0`.
+2. `GET /api/execute/index.php?action=history&tplan_id=2&tcase_id=4&tcversion_id=5&build_id=1&platform_id=0&enrich=1` → HTTP 200 but `events` gains 3 `log_level=2` rows: `exec.inc.php:453` (read "link" on string), `exec.inc.php:455` (read "isResolved" on string), `issueTrackerInterface.class.php:487` (`Undefined property: stdClass::$uriview`).
+
+**Steps (post-fix):**
+1. Repeat the `history&...&enrich=1` GET above → expect HTTP 200, `executions[exec 2].bugs[0]` = `{id:"156001001", link_to_bts:"<a href='https://issuetracker.example.org/view.php?id=156001001' target='_blank'>156001001</a>", bug_url:"https://issuetracker.example.org/view.php?id=156001001"}`, and **zero new `events`** rows (`SELECT id,log_level,description FROM events WHERE id > <pre-count>` empty).
+2. Regression across the other `get_bugs_for_exec`/`buildViewBugURL` consumers with the same double: `GET /api/reports/index.php?action=results_bugs&tproject_id=1&tplan_id=2&type=1` → HTTP 200, `total_bugs=1`, `bugs[0].link` is the anchor above, `url` the bare URL, and zero new `events`.
+3. Default path unchanged: `GET /api/execute/index.php?action=history&...` (no `enrich=1`) → HTTP 200, no new `events`.
+4. `php -l lib/issuetrackerintegration/mantisrestInterface.class.php` and `php -l api/reports/index.php` → no syntax errors.
+5. Gate: `TLU_REQUIRE_SUITE="Issue #2151" bash ai/verify_test_suites.sh`.
+
+**Expected:** all warnings gone on every consumer of the double; `link_to_bts` is a legacy HTML fragment, `bug_url` a bare URL; real trackers and the no-tracker raw path unchanged; Event Viewer clean.
+
+**Actual result (2026-12-05):** PASS — pre-fix 3 E_WARNING reproduced; post-fix `history?enrich=1` and `reports?action=results_bugs` both HTTP 200 with correct `link_to_bts`/`bug_url` and **0 new `events`**; default history clean; both files `php -l` clean; suite gate PASS.
