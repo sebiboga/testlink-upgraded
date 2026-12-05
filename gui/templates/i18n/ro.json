@@ -14858,5 +14858,9 @@
   "tsc.csv.verdict": "verdict",
   "footers.testerConsistency": "TestLink 2.0.1 - Consistența rezultatelor testerilor",
   "exe.showTcaseSpec": "Editează specificația cazului de test",
-  "exe.tcUpdated": "Cazul de test a fost actualizat. Se reîncarcă contextul de execuție..."
+  "exe.tcUpdated": "Cazul de test a fost actualizat. Se reîncarcă contextul de execuție...",
+  "ts.deliverablesNotesTitle": "Note specifice proiectului",
+  "ts.deliverablesNotesHint": "Înregistrați livrabilele de testare și rapoartele pe care proiectul dumneavoastră le produce pentru această versiune.",
+  "ts.deliverablesNotesLabel": "Note privind livrabilele de testare",
+  "ts.deliverablesNotesSave": "Salvează notele"
 }

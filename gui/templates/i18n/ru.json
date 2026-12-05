@@ -14858,5 +14858,9 @@
   "tsc.csv.verdict": "verdict",
   "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency",
   "exe.showTcaseSpec": "Редактировать спецификацию тест-кейса",
-  "exe.tcUpdated": "Тест-кейс обновлён. Обновление контекста выполнения..."
+  "exe.tcUpdated": "Тест-кейс обновлён. Обновление контекста выполнения...",
+  "ts.deliverablesNotesTitle": "Примечания по проекту",
+  "ts.deliverablesNotesHint": "Зафиксируйте тестовые артефакты и отчёты, которые ваш проект создаёт для этого релиза.",
+  "ts.deliverablesNotesLabel": "Примечания о тестовых артефактах",
+  "ts.deliverablesNotesSave": "Сохранить заметки"
 }

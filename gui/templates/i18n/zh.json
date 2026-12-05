@@ -14858,5 +14858,9 @@
   "tsc.csv.verdict": "verdict",
   "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency",
   "exe.showTcaseSpec": "编辑测试用例规格",
-  "exe.tcUpdated": "测试用例已更新。正在刷新执行上下文..."
+  "exe.tcUpdated": "测试用例已更新。正在刷新执行上下文...",
+  "ts.deliverablesNotesTitle": "项目特定备注",
+  "ts.deliverablesNotesHint": "记录此版本中项目产出的测试交付物和报告。",
+  "ts.deliverablesNotesLabel": "测试交付物备注",
+  "ts.deliverablesNotesSave": "保存备注"
 }
