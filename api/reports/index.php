@@ -2329,7 +2329,7 @@ if ($action === 'by_status') {
             $cfSet = $tcaseMgr->cfield_mgr->get_linked_cfields_at_execution(
                 $tprojectId, true, 'testcase');
             $execKeys = array_keys($metrics);
-            if (count($cfSet) > 0 && count($execKeys) > 0) {
+            if (is_array($cfSet) && count($cfSet) > 0 && count($execKeys) > 0) {
                 $cfOnExec = $tcaseMgr->cfield_mgr->get_linked_cfields_at_execution(
                     $tprojectId, true, 'testcase', null, $execKeys);
             }
