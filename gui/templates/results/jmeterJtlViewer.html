@@ -165,6 +165,7 @@ var params = new URLSearchParams(window.location.search);
 var tproject_id = parseInt(params.get('tproject_id')) || 0;
 var STATE = { projects: [], context: null, grants: { write: false }, runs: [], summary: null,
   planFilter: 0, buildFilter: 0, filterInit: false };
+var loadSeq = 0;
 
 function esc(s) {
   if (s === null || s === undefined) return '';
@@ -221,12 +222,14 @@ function req(url, opts) {
   });
 }
 function loadInit(resetFilter) {
+  var seq = ++loadSeq;
   STATE.runs = []; STATE.summary = null;
   if (resetFilter) { STATE.planFilter = 0; STATE.buildFilter = 0; }
   $('#stateBox').empty().hide();
   $('#loadingBox').show();
   $('#uploadSection, #kpis, #summarySection, #runsSection, #emptyBox').hide();
   req(apiUrl('init')).then(function(j) {
+    if (seq !== loadSeq) { return; }
     $('#loadingBox').hide();
     if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
     STATE.projects = j.projects || [];
@@ -270,12 +273,17 @@ function loadInit(resetFilter) {
     $('#ctxBuild').text(buildName ? buildName.name : (STATE.buildFilter ? String(STATE.buildFilter) : '-'));
     if (STATE.planFilter > 0) { $('#planSel').val(STATE.planFilter); }
     if (STATE.buildFilter > 0) { $('#buildSel').val(STATE.buildFilter); }
-    loadRuns();
-  }).catch(function() { $('#loadingBox').hide(); showState('network', t('jjv.errNetwork', 'Network error')); });
+    loadRuns(seq);
+  }).catch(function() {
+    if (seq !== loadSeq) { return; }
+    $('#loadingBox').hide(); showState('network', t('jjv.errNetwork', 'Network error'));
+  });
 }
-function loadRuns() {
+function loadRuns(seq) {
+  if (seq === undefined) { seq = ++loadSeq; }
   $('#runsBody').empty(); $('#runsEmpty').hide();
   req(apiUrl('runs', filterExtra())).then(function(j) {
+    if (seq !== loadSeq) { return; }
     if (j.status !== 'ok') { showState(j.code || 'error', j.message); return; }
     STATE.runs = j.runs || [];
     var $body = $('#runsBody').empty();
@@ -298,23 +306,35 @@ function loadRuns() {
       $tr.append($a);
       $body.append($tr);
     });
-    if (STATE.runs.length) { loadLatestSummary(); }
+    if (STATE.runs.length) { loadLatestSummary(seq); }
     else { $('#summarySection, #kpis').hide(); STATE.summary = null; }
-  }).catch(function(){ toast(t('jjv.errNetwork', 'Network error'), true); });
+  }).catch(function(){
+    if (seq !== loadSeq) { return; }
+    toast(t('jjv.errNetwork', 'Network error'), true);
+  });
 }
-function loadLatestSummary() {
+function loadLatestSummary(seq) {
+  if (seq === undefined) { seq = ++loadSeq; }
   if (!STATE.runs.length) { $('#summarySection, #kpis').hide(); return; }
   req(apiUrl('detail', 'id=' + encodeURIComponent(STATE.runs[0].id))).then(function(j) {
-    if (j.status === 'ok' && j.summary) { renderSummary(j.summary, j.run); return; }
+    if (seq !== loadSeq) { return; }
+    if (j.status === 'ok' && j.summary) {
+      if (j.run && j.run.testproject_id != null && (+j.run.testproject_id) !== (+tproject_id)) { return; }
+      renderSummary(j.summary, j.run); return;
+    }
     $('#summarySection, #kpis').hide(); STATE.summary = null;
     if (j.code === 'session_expired' || j.code === 'not_authenticated' || j.code === 'no_right') {
       showState(j.code, j.message);
     }
-  }).catch(function(){ $('#summarySection, #kpis').hide(); STATE.summary = null; });
+  }).catch(function(){
+    if (seq !== loadSeq) { return; }
+    $('#summarySection, #kpis').hide(); STATE.summary = null;
+  });
 }
 function openDetail(id) {
   req(apiUrl('detail', 'id=' + encodeURIComponent(id))).then(function(j) {
     if (j.status !== 'ok') { toast(j.message || t('jjv.errGeneric', 'Could not load the data'), true); return; }
+    if (j.run && j.run.testproject_id != null && (+j.run.testproject_id) !== (+tproject_id)) { return; }
     var s = j.summary || {};
     var h = '<div class="formrow" style="margin-bottom:12px;"><div class="f"><b>' + esc(j.run.title) + '</b><div style="color:#667;font-size:12px;">' + esc(j.run.file_name) + ' · ' + esc(j.run.environment || '-') + '</div></div></div>';
     h += '<table class="flat"><tbody>';
