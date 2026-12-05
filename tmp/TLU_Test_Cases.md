@@ -50783,3 +50783,8 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 **Expected:** all warnings gone on every consumer of the double; `link_to_bts` is a legacy HTML fragment, `bug_url` a bare URL; real trackers and the no-tracker raw path unchanged; Event Viewer clean.
 
 **Actual result (2026-12-05):** PASS — pre-fix 3 E_WARNING reproduced; post-fix `history?enrich=1` and `reports?action=results_bugs` both HTTP 200 with correct `link_to_bts`/`bug_url` and **0 new `events`**; default history clean; both files `php -l` clean; suite gate PASS.
+
+**Review hardening (2026-12-05, code-review pass):**
+- `GET /api/execute/index.php?action=tcLinkedBugs&tplan_id=2&tcase_id=4&tcversion_id=5&build_id=1&platform_id=0` → `linked_bugs[0].url=https://issuetracker.example.org/view.php?id=156001001` (the enrichment branch now extracts the href from the legacy object's `->link`; a string-only check would have left the #2150 card non-clickable).
+- Direct `get_bugs_for_exec($db,$its,2,array('id','summary'))` probe with the type-24 double returns both `id=156001001` and `summary`, so `reports?action=by_status` no longer hits an undefined `id` key.
+- Unrelated pre-existing defect found during this check (filed separately): `reports?action=by_status` → HTTP 500 `count(): Argument #1 must be Countable|array, null given` at `api/reports/index.php:2332` when the project has no custom fields and a failed execution exists.
