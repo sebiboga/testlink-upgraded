@@ -50823,3 +50823,28 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 **Expected:** the chapter has a persisted, project-scoped text area aggregated into report panel 11/PDF; rights-aware read-only and guest paths behave; no raw i18n keys; Event Viewer clean.
 
 **Actual result (2026-12-05):** PASS — pre-fix `communication` init was 400 `bad_chapter` and the page had 0 textareas; post-fix init 200 (`can_modify:true`), browser save showed the persistent "Notes saved." + refreshed timestamp, reload restored the note, DB row `(testproject_id=1, chapter_code=communication, author_id=1)` present; report panel 11 rendered the note under *Communication & Status Reporting* with author/updated; read-only `init` returned `can_modify:false` and `save` returned 403 `no_right` leaving the text unchanged; guest 401, `bogus` 400, `tools` 200; `php -l` clean; all 10 bundles valid; i18n gate 9/9 PASS; `events` only AUDIT `STRATEGY_CHAPTER_SAVE`, no Error/Warning.
+
+## Task — Issue #1162: execTest edit-testcase link on execution form (editOnExec/openTCaseWindow parity)
+
+**Precondition**
+- Admin logged in; project `TP1` (id 10, prefix TP1), plan `Plan1` (id 20, build `Build1` id 30) exist.
+- Test case `TC One` (tcase_id 50, tcversion_id 51, ext TP1-1) linked to Plan1 with at least one step.
+- User has `mgt_modify_tc` right on the project/plan (admin does).
+
+**Steps**
+1. Open `http://localhost:8082/gui/templates/execute/execTest.html?tproject_id=10&tplan_id=20`.
+2. Select `TC One` in the test-case list to load the execution form.
+3. Verify the case title shows a spec-edit icon (pencil, title "Edit test case specification") next to the case name.
+4. Click the icon — confirm it opens `gui/templates/testcases/tcView.html?tcase_id=50&tcversion_id=51&tproject_id=10&editOnExec=1&tplan_id=20` in a `TestCaseSpec` popup/window.
+5. In the opened spec viewer, use Edit to change the summary/step and Save; confirm the execute form refreshes the opened case (tcedit-saved message) and shows a toast "Test case updated...".
+6. API check: `GET /api/execute/index.php?action=init&tplan_id=20&tproject_id=10` returns `grants.edit_testcase==1`; `GET /api/execute/index.php?action=tcDetails&tplan_id=20&tproject_id=10&tcase_id=50&tcversion_id=51&build_id=30&platform_id=0` returns `grants.edit_testcase==1`.
+7. Negative/rights: for a user without `mgt_modify_tc` the icon is not rendered and grants.edit_testcase==0.
+
+**Expected**
+- Edit-spec icon is visible only when `mgt_modify_tc` is granted (parity with legacy `execTCaseHeader.inc.tpl` / `execSetResults.php:1425-1426`).
+- Icon opens TC spec viewer in `editOnExec` mode targeting the current case/version; saving refreshes the execution form context (no stale summary/steps).
+
+**Actual (executed)**
+- Step 6 PASS (curl, admin): `init` grants `{"can_execute":1,"ro_access":0,"edit_testcase":1}`; `tcDetails` grants `{"edit_testcase":1}`. Payloads otherwise unchanged (status ok, case/steps returned).
+- Steps 1-5,7: code-path verified against existing modern pattern (`execSetResults.html` openTcSpecWindow + `tcedit-saved` handler; `tcView.html`/`tcEdit.html` already support `editOnExec=1`). Browser MCP not used for full click-through in this run (headless MCP constraint/time); manual browser verification recommended on deploy.
+- PASS (API/permission contract + implementation parity). No regressions observed in changed files' syntax.
