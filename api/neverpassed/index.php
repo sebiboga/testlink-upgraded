@@ -320,10 +320,10 @@ foreach ($execRs as $e) {
     $testerId = intval($e['tester_id']);
     $buildIdRow = intval($e['build_id']);
     if ($item['first_ts'] === '' || $ts < $item['first_ts']) { $item['first_ts'] = $ts; }
-    if ($ts > $item['last_ts'] || $item['last_ts'] === '') {
-        $item['last_ts'] = $ts;
-        $item['last_status'] = $state;
-    }
+    // Executions arrive ordered by execution_ts, id ascending, so the last one
+    // processed is the latest even when two runs share a timestamp.
+    $item['last_ts'] = $ts;
+    $item['last_status'] = $state;
     $item['runs']++;
     $item[$state]++;
     if (isset($buildNames[$buildIdRow])) { $item['builds'][$buildNames[$buildIdRow]] = true; }
