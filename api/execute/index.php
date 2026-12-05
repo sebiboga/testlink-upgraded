@@ -662,6 +662,10 @@ if ($action === 'init') {
         http_response_code(403);
         out(['status' => 'error', 'message' => 'Insufficient rights']);
     }
+    // Refs #1162: legacy execSetResults.php:1425-1426 grants edit_testcase on
+    // mgt_modify_tc (project+plan scope) to show the "edit on execution"
+    // spec-edit icon next to the test case title.
+    $canEditTestcase = $user->hasRight($db, 'mgt_modify_tc', $tprojectId, $tplanId);
 
     // builds of the plan (all of them; UI filters active+open for execution,
     // same as legacy execSetResults which only offers active & open builds)
@@ -793,7 +797,8 @@ if ($action === 'init') {
             'notes' => strval($tplanMgr->get_by_id($tplanId)['notes'] ?? ''),
         ],
         'grants' => ['can_execute' => $canExecute ? 1 : 0,
-                     'ro_access' => $roAccess ? 1 : 0],
+                     'ro_access' => $roAccess ? 1 : 0,
+                     'edit_testcase' => $canEditTestcase ? 1 : 0],
         'builds' => $builds,
         'default_build_id' => $defaultBuildId,
         'platforms' => $platforms,
@@ -1099,6 +1104,10 @@ if ($action === 'tcDetails') {
         http_response_code(403);
         out(['status' => 'error', 'message' => 'Insufficient rights']);
     }
+    // Refs #1162: legacy execSetResults.php:1425-1426 grants edit_testcase on
+    // mgt_modify_tc (project+plan scope) to show the "edit on execution"
+    // spec-edit icon next to the test case title.
+    $canEditTestcase = $user->hasRight($db, 'mgt_modify_tc', $tprojectId, $tplanId);
 
     // issue tracker integration (bugs per execution), same gate as the
     // /history action - drives the clickable linked-bug badges.
@@ -1537,6 +1546,9 @@ $linkedBugs[$bid] = [
         'assigned_user' => $assignedUser,
         'assigned_user_id' => $assignedUserId,
         'linked_bug_ids' => array_map(function ($lb) { return $lb['id']; }, $linkedBugs),
+        'grants' => [
+            'edit_testcase' => $canEditTestcase ? 1 : 0,
+        ],
         'version' => [
             'id' => $tcversionId,
             'number' => intval($vinfo['version']),

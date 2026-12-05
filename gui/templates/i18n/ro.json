@@ -14856,5 +14856,7 @@
   "tsc.csv.pass_rate": "rata_de_trecere",
   "tsc.csv.last_status": "ultimul_rezultat",
   "tsc.csv.verdict": "verdict",
-  "footers.testerConsistency": "TestLink 2.0.1 - Consistența rezultatelor testerilor"
+  "footers.testerConsistency": "TestLink 2.0.1 - Consistența rezultatelor testerilor",
+  "exe.showTcaseSpec": "Editează specificația cazului de test",
+  "exe.tcUpdated": "Cazul de test a fost actualizat. Se reîncarcă contextul de execuție..."
 }

@@ -873,6 +873,32 @@ function openReqWindow(requirementId) {
     'width=800,height=600,resizable=yes,scrollbars=yes');
 }
 
+// Refs #1162: legacy execTCaseHeader.inc.tpl openTCaseWindow(testcase_id,
+// tcversion_id,'editOnExec&tplan_id=...') opens the TC spec viewer in
+// edit-on-exec mode. Modern equivalent is tcView.html with editOnExec=1 so
+// the Edit action is offered and saves notify this popup to refresh.
+function openTcSpecWindow() {
+  if (!current || !current.tcase || !current.version) return;
+  window.open('/gui/templates/testcases/tcView.html?tcase_id=' + current.tcase.id
+    + '&tcversion_id=' + current.version.id
+    + '&tproject_id=' + ctx.tprojectId
+    + '&editOnExec=1&tplan_id=' + ctx.tplanId,
+    'TestCaseSpec',
+    'width=900,height=700,resizable=yes,scrollbars=yes,dependent=yes');
+}
+
+// Refs #1162/#1479: when the on-exec TC edit popup reports a save, reload the
+// currently open case so summary/steps are not stale (legacy dialog_onUnload
+// refresh of the opener).
+window.addEventListener('message', function (ev) {
+  if (!ev.data || ev.data.type !== 'tcedit-saved') return;
+  var d = ev.data;
+  if (!current || !current.tcase) return;
+  if (String(d.tcase_id) !== String(current.tcase.id)) return;
+  openCase(current.tcase.id, current.version.id);
+  toast(TLi18n.t('exe.tcUpdated'));
+});
+
 // Issue #1152: same three legacy actions as exec_tc_relations.inc.tpl.
 function openRelHistory(tcaseId) {
   window.open('/gui/templates/execute/execHistory.html?tcase_id=' + tcaseId
@@ -1570,7 +1596,20 @@ function renderForm() {
     meta += ' &nbsp;<i class="fas fa-robot"></i>' + esc(TLi18n.t('exe.runAuto'));
   }
 
-  var h = '<div class="form-title">' + esc(tc.name) + '</div>';
+  // Refs #1162: legacy execTCaseHeader.inc.tpl shows a note_edit icon (title
+  // "show_tcase_spec") next to the TC title when grants->edit_testcase is
+  // granted (mgt_modify_tc). Opens the modern TC spec viewer in editOnExec
+  // mode so the Edit action is available and save notifies this popup.
+  var editTcBtn = '';
+  if (current.grants && current.grants.edit_testcase) {
+    editTcBtn = ' <a href="javascript:void(0)" class="tc-spec-edit"'
+      + ' onclick="openTcSpecWindow();return false;"'
+      + ' title="' + esc(TLi18n.t('exe.showTcaseSpec')) + '"'
+      + ' style="color:#4ECDC4;margin-left:8px;font-size:15px;vertical-align:middle;">'
+      + '<i class="fa fa-edit"></i></a>';
+  }
+
+  var h = '<div class="form-title">' + esc(tc.name) + editTcBtn + '</div>';
   h += '<div class="form-meta">' + meta + '</div>';
 
   // tester assignment of this version (legacy execTCaseHeader.inc.tpl:58-66):

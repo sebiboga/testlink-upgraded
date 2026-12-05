@@ -14856,5 +14856,7 @@
   "tsc.csv.pass_rate": "pass_rate",
   "tsc.csv.last_status": "last_status",
   "tsc.csv.verdict": "verdict",
-  "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency"
+  "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency",
+  "exe.showTcaseSpec": "Edit test case specification",
+  "exe.tcUpdated": "Test case updated. Refreshing execution context..."
 }
