@@ -14858,5 +14858,9 @@
   "tsc.csv.verdict": "verdict",
   "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency",
   "exe.showTcaseSpec": "Editar especificação do caso de teste",
-  "exe.tcUpdated": "Caso de teste atualizado. Atualizando o contexto de execução..."
+  "exe.tcUpdated": "Caso de teste atualizado. Atualizando o contexto de execução...",
+  "ts.deliverablesNotesTitle": "Notas específicas do projeto",
+  "ts.deliverablesNotesHint": "Registe os entregáveis de teste e os relatórios que o seu projeto produz para esta versão.",
+  "ts.deliverablesNotesLabel": "Notas sobre entregáveis de teste",
+  "ts.deliverablesNotesSave": "Guardar notas"
 }

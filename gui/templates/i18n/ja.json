@@ -14858,5 +14858,9 @@
   "tsc.csv.verdict": "verdict",
   "footers.testerConsistency": "TestLink 2.0.1 - Tester Result Consistency",
   "exe.showTcaseSpec": "テストケース仕様を編集",
-  "exe.tcUpdated": "Test case updated. Refreshing execution context..."
+  "exe.tcUpdated": "Test case updated. Refreshing execution context...",
+  "ts.deliverablesNotesTitle": "プロジェクト固有のメモ",
+  "ts.deliverablesNotesHint": "このリリースでプロジェクトが作成するテスト成果物とレポートを記録してください。",
+  "ts.deliverablesNotesLabel": "テスト成果物のメモ",
+  "ts.deliverablesNotesSave": "メモを保存"
 }
