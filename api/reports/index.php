@@ -2259,6 +2259,12 @@ if ($action === 'by_status') {
 
     $metricsMgr = new tlTestPlanMetrics($db);
     $tcaseMgr = new testcase($db);
+    // by_status renders linked bugs per execution (below) via
+    // get_bugs_for_exec(), which is defined in exec.inc.php. The
+    // issues_by_target_for_tproject_for_tester action requires it later
+    // (:4087) but by_status reaches the call first -> fatal on PHP 8
+    // when ITS is enabled (Refs #2153).
+    require_once(__DIR__ . '/../../lib/functions/exec.inc.php');
 
     $showPlatforms = false;
     $platformMap = $tplanMgr->getPlatforms($tplanId, ['outputFormat' => 'map']);
