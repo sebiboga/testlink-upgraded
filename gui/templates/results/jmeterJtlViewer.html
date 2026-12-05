@@ -280,7 +280,7 @@ function loadInit(resetFilter) {
   });
 }
 function loadRuns(seq) {
-  if (seq === undefined) { seq = ++loadSeq; }
+  if (seq === undefined) { seq = loadSeq; }
   $('#runsBody').empty(); $('#runsEmpty').hide();
   req(apiUrl('runs', filterExtra())).then(function(j) {
     if (seq !== loadSeq) { return; }
@@ -319,7 +319,9 @@ function loadLatestSummary(seq) {
   req(apiUrl('detail', 'id=' + encodeURIComponent(STATE.runs[0].id))).then(function(j) {
     if (seq !== loadSeq) { return; }
     if (j.status === 'ok' && j.summary) {
-      if (j.run && j.run.testproject_id != null && (+j.run.testproject_id) !== (+tproject_id)) { return; }
+      if (j.run && j.run.testproject_id != null && (+j.run.testproject_id) !== (+tproject_id)) {
+        $('#summarySection, #kpis').hide(); STATE.summary = null; return;
+      }
       renderSummary(j.summary, j.run); return;
     }
     $('#summarySection, #kpis').hide(); STATE.summary = null;
@@ -332,7 +334,9 @@ function loadLatestSummary(seq) {
   });
 }
 function openDetail(id) {
+  var seq = loadSeq;
   req(apiUrl('detail', 'id=' + encodeURIComponent(id))).then(function(j) {
+    if (seq !== loadSeq) { return; }
     if (j.status !== 'ok') { toast(j.message || t('jjv.errGeneric', 'Could not load the data'), true); return; }
     if (j.run && j.run.testproject_id != null && (+j.run.testproject_id) !== (+tproject_id)) { return; }
     var s = j.summary || {};
@@ -356,12 +360,17 @@ function openDetail(id) {
 }
 function deleteRun(r) {
   if (!window.confirm(t('jjv.deleteConfirm', 'Delete this saved run?'))) { return; }
+  var delProject = tproject_id;
   req(apiUrl('delete'), { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, body: JSON.stringify({ id: r.id, tproject_id: tproject_id }) })
     .then(function(j) {
+      if (delProject !== tproject_id) { return; }
       if (j.status !== 'ok') { toast(j.message || t('jjv.errGeneric', 'Delete failed'), true); return; }
       toast(t('jjv.deleted', 'Run deleted'));
-      loadRuns();
-    }).catch(function(){ toast(t('jjv.errNetwork', 'Network error'), true); });
+      loadRuns(loadSeq);
+    }).catch(function(){
+      if (delProject !== tproject_id) { return; }
+      toast(t('jjv.errNetwork', 'Network error'), true);
+    });
 }
 function renderSummary(summary, run) {
   STATE.summary = summary;
@@ -393,6 +402,7 @@ function renderSummary(summary, run) {
   $('#summarySection').show();
 }
 function upload(formData) {
+  var upProject = tproject_id;
   var $msg = $('#uploadMsg').show().html('<i class="fa fa-circle-notch"></i> ' + esc(t('jjv.analysing', 'Analysing...')));
   $('#btnUpload').prop('disabled', true);
   var url = '/api/jmeterjtl/index.php?action=upload&tproject_id=' + encodeURIComponent(tproject_id);
@@ -401,6 +411,7 @@ function upload(formData) {
     .then(function(j) {
       $('#btnUpload').prop('disabled', !STATE.grants.write);
       $msg.hide();
+      if (upProject !== tproject_id) { return; }
       if (j.status !== 'ok') {
         toast(j.message || t('jjv.uploadFail', 'Upload failed'), true);
         $msg.show().addClass('err').text(j.message || t('jjv.uploadFail', 'Upload failed'));
@@ -419,10 +430,11 @@ function upload(formData) {
       $('#ctxPlan').text(STATE.planFilter > 0 ? keepPlanTxt : '-');
       $('#ctxBuild').text(STATE.buildFilter > 0 ? keepBuildTxt : '-');
       renderSummary(j.summary, { file_name: fname, created_at: new Date().toISOString().slice(0, 19).replace('T', ' ') });
-      loadRuns();
+      loadRuns(loadSeq);
     }).catch(function() {
       $('#btnUpload').prop('disabled', !STATE.grants.write);
       $msg.hide();
+      if (upProject !== tproject_id) { return; }
       toast(t('jjv.errNetwork', 'Network error'), true);
     });
 }

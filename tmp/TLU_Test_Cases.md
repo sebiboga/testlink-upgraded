@@ -50980,3 +50980,13 @@ Click View on `Alpha run 2` → modal shows title, file, sessions, min/max/media
 `SELECT id,log_level,source,description,activity FROM events ORDER BY id DESC` → only log_level 16 info rows (login/audit_testproject_created) from the fixture; no new Error/Warning attributable to the screen. **PASS**
 
 **Status:** PASS (2147.1–2147.8; 2147.2 records the reproduced pre-fix failure).
+
+### 2147.9 Delete vs in-flight Refresh (code-review follow-up)
+Override `fetch`: `action=init` delayed 800 ms, `action=delete` delayed 1400 ms. Start `deleteRun()` of the newest Alpha run, 100 ms later click Refresh, wait 3.5 s.
+- Before: `["Alpha run 2b","Alpha run 1"]`.
+- After: `["Alpha run 1"]` (deleted row gone), selector/context stay Alpha (`1`), `#loadingBox` hidden — the late delete no longer starts a new generation that cancels the Refresh and leaves the spinner stuck. **PASS**
+
+### 2147.10 Upload / standalone reload generation (code-review follow-up)
+`loadRuns()` no longer bumps `loadSeq` on its own (fallback captures the current generation), so Delete/Upload reloads cannot supersede an in-flight `loadInit`. `upload()` captures the project id and drops a response only if the selected project changed; same-project late responses still render and reload. Delete/Upload only call `loadRuns(loadSeq)` with the current generation. **PASS**
+
+**Status (final):** PASS (2147.1–2147.10; 2147.2 records the reproduced pre-fix failure; 2147.9–2147.10 cover the code-review follow-up).
