@@ -50903,3 +50903,45 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - PASS. All steps 1-8 behaved as expected (measured outputs recorded in issue #2115 checkpoint comment).
 
 **Result: PASS**
+
+## Suite — Issue #2156: Test Plan Never-Passed Tests (neverPassed)
+
+- **Date:** 2026-12-05
+- **Issue:** #2156 (enhancement) — `gui/templates/results/neverPassed.html` + `api/neverpassed/index.php`
+- **Fixture:** `php tmp/fixtures_2156.php` (project NVP2156, plan "NVP Plan", build NVP-Build-1, platform NVP-Chrome; 6 assigned rows: 1 never-run, 2 failed-only, 1 blocked-only, 1 mixed-no-pass, 1 eventually-passed; last case assigned with `platform_id=0`).
+- **Precondition:** admin/admin logged in; fresh DB imported, fixture seeded.
+
+### 2156.1 Init endpoint
+`GET /api/neverpassed/index.php?action=init&tplan_id=2&tproject_id=1` → 200 `{"status":"ok"}`, context `{tplan_name:"NVP Plan", tproject_name:"NVP2156"}`, filters builds `[NVP-Build-1]`, platforms `[NVP-Chrome]`. **PASS**
+
+### 2156.2 Report classification
+`GET ?action=report&tplan_id=2&tproject_id=1` → `verdict=at_risk`, summary `{assigned:6, passed_at_least_once:1, never_passed:5, never_run:1, failed_only:2, blocked_only:1, mixed_no_pass:1, executions:9, failed_runs:5, blocked_runs:3, testers:1, never_run_pct:16.7}`. Rows: mixed_no_pass, failed_only ×2 (incl. platform_id=0), blocked_only, never_run. The eventually-passed case is counted but not listed. **PASS**
+
+### 2156.3 Latest-execution tie-break
+For the mixed row (one failed + one blocked at the same timestamp) the latest status is the last-inserted run (`blocked`); fixed in the BFF so the last processed execution wins. **PASS**
+
+### 2156.4 Verdict filter
+Select `failed_only` in the toolbar → table narrows to 2 rows while KPIs keep describing the whole scope (6 assigned / 5 never passed). **PASS**
+
+### 2156.5 Detail modal
+Click a test case link → modal shows external id/name, suite, builds, platforms, latest result per tester and capped execution history with tester names and notes. **PASS**
+
+### 2156.6 CSV export
+`GET ?action=csv&tplan_id=2&tproject_id=1` → UTF-8 BOM, `;` separator, formula-injection guard, 12 columns, 5 data rows. UI Export CSV downloads `never-passed-tplan-2.csv`. **PASS**
+
+### 2156.7 Empty plan
+Empty plan (id 22, no assignments) → `verdict=no_data`, `summary.assigned=0`, `rows=[]`; screen shows the neutral empty/no-data card. **PASS**
+
+### 2156.8 Rights / method / not-found contract
+- anonymous `?action=report&tplan_id=2` → **401** `not_authenticated`.
+- role-3 user (no rights) with a valid session → **403** `no_right` (denial logged AUDIT).
+- unknown plan id 999999 → **404** `tplan_not_found`.
+- POST → rejected before the GET-only action (403 via same-origin guard), no mutation. **PASS**
+
+### 2156.9 Localization
+EN header "Never-Passed Tests" and RO header "Teste care nu au trecut niciodată"; all `nvp.*` + `footers.neverPassed` keys present in all 10 bundles (`ai/verify_i18n_coverage.sh` 9/9 PASS). **PASS**
+
+### 2156.10 Event Viewer
+`SELECT ... FROM events WHERE log_level IN ('ERROR','WARNING')` → 0 rows attributable to the screen. **PASS**
+
+**Status:** PASS (2156.1–2156.10).
