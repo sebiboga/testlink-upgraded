@@ -418,6 +418,11 @@ if ($tplan_id > 0) {
                 // execution results (divergent / consistent / single tester).
                 $hrefR = '/gui/templates/results/testerConsistency.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_never_passed') {
+                // Refs #2156: assigned tests that never produced a passing
+                // execution (never run / failed only / blocked only / mixed).
+                $hrefR = '/gui/templates/results/neverPassed.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).

@@ -237,6 +237,8 @@ $bff = function ($action) use ($db, $user) {
             'suite_tester_matrix' => 'gui/templates/results/suiteTesterMatrix.html',
             // Refs #2152: Test Plan Cross-Tester Result Consistency.
             'tester_consistency' => 'gui/templates/results/testerConsistency.html',
+            // Refs #2156: Test Plan Never-Passed Tests.
+            'never_passed' => 'gui/templates/results/neverPassed.html',
         );
 
         $reportList = config_get('reports_list');

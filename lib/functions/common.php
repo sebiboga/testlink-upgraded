@@ -2836,6 +2836,12 @@ function getActions(&$gui,$baseURL) {
   $actions->testerConsistency =
     "/gui/templates/results/testerConsistency.html?{$ctx}";
 
+  // Refs #2156: Test Plan Never-Passed Tests (net-new report).
+  // Assigned rows that never produced a passing execution: never run,
+  // failed only, blocked only or mixed without a pass.
+  $actions->neverPassed =
+    "/gui/templates/results/neverPassed.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

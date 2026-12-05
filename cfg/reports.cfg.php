@@ -976,6 +976,16 @@ $tlCfg->reports_list['tester_consistency'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2156: Test Plan Never-Passed Tests (net-new). Assigned rows that never
+// produced a passing execution: never_run / failed_only / blocked_only /
+// mixed_no_pass.
+$tlCfg->reports_list['never_passed'] = array(
+	'title' => 'link_report_never_passed',
+	'url' => 'gui/templates/results/neverPassed.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2047: Requirement Traceability Gaps (net-new). Open, stale and
 // missing requirement-to-test-case links in one test project.
 $tlCfg->reports_list['requirement_traceability_gaps'] = array(
