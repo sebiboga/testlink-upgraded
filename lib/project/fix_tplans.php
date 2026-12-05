@@ -1,64 +1,28 @@
 <?php
-/** TestLink Open Source Project - http://testlink.sourceforge.net/ 
- * 
- * @filesource $RCSfile: fix_tplans.php,v $
- * @version $Revision: 1.6 $
- * @modified $Date: 2009/08/03 08:15:43 $  $Author: franciscom $
- * @author asielb
- *
- * fixes bug 1021
-**/
- 
+/**
+ * Legacy shim: fix_tplans was modernized.
+ * GET -> redirect to the modern Dashio screen.
+ * Any non-GET is rejected (legacy wrote on POST).
+ */
 require_once('../../config.inc.php');
-require_once('users.inc.php');
-require_once('testproject.class.php');
-require_once('configCheck.php');
+require_once('common.php');
 
-testlinkInitPage($db);
-$template_dir='project/';
+doSessionStart();
 
-$can_manage_tprojects=has_rights($db,'mgt_modify_product');
-
-// make sure the user has rights to manage test projects
-if ($can_manage_tprojects)
-{
-	
-	if($_POST)
-	{
-		foreach ($_POST as $testPlan => $testProject)
-		{
-			if ($testProject != "none")
-			{
-				echo "<br />changing test plan $testPlan to go with test project $testProject";			
-				changeTestProjectForTestPlan($db, $testPlan, $testProject);
-			}
-		}
-		echo "<hr>";
-	}	
-	
-	$testPlans = getTestPlansWithoutProject($db);
-	$testPlansCount = count($testPlans);
-	
-	$tpObj = new testproject($db);
-	$testProjects = $tpObj->get_all();
-	 
-	$smarty = new TLSmarty();
-	$smarty->assign('testPlans', $testPlans);
-	$smarty->assign('testProjects', $testProjects);
-	$smarty->assign('count', $testPlansCount);
-	$smarty->display($template_dir . 'fix_tplans.tpl');
-}
-else
-{
-	echo "<p>".lang_get('fix_tplans_no_rights')."</p>";
+$method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($method !== 'GET' && $method !== 'HEAD') {
+    http_response_code(405);
+    header('Content-Type: text/plain; charset=utf-8');
+    echo 'Method not allowed. Use the modern Fix Orphan Test Plans screen.';
+    exit;
 }
 
-
-function changeTestProjectForTestPlan(&$db, $testPlan, $testProject)
-{
-	$query = "UPDATE testplans SET testproject_id={$testProject} WHERE id={$testPlan}";
-	$db->exec_query($query);
-	echo "<br />Done changing test project";
+if (!isset($_SESSION['userID']) || intval($_SESSION['userID']) <= 0) {
+    $dest = '/lib/project/fix_tplans.php';
+    redirect(TL_BASE_HREF . 'login.php?note=expired&destination=' . urlencode($dest));
+    exit;
 }
 
-?>
+$target = TL_BASE_HREF . 'gui/templates/projects/fixTplans.html';
+header('Location: ' . $target, true, 302);
+exit;
