@@ -50874,3 +50874,32 @@ Title, hint, label and Save button are localized in every locale bundle; `TLi18n
 - `events` tail: id=3 WARNING "string 'no_notrun_with_tester' is not localized..." (pre-existing missing locale key, triggered by the not_run probe; not caused by this diff) — no new Error attributable to fix. PASS.
 
 **Status:** PASS (fix verified). Defect (1) count(null) already guarded on HEAD (1a349068a); defect (2) undefined get_bugs_for_exec() fixed by requiring exec.inc.php in by_status action.
+## Regression — Issue #2115: Test Deliverables chapter authored notes
+
+- **Date:** 2026-12-05
+- **Issue:** #2115 (Test Deliverables from Test Strategy should have a input text area)
+- **Branch:** `fix/issue-2115-deliverables-textarea`
+- **Commit:** aaf0915a6 (fix), pending (docs)
+- **Precondition:** Fresh DB with test project (id=1, prefix TP, name "Test Project"); admin logged in (session cookie). `testproject_strategy_chapters` table exists (lazy-created by BFF).
+
+### Pre-fix symptom (measured)
+- `curl -s http://localhost:8082/gui/templates/strategy/deliverables.html | grep -c '<textarea'` → `0` (no input area).
+- `GET /api/strategychapter/index.php?action=init&tproject_id=1&chapter=deliverables` (authenticated) → `{"status":"error","code":"bad_chapter","message":"Unknown strategy chapter"}`.
+
+### Steps / Verification
+1. `GET /api/strategychapter/index.php?action=init&tproject_id=1&chapter=deliverables` (admin session) → `status ok`, `context.tproject_id=1`, `chapter.code=deliverables`, empty text/author/timestamps.
+2. `POST /api/strategychapter/index.php?action=save` with JSON `{"tproject_id":1,"chapter":"deliverables","text":"Deliverable 1: Test Plan\nDeliverable 2: Test Summary Report"}` and `X-Requested-With: XMLHttpRequest` + `Origin: http://localhost:8082` → `{"status":"ok","chapter":"deliverables","updated":"2026-12-05 11:14:16","message":"Saved"}`.
+3. Re-init `GET ...chapter=deliverables` → returns persisted text, `author=admin`, `creation_ts`/`update_ts` set.
+4. `curl http://localhost:8082/gui/templates/strategy/deliverables.html | grep -c "textarea|deliverablesText|CHAPTER_CODE"` → `9` (editor markup present, chapter code wired).
+5. Regression: `GET ...chapter=intro` still returns `status ok` (allow-list additive).
+6. Report aggregation: `GET /api/strategyreport/index.php?action=init&tproject_id=1` returns `chapters` containing `{code:"deliverables", text:"Deliverable 1..."}`.
+7. DB: `SELECT chapter_code,text FROM testproject_strategy_chapters WHERE testproject_id=1 AND chapter_code='deliverables'` → row present with saved text.
+8. Event Viewer: `events` shows `STRATEGY_CHAPTER_SAVE` for deliverables (id 3); no new Error/Warning rows.
+
+### Expected (post-fix)
+- Deliverables chapter exposes an authored textarea with Save; init/save round-trip persists per-project text; report aggregates it; existing chapters unaffected.
+
+### Actual result
+- PASS. All steps 1-8 behaved as expected (measured outputs recorded in issue #2115 checkpoint comment).
+
+**Result: PASS**
