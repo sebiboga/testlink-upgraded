@@ -204,7 +204,7 @@ $tplanId = ttpPositiveInt($_GET['tplan_id'] ?? null);
 $assertedProjectId = ttpPositiveInt($_GET['tproject_id'] ?? null);
 $rawBuild = trim((string)($_GET['build_id'] ?? '0'));
 $rawPlatform = trim((string)($_GET['platform_id'] ?? '0'));
-$testerFilter = ttpPositiveInt($_GET['tester_id'] ?? null);
+$testerFilter = ($action === 'detail') ? ttpPositiveInt($_GET['tester_id'] ?? null) : 0;
 if (!preg_match('/^[0-9]+$/', $rawBuild) || !preg_match('/^[0-9]+$/', $rawPlatform)) {
     ttpFail(400, 'invalid_request', 'Invalid filter');
 }
@@ -442,7 +442,8 @@ $assignSql =
     "SELECT ua.user_id, ua.build_id, tpt.platform_id " .
     "FROM {$tbl['user_assignments']} ua " .
     "JOIN {$tbl['testplan_tcversions']} tpt ON tpt.id = ua.feature_id " .
-    "WHERE ua.type = 1 AND tpt.testplan_id = " . intval($tplanId);
+    "WHERE ua.type = 1 AND COALESCE(ua.status, 1) NOT IN (2, 3)" .
+    " AND tpt.testplan_id = " . intval($tplanId);
 if ($platformId > 0) {
     $assignSql .= " AND tpt.platform_id = " . intval($platformId);
 }

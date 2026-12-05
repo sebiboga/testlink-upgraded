@@ -51005,3 +51005,44 @@ Override `fetch`: `action=init` delayed 800 ms, `action=delete` delayed 1400 ms.
 | 1163.6 | Check console | no JS errors/warnings | no console messages — PASS |
 
 **Status:** PASS (1163.1–1163.6). Implementation: `gui/templates/execute/execTest.html` renderNotes/bindNotesToggle + notesReadViewState/notesWriteViewState/applyNotesViewState. Existing BFF payload (`api/execute/index.php` tplan/builds/platforms notes) reused. No new i18n keys (existing exe.tplanNotes/buildNotes/platformNotes).
+## Suite — Issue #2158: Test Plan Tester Execution Throughput (testerThroughput)
+
+- **Screen:** `/gui/templates/results/testerThroughput.html?tproject_id=25&tplan_id=26`
+- **BFF:** `/api/testerthroughput/index.php` (`init|report|detail|csv`)
+- **Fixture:** `php tmp/fixtures_2158.php` → project `TTP2158`, plan `TTP Plan`, builds `TTP-Build-1/2`, platforms `Chrome/Firefox`, testers `ttphigh/ttpsteady/ttplow/ttpidle`, viewer `ttpviewer`; 23 executions, 16 active assignments.
+- **Precondition:** admin/admin logged in; fixture seeded; screen open.
+
+### 2158.1 Precondition — normal load
+`init` returns plan context, both builds and both platforms; report renders 5 tester rows (4 active + 1 idle). No console errors. **PASS**
+
+### 2158.2 Summary KPIs and plan verdict
+Summary shows testers 5 / active 4 / idle 1 / executions 23 / first runs 11 / re-runs 12 / re-run 52.2% / passed 15 / failed 6 / blocked 2 / pass rate 65.2% / active days 5 / avg 4.6 / peak `2026-12-03 (6)` / timed 100%; banner = "Steady throughput: 4.6 executions per active day." **PASS**
+
+### 2158.3 Per-tester verdicts and executor-only row
+`ttphigh` 12 exec / 2 days / avg 6 → High; `ttpsteady` 6 exec / 3 days / avg 2 → Steady; `ttplow` 3 exec → Low; `ttpidle` 0 exec (3 assignments) → Idle; `admin` executes 2 runs with `assigned 0` (executor-only helper row). **PASS**
+
+### 2158.4 Build + platform filter
+Select `TTP-Build-1` + `Chrome` → Apply: context updates, summary executions 7 / first runs 3 / re-runs 4, verdict flips to Low (1.4/day); rows restricted to that scope (4 rows). **PASS**
+
+### 2158.5 Detail modal
+Click Details on `ttphigh` → modal opens with KPI strip (executions 12 / first runs 5 / re-runs 7 / pass rate 66.7% / active days 2 / avg 6) and 12 execution rows carrying resolved test case id/name, build, platform, result, duration, first-run flag, timestamp and notes. Escape closes. **PASS**
+
+### 2158.6 CSV export
+`action=csv&locale=en` → HTTP 200 `text/csv; charset=utf-8`, UTF-8 BOM, `;` delimiter, localized header row and one row per tester, verdict localized (`High`/`Steady`/`Low`/`Idle`). **PASS**
+
+### 2158.7 i18n — Romanian switch
+Switching the language to Română re-renders title, subtitle, toolbar, context, all KPI captions, column headers, verdicts and banner from `ro.json` (`Debit de execuție pe tester`, `Debit constant: ...`, `Ridicat/Constant/Scăzut/Inactiv`); no raw keys. **PASS**
+
+### 2158.8 Permission denied (no testplan_metrics right)
+`ttpviewer` (role without the right) calls `action=report` → HTTP 403 `{"code":"no_right"}`; the screen's deny state maps to the "Access denied" card. **PASS**
+
+### 2158.9 Unauthenticated
+No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; client redirects to `login.php?note=expired`. **PASS**
+
+### 2158.10 Not-found / mismatch / unknown tester
+`tplan_id=99999` → 404 `tplan_not_found`; `tproject_id=99999` → 404 `project_mismatch`; `tester_id=99999` on detail → 404 `tester_not_found`. **PASS**
+
+### 2158.11 Event Viewer
+`SELECT id,log_level,source,description FROM events ORDER BY id DESC` → no Error/Warning rows attributable to the screen; no console errors. **PASS**
+
+**Status:** PASS (2158.1–2158.11).

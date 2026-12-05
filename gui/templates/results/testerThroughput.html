@@ -212,6 +212,8 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
 var API = '/api/testerthroughput/index.php';
 var currentData = null;
 var dt = null;
+var reportSeq = 0;
+var detailSeq = 0;
 
 function esc(v) {
   return String(v === null || v === undefined ? '' : v)
@@ -445,9 +447,11 @@ function load() {
     return;
   }
   showLoading();
+  var seq = ++reportSeq;
   $.ajax({ url: API, data: paramsFor('report'), dataType: 'json', cache: false,
     headers: { 'X-Requested-With': 'XMLHttpRequest' } })
     .done(function (data) {
+      if (seq !== reportSeq) { return; }
       if (!data || data.status !== 'ok') {
         showState(stateFor(data && data.code, 200, data && data.message));
         return;
@@ -462,6 +466,7 @@ function load() {
       $('#btnCsv').prop('disabled', data.rows.length === 0);
     })
     .fail(function (xhr) {
+      if (seq !== reportSeq) { return; }
       var payload = null;
       try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
       var code = payload && payload.code;
@@ -477,9 +482,11 @@ function loadInit() {
   var params = { action: 'init', tplan_id: tplanId };
   var tprojectId = q('tproject_id');
   if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  var seq = ++reportSeq;
   $.ajax({ url: API, data: params, dataType: 'json', cache: false,
     headers: { 'X-Requested-With': 'XMLHttpRequest' } })
     .done(function (data) {
+      if (seq !== reportSeq) { return; }
       if (!data || data.status !== 'ok') {
         showState(stateFor(data && data.code, 200, data && data.message));
         return;
@@ -488,6 +495,7 @@ function loadInit() {
       load();
     })
     .fail(function (xhr) {
+      if (seq !== reportSeq) { return; }
       var payload = null;
       try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
       var code = payload && payload.code;
@@ -503,9 +511,11 @@ function openDetail(uid) {
     + esc(TLi18n.t('ttp.loading')) + '</div>');
   $('#detailModal').modal('show');
   var params = paramsFor('detail', { tester_id: uid });
+  var seq = ++detailSeq;
   $.ajax({ url: API, data: params, dataType: 'json', cache: false,
     headers: { 'X-Requested-With': 'XMLHttpRequest' } })
     .done(function (data) {
+      if (seq !== detailSeq) { return; }
       if (!data || data.status !== 'ok') {
         $('#detailBody').html(stateFor(data && data.code, 200, data && data.message));
         return;
@@ -513,6 +523,7 @@ function openDetail(uid) {
       renderDetail(data);
     })
     .fail(function (xhr) {
+      if (seq !== detailSeq) { return; }
       var payload = null;
       try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
       var code = payload && payload.code;
