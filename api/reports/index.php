@@ -180,10 +180,9 @@ function minutesToHHMMSS($minutes) {
 // separately: issueTrackerInterface::buildViewBugURL() (line 485), which every
 // tracker inherits or overrides.
 //
-// $linkHtml is only a fallback for interfaces that do not provide the URL
-// method (the demo stub mantisrestInterface::buildViewBugLink() returns a bare
-// URL string instead of an object - see
-// lib/issuetrackerintegration/mantisrestInterface.class.php:105-108).
+// $linkHtml is only a fallback for interfaces whose buildViewBugURL() yields
+// nothing usable (or any adapter that returns a bare URL string from
+// buildViewBugLink() instead of the legacy object).
 //
 // The returned value goes into the JSON contract, so it is filtered here with
 // the same allow-list the screen applies before building an href

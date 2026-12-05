@@ -102,9 +102,43 @@ class mantisrestInterface extends issueTrackerInterface
         return 'https://issuetracker.example.org/enter_bug.cgi';
     }
 
-    public function buildViewBugLink($issueID, $opt = null)
+    /**
+     * Bare view URL. Overrides the base implementation so it never reads the
+     * undefined cfg->uriview property (the double's cfg carries only
+     * userinteraction); refs #2151.
+     */
+    public function buildViewBugURL($issueID)
     {
         return 'https://issuetracker.example.org/view.php?id=' . intval($issueID);
+    }
+
+    /**
+     * Legacy contract: get_bugs_for_exec()/getBugsForExecutions() expect the
+     * {link,isResolved,op} object produced by issueTrackerInterface, NOT a bare
+     * URL string (refs #2151). The URL itself is served by buildViewBugURL().
+     */
+    public function buildViewBugLink($issueID, $opt = null)
+    {
+        $url = $this->buildViewBugURL($issueID);
+        $ret = new stdClass();
+        $ret->link = "<a href='" . $url . "' target='_blank'>" . intval($issueID) . "</a>";
+        $ret->isResolved = false;
+        $ret->op = true;
+
+        $opt = (array)$opt;
+        if (!empty($opt['raw']) && is_array($opt['raw'])) {
+            $attrValues = array(
+                'summary' => $this->getIssueSummary($issueID),
+                'statusVerbose' => $this->getIssueStatusVerbose($issueID),
+                'statusCode' => $this->getIssueStatusCode($issueID),
+            );
+            foreach ($opt['raw'] as $attr) {
+                if (is_string($attr) && array_key_exists($attr, $attrValues)) {
+                    $ret->$attr = $attrValues[$attr];
+                }
+            }
+        }
+        return $ret;
     }
 
     public function getIssueSummary($issueID)
