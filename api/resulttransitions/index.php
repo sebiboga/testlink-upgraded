@@ -236,6 +236,7 @@ $newCase = function ($vid) use ($emptyMatrix) {
         'matrix' => $emptyMatrix,
         'builds' => array(), 'platforms' => array(), 'testers' => array(),
         'evidence' => array(), 'transition_list' => array(),
+        'last_status' => '', 'last_ts' => '',
     );
 };
 
@@ -297,6 +298,10 @@ foreach ($execRs as $e) {
     );
     $item = &$cases[$vid];
     $item['runs']++;
+    if ($item['last_ts'] === '' || $ts >= $item['last_ts']) {
+        $item['last_ts'] = $ts;
+        $item['last_status'] = $state;
+    }
     if (isset($buildNames[$buildRowId])) { $item['builds'][$buildNames[$buildRowId]] = true; }
     if (isset($platformNames[$platformRowId])) { $item['platforms'][$platformNames[$platformRowId]] = true; }
     if ($testerId > 0) { $item['testers'][$testerId] = true; }
@@ -342,10 +347,10 @@ foreach ($cases as $item) {
         $verdict = 'no_data';
     } elseif ($item['flips'] === 0) {
         $verdict = 'stable';
-    } elseif ($item['regressed'] > 0 && $item['flips'] >= 2 &&
-              rtxPct($item['flips'], $transitions) >= 50.0) {
+    } elseif ($item['regressed'] >= 2 ||
+              ($item['regressed'] > 0 && $item['recovered'] > 0 && $item['flips'] >= 3)) {
         $verdict = 'churning';
-    } elseif ($item['regressed'] > 0) {
+    } elseif ($item['regressed'] > 0 && $item['recovered'] === 0) {
         $verdict = 'regressed';
     } elseif ($item['recovered'] > 0) {
         $verdict = 'recovering';
@@ -358,6 +363,18 @@ foreach ($cases as $item) {
     sort($platformNamesRow);
     $testers = array_keys($item['testers']);
     sort($testers);
+    $evidence = $item['evidence'];
+    usort($evidence, function ($a, $b) {
+        $cmp = strcmp($a['execution_ts'], $b['execution_ts']);
+        if ($cmp !== 0) { return $cmp; }
+        return $a['execution_id'] - $b['execution_id'];
+    });
+    $transitionList = $item['transition_list'];
+    usort($transitionList, function ($a, $b) {
+        $cmp = strcmp($a['execution_ts'], $b['execution_ts']);
+        if ($cmp !== 0) { return $cmp; }
+        return $a['to_execution_id'] - $b['to_execution_id'];
+    });
     $rows[] = array(
         'tcversion_id' => $vid,
         'test_case' => $info['external_id'] . ' ' . $info['tcase_name'],
@@ -377,8 +394,9 @@ foreach ($cases as $item) {
         'platform_names' => $platformNamesRow,
         'testers' => $testers,
         'verdict' => $verdict,
-        'evidence' => $item['evidence'],
-        'transitions_detail' => $item['transition_list'],
+        'last_status' => $item['last_status'],
+        'evidence' => $evidence,
+        'transitions_detail' => $transitionList,
     );
 }
 usort($rows, function ($a, $b) {
@@ -388,6 +406,12 @@ usort($rows, function ($a, $b) {
     if ($cmp !== 0) { return $cmp; }
     return strcmp($a['test_case'], $b['test_case']);
 });
+
+if ($verdictFilter !== 'all') {
+    $filtered = array();
+    foreach ($rows as $r) { if ($r['verdict'] === $verdictFilter) { $filtered[] = $r; } }
+    $rows = $filtered;
+}
 
 $matrix = $emptyMatrix;
 $summary = array(
@@ -429,12 +453,6 @@ elseif ($summary['churning_cases'] > 0) { $verdict = 'at_risk'; }
 elseif ($summary['regressed_cases'] > 0 || $summary['recovering_cases'] > 0 || $summary['flips'] > 0) {
     $verdict = 'watch';
 } else { $verdict = 'stable'; }
-
-if ($verdictFilter !== 'all') {
-    $filtered = array();
-    foreach ($rows as $r) { if ($r['verdict'] === $verdictFilter) { $filtered[] = $r; } }
-    $rows = $filtered;
-}
 
 if ($action === 'detail') {
     foreach ($rows as $r) {

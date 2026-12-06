@@ -2560,3 +2560,4 @@ $TLS_link_report_suite_tester_matrix = "Suite x Tester Matrix"; // Suite x teste
 $TLS_link_report_tester_consistency = "Tester Result Consistency"; // Cross-tester result consistency report (Refs #2152)
 $TLS_link_report_never_passed = "Never-Passed Tests"; // Assigned tests that never passed (Refs #2156)
 $TLS_link_report_tester_throughput = "Tester Execution Throughput"; // Per-tester execution output over time (Refs #2158)
+$TLS_link_report_result_transitions = "Execution Result Transitions"; // Result transition matrix (Refs #2159)

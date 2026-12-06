@@ -241,6 +241,8 @@ $bff = function ($action) use ($db, $user) {
             'never_passed' => 'gui/templates/results/neverPassed.html',
             // Refs #2158: Test Plan Tester Execution Throughput.
             'tester_throughput' => 'gui/templates/results/testerThroughput.html',
+            // Refs #2159: Test Plan Execution Result Transition Matrix.
+            'result_transitions' => 'gui/templates/results/resultTransitions.html',
         );
 
         $reportList = config_get('reports_list');

@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Execution Result Transitions</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.toolbar label { color: #aaa; font-size: 12px; margin: 0; }
+.toolbar select { background: #2e3138; color: #fff; border: 1px solid #555; border-radius: 4px; padding: 5px 8px; font-size: 12px; max-width: 190px; }
+.btn-ghost { background: transparent; color: #ccc; border: 1px solid #555; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; display: inline-flex; align-items: center; gap: 7px; text-decoration: none; }
+.btn-ghost:hover { border-color: #4ECDC4; color: #4ECDC4; }
+.btn-ghost[disabled] { opacity: .5; cursor: not-allowed; }
+.kpis { display: flex; gap: 14px; flex-wrap: wrap; margin: 16px 24px 0; }
+.kpi { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 12px 18px; min-width: 120px; flex: 1; }
+.kpi .v { font-size: 24px; font-weight: 700; color: #22242a; line-height: 1.1; }
+.kpi .l { font-size: 11.5px; color: #667; margin-top: 3px; text-transform: uppercase; letter-spacing: .4px; }
+.kpi.alert .v { color: #e6605e; }
+.kpi.teal .v { color: #259b93; }
+.verdict { margin: 12px 24px 0; border-radius: 6px; padding: 10px 14px; font-size: 13px; display: none; border: 1px solid transparent; }
+.verdict.stable { background: #d4edda; color: #155724; border-color: #b7dfc0; }
+.verdict.watch { background: #fff8e1; color: #7a5b00; border-color: #ffe08a; }
+.verdict.at_risk, .verdict.no_data { background: #fdecea; color: #b94a48; border-color: #f5c6cb; }
+.section { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px 0; overflow: hidden; }
+.section-head { padding: 13px 20px; border-bottom: 1px solid #eee; font-size: 15px; font-weight: 700; color: #22242a; display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.section-head i { color: #4ECDC4; }
+.section-head .bmeta { font-size: 12px; font-weight: 400; color: #667; margin-left: auto; }
+.section-body { padding: 12px 20px 16px; overflow-x: auto; }
+table.flat { width: 100%; border-collapse: collapse; font-size: 12px; }
+table.flat th { background: #22242a; color: #fff; padding: 8px 10px; text-align: left; white-space: nowrap; font-size: 11.5px; }
+table.flat td { padding: 6px 10px; border-bottom: 1px solid #eee; vertical-align: middle; }
+table.flat tr:hover td { background: #f4fbfa; }
+table.matrix th, table.matrix td { text-align: center; }
+table.matrix th.from, table.matrix td.from { text-align: left; }
+table.matrix td.cell { font-weight: 700; }
+table.matrix td.diag { background: #eef8f6; }
+table.matrix td.reg { background: #fdecea; color: #b94a48; }
+table.matrix td.tot { background: #f7f7f7; font-weight: 700; }
+td.tc a, td.tc span.link { color: #259b93; font-weight: 700; text-decoration: none; cursor: pointer; }
+.badge { display: inline-block; padding: 2px 8px; border-radius: 3px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+.badge-passed { background: #d4edda; color: #155724; }
+.badge-failed { background: #f5c6cb; color: #b94a48; }
+.badge-blocked { background: #ffecb5; color: #856404; }
+.badge-not_run { background: #e9ecef; color: #555; }
+.badge-stable { background: #d4edda; color: #155724; }
+.badge-watch, .badge-recovering { background: #ffecb5; color: #856404; }
+.badge-regressed, .badge-churning, .badge-no_data { background: #f5c6cb; color: #b94a48; }
+.empty { background: #fff; border-radius: 8px; padding: 30px; text-align: center; color: #888; font-size: 14px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.empty i { font-size: 34px; color: #4ECDC4; display: block; margin-bottom: 10px; }
+.state { background: #fff; border-radius: 8px; padding: 30px; text-align: center; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 16px 24px; }
+.state i { font-size: 36px; color: #e6605e; display: block; margin-bottom: 10px; }
+.state h4 { margin: 0 0 6px; color: #22242a; }
+.state p { color: #667; margin: 0 0 6px; }
+.state code { color: #b94a48; background: #fdecea; padding: 2px 6px; border-radius: 3px; }
+.footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; margin-top: 16px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toast.err { background: #e6605e; }
+.spin { text-align: center; color: #888; font-size: 13px; padding: 40px 24px; }
+.spin i { font-size: 22px; color: #4ECDC4; animation: spin 1s linear infinite; display: inline-block; margin-bottom: 8px; }
+@keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+.modal-header { background: #22242a; color: #fff; border-bottom: none; }
+.modal-header .close { color: #fff; opacity: .8; }
+.modal-title { font-size: 16px; }
+.modal-body { padding: 16px 20px; }
+.detail-meta { font-size: 12px; color: #667; margin-bottom: 10px; }
+.detail-list { font-size: 12px; color: #667; margin: 8px 0 14px; }
+.detail-list b { color: #22242a; }
+.detail-sub { font-size: 13px; font-weight: 700; color: #22242a; margin: 14px 0 6px; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px; font-size: 12px; }
+.dataTables_wrapper .dataTables_length select { border: 1px solid #ccc; border-radius: 4px; padding: 4px; font-size: 12px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <i class="fa fa-arrow-right-arrow-left" style="margin-right:8px;"></i>
+  <span data-i18n="rtx.header">Execution Result Transitions</span>
+  <span class="sub" data-i18n="rtx.subtitle">which previous result leads to which next result across consecutive executions</span>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+
+<div class="toolbar">
+  <span class="ctx" data-i18n="rtx.testPlan">Test Plan</span>: <b id="tplanName">-</b>
+  <span class="ctx" data-i18n="rtx.testProject">Project</span>: <b id="tprojectName">-</b>
+  <label for="buildFilter" data-i18n="rtx.build">Build</label>
+  <select id="buildFilter"><option value="0" data-i18n="rtx.allBuilds">All builds</option></select>
+  <label for="platformFilter" data-i18n="rtx.platform">Platform</label>
+  <select id="platformFilter"><option value="0" data-i18n="rtx.allPlatforms">All platforms</option></select>
+  <label for="verdictFilter" data-i18n="rtx.verdictFilter">Verdict</label>
+  <select id="verdictFilter">
+    <option value="all" data-i18n="rtx.allVerdicts">All verdicts</option>
+    <option value="stable" data-i18n="rtx.stable">Stable</option>
+    <option value="recovering" data-i18n="rtx.recovering">Recovering</option>
+    <option value="watch" data-i18n="rtx.watch">Watch</option>
+    <option value="regressed" data-i18n="rtx.regressed">Regressed</option>
+    <option value="churning" data-i18n="rtx.churning">Churning</option>
+    <option value="no_data" data-i18n="rtx.noData">No data</option>
+  </select>
+  <span style="flex:1"></span>
+  <button class="btn-ghost" id="btnRefresh"><i class="fa fa-rotate"></i> <span data-i18n="common.refresh">Refresh</span></button>
+  <button class="btn-ghost" id="btnExport" disabled><i class="fa fa-file-csv"></i> <span data-i18n="rtx.exportCsv">Export CSV</span></button>
+  <button class="btn-ghost" id="btnClose"><i class="fa fa-xmark"></i> <span data-i18n="rtx.close">Close</span></button>
+</div>
+
+<div class="kpis" id="kpis" style="display:none;">
+  <div class="kpi teal"><div class="v" id="kpiAssigned">0</div><div class="l" data-i18n="rtx.kpiAssigned">Assigned versions</div></div>
+  <div class="kpi"><div class="v" id="kpiAnalyzed">0</div><div class="l" data-i18n="rtx.kpiAnalyzed">Versions with transitions</div></div>
+  <div class="kpi"><div class="v" id="kpiExecutions">0</div><div class="l" data-i18n="rtx.kpiExecutions">Executions in scope</div></div>
+  <div class="kpi"><div class="v" id="kpiTransitions">0</div><div class="l" data-i18n="rtx.kpiTransitions">Transitions</div></div>
+  <div class="kpi"><div class="v" id="kpiStableTransitions">0</div><div class="l" data-i18n="rtx.kpiStableTransitions">Stable transitions</div></div>
+  <div class="kpi alert"><div class="v" id="kpiFlips">0</div><div class="l" data-i18n="rtx.kpiFlips">Flips</div></div>
+  <div class="kpi alert"><div class="v" id="kpiRegressed">0</div><div class="l" data-i18n="rtx.kpiRegressed">Pass to fail</div></div>
+  <div class="kpi"><div class="v" id="kpiRecovered">0</div><div class="l" data-i18n="rtx.kpiRecovered">Fail to pass</div></div>
+  <div class="kpi"><div class="v" id="kpiFlipRate">0%</div><div class="l" data-i18n="rtx.kpiFlipRate">Flip rate</div></div>
+  <div class="kpi alert"><div class="v" id="kpiChurning">0</div><div class="l" data-i18n="rtx.kpiChurning">Churning versions</div></div>
+  <div class="kpi"><div class="v" id="kpiStable">0</div><div class="l" data-i18n="rtx.kpiStable">Stable versions</div></div>
+  <div class="kpi"><div class="v" id="kpiNoData">0</div><div class="l" data-i18n="rtx.kpiNoData">Too few runs</div></div>
+</div>
+
+<div class="verdict" id="verdictBox"></div>
+<div id="loadingBox" class="spin"><i class="fa fa-circle-notch"></i><br><span data-i18n="common.loading">Loading...</span></div>
+<div id="stateBox"></div>
+<div id="matrixArea"></div>
+<div id="reportArea"></div>
+<div class="empty" id="emptyBox" style="display:none;"></div>
+
+<div class="footer" id="footerInfo"></div>
+<div class="footer"><span data-i18n="footers.resultTransitions">TestLink 2.0.1 - Execution Result Transitions</span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="detailTitle"><span data-i18n="rtx.detailTitle">Transition evidence</span></h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+    </div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script>
+var params = new URLSearchParams(window.location.search);
+var tplan_id = parseInt(params.get('tplan_id')) || 0;
+var tproject_id = parseInt(params.get('tproject_id')) || 0;
+var STATE = { rows: [], summary: {}, matrix: {}, states: ['passed','failed','blocked'], context: {}, dtCases: null, seq: 0, detailSeq: 0 };
+
+function esc(s) {
+  if (s === null || s === undefined) return '';
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function t(key, fallback) {
+  var v = TLi18n.t(key);
+  return (v && v !== key) ? v : (fallback || key);
+}
+function toast(msg, isErr) {
+  var $el = $('#toast').text(msg).show();
+  if (isErr) { $el.addClass('err'); } else { $el.removeClass('err'); }
+  setTimeout(function(){ $el.fadeOut(300); }, 3000);
+}
+function resetView() {
+  $('#stateBox').empty().hide();
+  $('#matrixArea').empty();
+  $('#reportArea').empty();
+  $('#emptyBox').hide().empty();
+  $('#verdictBox').hide().empty().removeClass('stable watch at_risk no_data');
+  $('#kpis').hide();
+  $('#footerInfo').empty();
+  $('#btnExport').prop('disabled', true);
+  if (STATE.dtCases) { try { STATE.dtCases.destroy(); } catch (e) {} STATE.dtCases = null; }
+}
+function showState(code) {
+  $('#loadingBox').hide();
+  if (code === 'session_expired' || code === 'not_authenticated') {
+    window.location.assign('/login.php?note=expired');
+    return;
+  }
+  resetView();
+  var map = {
+    invalid_request: ['rtx.errBadRequest', 'Invalid request', 'rtx.errBadRequestBody', 'The report parameters are not valid.'],
+    no_right: ['rtx.errNoRight', 'No permission', 'rtx.errNoRightBody', 'You need the report right on this test project.'],
+    tplan_not_found: ['rtx.errNotFound', 'Test plan not found', 'rtx.errNotFoundBody', 'The requested test plan does not exist.'],
+    project_mismatch: ['rtx.errMismatch', 'Wrong test project', 'rtx.errMismatchBody', 'This test plan belongs to another test project.'],
+    method_not_allowed: ['rtx.errMethod', 'Method not allowed', 'rtx.errMethodBody', 'This action is not allowed.'],
+    test_case_not_found: ['rtx.errCaseNotFound', 'Test case not found', 'rtx.errCaseNotFoundBody', 'This test case is not part of the current report.']
+  };
+  var m = map[code] || ['rtx.errGeneric', 'Could not load the report', 'rtx.errGenericBody', 'Unexpected server error.'];
+  $('#stateBox').html('<div class="state"><i class="fa fa-triangle-exclamation"></i>' +
+    '<h4>' + esc(t(m[0], m[1])) + '</h4><p>' + esc(t(m[2], m[3])) + '</p>' +
+    '<p>' + esc(t('rtx.code', 'Code')) + ': <code>' + esc(code) + '</code></p></div>').show();
+  TLi18n.apply($('#stateBox')[0]);
+}
+function filterParams(action) {
+  return {
+    action: action || 'report',
+    tplan_id: tplan_id,
+    tproject_id: tproject_id,
+    build_id: parseInt($('#buildFilter').val(), 10) || 0,
+    platform_id: parseInt($('#platformFilter').val(), 10) || 0,
+    verdict: $('#verdictFilter').val() || 'all'
+  };
+}
+function fillSelect($sel, items, allKey, allFallback) {
+  var current = $sel.val() || '0';
+  $sel.empty().append($('<option>').val('0').text(t(allKey, allFallback)));
+  (items || []).forEach(function(item) {
+    $sel.append($('<option>').val(item.id).text(item.name));
+  });
+  $sel.val(current);
+  if (!$sel.val()) { $sel.val('0'); }
+}
+function loadInit() {
+  var seq = ++STATE.seq;
+  $('#loadingBox').show();
+  $.ajax({
+    url: '/api/resulttransitions/index.php',
+    data: { action: 'init', tplan_id: tplan_id, tproject_id: tproject_id },
+    dataType: 'json',
+    success: function(d) {
+      if (seq !== STATE.seq) { return; }
+      if (d.status === 'error') { showState(d.code); return; }
+      STATE.context = d.context || {};
+      tplan_id = STATE.context.tplan_id || tplan_id;
+      tproject_id = STATE.context.tproject_id || tproject_id;
+      fillSelect($('#buildFilter'), (d.filters || {}).builds, 'rtx.allBuilds', 'All builds');
+      fillSelect($('#platformFilter'), (d.filters || {}).platforms, 'rtx.allPlatforms', 'All platforms');
+      $('#tplanName').text(STATE.context.tplan_name || '-');
+      $('#tprojectName').text(STATE.context.tproject_name || '-');
+      loadReport();
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+    }
+  });
+}
+function loadReport() {
+  var seq = ++STATE.seq;
+  $('#loadingBox').show();
+  resetView();
+  $.ajax({
+    url: '/api/resulttransitions/index.php',
+    data: filterParams('report'),
+    dataType: 'json',
+    success: function(d) {
+      if (seq !== STATE.seq) { return; }
+      $('#loadingBox').hide();
+      if (d.status === 'error') { showState(d.code); return; }
+      STATE.rows = d.rows || [];
+      STATE.summary = d.summary || {};
+      STATE.matrix = d.matrix || {};
+      STATE.states = d.states || ['passed','failed','blocked'];
+      STATE.context = d.context || {};
+      var s = STATE.summary;
+      $('#kpiAssigned').text(s.assigned || 0);
+      $('#kpiAnalyzed').text(s.analyzed || 0);
+      $('#kpiExecutions').text(s.executions || 0);
+      $('#kpiTransitions').text(s.transitions || 0);
+      $('#kpiStableTransitions').text(s.stable_transitions || 0);
+      $('#kpiFlips').text(s.flips || 0);
+      $('#kpiRegressed').text(s.regressed || 0);
+      $('#kpiRecovered').text(s.recovered || 0);
+      $('#kpiFlipRate').text((s.flip_rate || 0) + '%');
+      $('#kpiChurning').text(s.churning_cases || 0);
+      $('#kpiStable').text(s.stable_cases || 0);
+      $('#kpiNoData').text(s.no_data_cases || 0);
+      $('#kpis').show();
+      var vmap = {
+        no_data: ['rtx.verdictNoData', 'Not enough executions to build transitions in this scope.', 'no_data'],
+        at_risk: ['rtx.verdictAtRisk', 'Churning test cases were found in this scope.', 'at_risk'],
+        watch: ['rtx.verdictWatch', 'Some results changed or recovered; keep watching.', 'watch'],
+        stable: ['rtx.verdictStable', 'No result changes were found in this scope.', 'stable']
+      };
+      var v = vmap[d.verdict] || vmap.no_data;
+      $('#verdictBox').addClass(v[2] || '').html(
+        '<i class="fa fa-circle-info"></i> ' + esc(t(v[0], v[1]))).show();
+      if (!STATE.rows.length) {
+        $('#emptyBox').html('<i class="fa fa-info-circle"></i>' +
+          esc(t('rtx.empty', 'No test cases match this filter.'))).show();
+        return;
+      }
+      renderMatrix();
+      renderTable();
+      $('#btnExport').prop('disabled', false);
+      $('#footerInfo').text(t('rtx.generatedOn', 'Generated on') + ': ' + new Date().toLocaleString());
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+      toast(t('rtx.toastError', 'Error loading data'), true);
+    }
+  });
+}
+function verdictLabel(v) {
+  var map = { stable: 'rtx.stable', watch: 'rtx.watch', recovering: 'rtx.recovering',
+    regressed: 'rtx.regressed', churning: 'rtx.churning', no_data: 'rtx.noData' };
+  return t(map[v] || ('rtx.' + v), v);
+}
+function verdictBadge(value) {
+  if (!value) { return '<span class="badge badge-no_data">' + esc(t('rtx.noData', 'No data')) + '</span>'; }
+  return '<span class="badge badge-' + esc(value) + '">' + esc(verdictLabel(value)) + '</span>';
+}
+function stateLabel(s) {
+  return t('rtx.state_' + s, s);
+}
+function statusBadge(value) {
+  if (!value) { return ''; }
+  return '<span class="badge badge-' + esc(value) + '">' + esc(stateLabel(value)) + '</span>';
+}
+function visibleStates() {
+  var list = [];
+  STATE.states.forEach(function(s) {
+    if (s === 'not_run') {
+      var any = false;
+      STATE.states.forEach(function(x) {
+        if ((STATE.matrix[s + '>' + x] || 0) > 0 || (STATE.matrix[x + '>' + s] || 0) > 0) { any = true; }
+      });
+      if (!any) { return; }
+    }
+    list.push(s);
+  });
+  return list;
+}
+function renderMatrix() {
+  var states = visibleStates();
+  var html = '<div class="section"><div class="section-head"><i class="fa fa-table-cells"></i> ' +
+    esc(t('rtx.matrixTitle', 'Result transition matrix')) +
+    '<span class="bmeta">' + esc(t('rtx.matrixMeta', 'Previous result to next result')) + '</span></div>' +
+    '<div class="section-body"><table class="flat matrix"><thead><tr><th class="from">' +
+    esc(t('rtx.fromTo', 'From \\ To')) + '</th>';
+  states.forEach(function(toS) { html += '<th>' + esc(stateLabel(toS)) + '</th>'; });
+  html += '<th>' + esc(t('rtx.rowTotal', 'Total')) + '</th></tr></thead><tbody>';
+  var grand = 0;
+  states.forEach(function(fromS) {
+    var rowTotal = 0;
+    html += '<tr><td class="from"><b>' + esc(stateLabel(fromS)) + '</b></td>';
+    states.forEach(function(toS) {
+      var count = STATE.matrix[fromS + '>' + toS] || 0;
+      rowTotal += count;
+      var cls = 'cell';
+      if (fromS === toS) { cls += ' diag'; }
+      if (fromS === 'passed' && toS === 'failed') { cls += ' reg'; }
+      html += '<td class="' + cls + '">' + esc(count) + '</td>';
+    });
+    grand += rowTotal;
+    html += '<td class="tot">' + esc(rowTotal) + '</td></tr>';
+  });
+  html += '<tr><td class="from tot">' + esc(t('rtx.colTotal', 'Total')) + '</td>';
+  states.forEach(function(toS) {
+    var colTotal = 0;
+    states.forEach(function(fromS) { colTotal += STATE.matrix[fromS + '>' + toS] || 0; });
+    html += '<td class="tot">' + esc(colTotal) + '</td>';
+  });
+  html += '<td class="tot">' + esc(grand) + '</td></tr>';
+  html += '</tbody></table></div></div>';
+  $('#matrixArea').html(html);
+  TLi18n.apply($('#matrixArea')[0]);
+}
+function dtLanguage(emptyText) {
+  return {
+    search: t('common.filter', 'Filter') + ':',
+    lengthMenu: t('common.showEntries', 'Show') + ' _MENU_ ' + t('common.entries', 'entries'),
+    info: t('common.pageInfo', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+    infoFiltered: t('rtx.infoFiltered', '(filtered from _MAX_ total entries)'),
+    infoEmpty: t('rtx.infoEmpty', 'No entries'),
+    zeroRecords: t('rtx.zeroRecords', 'No matching records'),
+    paginate: { previous: t('common.prev', 'Previous'), next: t('common.next', 'Next') },
+    aria: {
+      sortAscending: ' ' + t('dt.aria.sortAscending', 'activate to sort column ascending'),
+      sortDescending: ' ' + t('dt.aria.sortDescending', 'activate to sort column descending')
+    },
+    emptyTable: emptyText
+  };
+}
+function renderTable() {
+  var emptyText = t('rtx.empty', 'No test cases match this filter.');
+  $('#reportArea').append('<div class="section"><div class="section-head">' +
+    '<i class="fa fa-arrow-right-arrow-left"></i> ' + esc(t('rtx.casesTitle', 'Assigned test cases by transition activity')) +
+    '<span class="bmeta">' + esc(t('rtx.rowCountCases', 'Test cases')) + ': ' + STATE.rows.length +
+    '</span></div><div class="section-body"><table id="dtCases" class="flat" style="width:100%"></table></div></div>');
+  STATE.dtCases = $('#dtCases').DataTable({
+    data: STATE.rows,
+    columns: [
+      { title: t('rtx.colCase', 'Test case'), data: 'test_case', className: 'tc',
+        render: function(data, type, row) {
+          if (type !== 'display') { return data; }
+          return '<span class="link" data-vid="' + esc(row.tcversion_id) + '">' + esc(data) + '</span>';
+        } },
+      { title: t('rtx.colSuite', 'Suite'), data: 'suite',
+        render: function(data) { return esc(data || '-'); } },
+      { title: t('rtx.colExecutions', 'Executions'), data: 'runs' },
+      { title: t('rtx.colTransitions', 'Transitions'), data: 'transitions' },
+      { title: t('rtx.colFlips', 'Flips'), data: 'flips' },
+      { title: t('rtx.colStable', 'Stable'), data: 'stable' },
+      { title: t('rtx.colRegressed', 'Pass to fail'), data: 'regressed' },
+      { title: t('rtx.colRecovered', 'Fail to pass'), data: 'recovered' },
+      { title: t('rtx.colFlipRate', 'Flip rate'), data: 'flip_rate',
+        render: function(data) { return esc(data) + '%'; } },
+      { title: t('rtx.colVerdict', 'Verdict'), data: 'verdict',
+        render: function(data, type) { return type !== 'display' ? data : verdictBadge(data); } },
+      { title: t('rtx.colLastTransition', 'Last transition'), data: null, orderable: false,
+        render: function(data, type, row) {
+          var list = row.transitions_detail || [];
+          if (!list.length) { return '-'; }
+          var last = list[list.length - 1];
+          return statusBadge(last.from) + ' &rarr; ' + statusBadge(last.to);
+        } }
+    ],
+    order: [[4, 'desc'], [0, 'asc']],
+    pageLength: 25,
+    language: dtLanguage(emptyText)
+  });
+  $('#dtCases').on('click', '.link', function() { showDetails(parseInt($(this).attr('data-vid'), 10)); });
+}
+function showDetails(vid) {
+  var detailSeq = ++STATE.detailSeq;
+  var p = filterParams('detail');
+  p.tcversion_id = vid;
+  $('#detailBody').html('<i class="fa fa-circle-notch"></i> ' +
+    esc(t('common.loading', 'Loading...')));
+  $('#detailModal').modal('show');
+  $.ajax({
+    url: '/api/resulttransitions/index.php',
+    data: p,
+    dataType: 'json',
+    success: function(d) {
+      if (detailSeq !== STATE.detailSeq) { return; }
+      if (d.status === 'error') {
+        $('#detailModal').modal('hide');
+        toast(t('rtx.toastError', 'Error loading data') + ': ' + d.code, true);
+        return;
+      }
+      var item = d.item || {};
+      var list = d.transitions || [];
+      var execs = d.executions || [];
+      var html = '<div class="detail-meta">' + esc(item.test_case || '') + ' &mdash; ' +
+        esc(t('rtx.colTransitions', 'Transitions')) + ': ' + esc(item.transitions || 0) +
+        ' &mdash; ' + esc(t('rtx.colFlips', 'Flips')) + ': ' + esc(item.flips || 0) + '</div>';
+      html += '<div class="detail-list"><b>' + esc(t('rtx.colSuite', 'Suite')) + '</b>: ' +
+        esc(item.suite || '-') + '<br><b>' +
+        esc(t('rtx.colBuilds', 'Builds')) + '</b>: ' +
+        esc((item.build_names || []).join(' | ') || '-') + '<br><b>' +
+        esc(t('rtx.colPlatforms', 'Platforms')) + '</b>: ' +
+        esc((item.platform_names || []).join(' | ') || '-') + '</div>';
+      html += '<div class="detail-sub">' + esc(t('rtx.transitionsTitle', 'Transitions')) + '</div>';
+      if (!list.length) {
+        html += '<div class="empty">' + esc(t('rtx.detailNoExec', 'No consecutive executions in this scope.')) + '</div>';
+      } else {
+        html += '<table class="flat"><thead><tr><th>' +
+          esc(t('rtx.colFrom', 'Previous')) + '</th><th>' +
+          esc(t('rtx.colTo', 'Next')) + '</th><th>' +
+          esc(t('rtx.colBuild', 'Build')) + '</th><th>' +
+          esc(t('rtx.colPlatform', 'Platform')) + '</th><th>' +
+          esc(t('rtx.colTimestamp', 'Executed on')) + '</th><th>' +
+          esc(t('rtx.colNotes', 'Notes')) + '</th></tr></thead><tbody>';
+        list.forEach(function(e) {
+          html += '<tr><td>' + statusBadge(e.from) + '</td><td>' + statusBadge(e.to) +
+            '</td><td>' + esc(e.build || '') + '</td><td>' + esc(e.platform || '') +
+            '</td><td>' + esc(e.execution_ts) + '</td><td>' + esc(e.notes || '') +
+            '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      html += '<div class="detail-sub">' + esc(t('rtx.evidenceTitle', 'Execution evidence')) + '</div>';
+      if (execs.length) {
+        html += '<table class="flat"><thead><tr><th>' +
+          esc(t('rtx.colExec', 'Run')) + '</th><th>' +
+          esc(t('rtx.colResult', 'Result')) + '</th><th>' +
+          esc(t('rtx.colBuild', 'Build')) + '</th><th>' +
+          esc(t('rtx.colPlatform', 'Platform')) + '</th><th>' +
+          esc(t('rtx.colTimestamp', 'Executed on')) + '</th><th>' +
+          esc(t('rtx.colNotes', 'Notes')) + '</th></tr></thead><tbody>';
+        execs.slice(-200).forEach(function(e) {
+          html += '<tr><td>' + esc(e.execution_id) + '</td><td>' + statusBadge(e.status) +
+            '</td><td>' + esc(e.build || '') + '</td><td>' + esc(e.platform || '') +
+            '</td><td>' + esc(e.execution_ts) + '</td><td>' + esc(e.notes || '') +
+            '</td></tr>';
+        });
+        html += '</tbody></table>';
+      }
+      $('#detailBody').html(html);
+      TLi18n.apply($('#detailBody')[0]);
+    },
+    error: function(xhr) {
+      if (detailSeq !== STATE.detailSeq) { return; }
+      $('#detailModal').modal('hide');
+      toast(t('rtx.toastError', 'Error loading data') + ': ' +
+        esc((xhr.responseJSON || {}).code || 'error'), true);
+    }
+  });
+}
+function exportCsv() {
+  var seq = ++STATE.seq;
+  $.ajax({
+    url: '/api/resulttransitions/index.php',
+    data: filterParams('csv'),
+    dataType: 'text',
+    success: function(csv) {
+      if (seq !== STATE.seq) { return; }
+      if (!csv) { toast(t('rtx.toastError', 'Error loading data'), true); return; }
+      if (csv.charAt(0) !== '\ufeff') { csv = '\ufeff' + csv; }
+      var url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+      var a = document.createElement('a');
+      a.href = url;
+      a.download = 'result-transitions-tplan-' + tplan_id + '.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function() { URL.revokeObjectURL(url); }, 1000);
+    },
+    error: function(xhr) {
+      if (seq !== STATE.seq) { return; }
+      showState((xhr.responseJSON || {}).code || 'error');
+      toast(t('rtx.toastError', 'Error loading data'), true);
+    }
+  });
+}
+$(function() {
+  $('#btnRefresh').on('click', loadInit);
+  $('#btnExport').on('click', exportCsv);
+  $('#buildFilter, #platformFilter, #verdictFilter').on('change', loadReport);
+  $('#btnClose').on('click', function() {
+    if (window.parent && window.parent !== window) { window.parent.postMessage({ action: 'close' }, window.location.origin); }
+    window.close();
+  });
+  TLi18n.load(function() {
+    TLi18n.apply();
+    document.title = t('footers.resultTransitions', 'TestLink 2.0.1 - Execution Result Transitions');
+    $('#detailModal .close').attr('aria-label', t('rtx.close', 'Close'));
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>

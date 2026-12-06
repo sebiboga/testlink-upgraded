@@ -428,6 +428,11 @@ if ($tplan_id > 0) {
                 // runs, re-runs, results and active days).
                 $hrefR = '/gui/templates/results/testerThroughput.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_result_transitions') {
+                // Refs #2159: which previous result leads to which next
+                // result across consecutive executions of each version.
+                $hrefR = '/gui/templates/results/resultTransitions.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).

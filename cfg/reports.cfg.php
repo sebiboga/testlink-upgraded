@@ -1049,6 +1049,15 @@ $tlCfg->reports_list['tester_throughput'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2159: Test Plan Execution Result Transition Matrix (net-new). Which
+// previous result leads to which next result across consecutive executions.
+$tlCfg->reports_list['result_transitions'] = array(
+	'title' => 'link_report_result_transitions',
+	'url' => 'gui/templates/results/resultTransitions.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Add custom configuration
 clearstatcache();
 $f2inc = TL_ABS_PATH . 'cfg/custom_reports.cfg.php';

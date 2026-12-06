@@ -2848,6 +2848,12 @@ function getActions(&$gui,$baseURL) {
   $actions->testerThroughput =
     "/gui/templates/results/testerThroughput.html?{$ctx}";
 
+  // Refs #2159: Test Plan Execution Result Transition Matrix (net-new).
+  // Which previous result leads to which next result across the consecutive
+  // executions of each assigned test-case version.
+  $actions->resultTransitions =
+    "/gui/templates/results/resultTransitions.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 
