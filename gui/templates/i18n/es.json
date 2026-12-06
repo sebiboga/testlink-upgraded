@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "Calendario ajustado y recursos limitados.",
   "ts.risksC2b": "Builds tardíos o inestables.",
   "ts.risksC2c": "Cada riesgo tiene un responsable y una acción de mitigación.",
+  "ts.risksNotesHint": "Registre los riesgos y las mitigaciones aplicables a este proyecto de prueba.",
+  "ts.risksNotesLabel": "Notas sobre riesgos y mitigación",
   "ts.risksHeader": "Riesgos y Mitigación",
   "ts.risksHeaderSub": "amenazas al esfuerzo de prueba y su mitigación",
   "ts.rolesC1Title": "Roles de QA",

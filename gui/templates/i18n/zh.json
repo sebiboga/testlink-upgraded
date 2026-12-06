@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "时间紧、资源有限。",
   "ts.risksC2b": "交付延迟或不稳定的构建。",
   "ts.risksC2c": "每个风险都有负责人和缓解措施。",
+  "ts.risksNotesHint": "记录适用于此测试项目的风险和缓解措施。",
+  "ts.risksNotesLabel": "风险与缓解措施备注",
   "ts.risksHeader": "风险与缓解",
   "ts.risksHeaderSub": "对测试工作的威胁及其缓解",
   "ts.rolesC1Title": "QA角色",

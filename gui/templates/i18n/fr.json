@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "Calendrier serré et ressources limitées.",
   "ts.risksC2b": "Builds tardifs ou instables.",
   "ts.risksC2c": "Chaque risque a un responsable et une action d'atténuation.",
+  "ts.risksNotesHint": "Indiquez les risques et les mesures d'atténuation applicables à ce projet de test.",
+  "ts.risksNotesLabel": "Notes sur les risques et l'atténuation",
   "ts.risksHeader": "Risques & Atténuation",
   "ts.risksHeaderSub": "menaces sur l'effort de test et leur atténuation",
   "ts.rolesC1Title": "Rôles QA",
