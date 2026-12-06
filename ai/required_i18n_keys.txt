@@ -63,3 +63,6 @@ ts.bugStructureNotesSave
 
 ts.risksNotesHint
 ts.risksNotesLabel
+
+ts.releaseNotesHint
+ts.releaseNotesLabel

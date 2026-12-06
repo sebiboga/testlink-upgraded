@@ -9672,6 +9672,8 @@
   "ts.releaseC2c": "问题发生时的回滚计划。",
   "ts.releaseHeader": "发布信息",
   "ts.releaseHeaderSub": "计划中的发布和go/no-go标准",
+  "ts.releaseNotesHint": "记录适用于此测试项目的发布计划和go/no-go标准。",
+  "ts.releaseNotesLabel": "发布信息备注",
   "ts.risksC1Title": "产品风险",
   "ts.risksC1a": "正在变更的复杂或关键模块。",
   "ts.risksC1b": "数据完整性和集成点。",

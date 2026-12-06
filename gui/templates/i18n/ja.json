@@ -9672,6 +9672,8 @@
   "ts.releaseC2c": "問題発生時のロールバック計画。",
   "ts.releaseHeader": "リリース情報",
   "ts.releaseHeaderSub": "計画されたリリースとgo/no-go基準",
+  "ts.releaseNotesHint": "このテストプロジェクトに適用されるリリース計画とgo/no-go基準を記録します。",
+  "ts.releaseNotesLabel": "リリース情報のメモ",
   "ts.risksC1Title": "製品リスク",
   "ts.risksC1a": "変更中の複雑または重要なモジュール。",
   "ts.risksC1b": "データ整合性と統合ポイント。",

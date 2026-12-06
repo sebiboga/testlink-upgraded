@@ -9672,6 +9672,8 @@
   "ts.releaseC2c": "Plan de rollback în caz de probleme.",
   "ts.releaseHeader": "Informații de Livrare",
   "ts.releaseHeaderSub": "release-uri planificate și criterii go/no-go",
+  "ts.releaseNotesHint": "Consemnați planul de release și criteriile go/no-go aplicabile acestui proiect de test.",
+  "ts.releaseNotesLabel": "Note privind informațiile de release",
   "ts.risksC1Title": "Riscuri de produs",
   "ts.risksC1a": "Module complexe sau critice aflate în schimbare.",
   "ts.risksC1b": "Integritatea datelor și punctele de integrare.",

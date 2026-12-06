@@ -9672,6 +9672,8 @@
   "ts.releaseC2c": "Plan de rollback en caso de problemas.",
   "ts.releaseHeader": "Información de Release",
   "ts.releaseHeaderSub": "releases planificados y criterios go/no-go",
+  "ts.releaseNotesHint": "Registre el plan de release y los criterios go/no-go aplicables a este proyecto de prueba.",
+  "ts.releaseNotesLabel": "Notas sobre información de release",
   "ts.risksC1Title": "Riesgos del producto",
   "ts.risksC1a": "Módulos complejos o críticos en cambio.",
   "ts.risksC1b": "Integridad de los datos y puntos de integración.",
