@@ -95,5 +95,6 @@ stored or aggregated into the Test Strategy report/PDF.
 
 ## Commits
 
-- `6a0da7667` — fix (#2119): allowlist + editor + report map + i18n + CHANGELOG.
-- `b07637c0f` — regression suite for the chapter editor.
+- `99f5aecd5` — fix (#2119): allowlist + editor + report map + i18n + CHANGELOG.
+- `8123b4781` — regression suite for the chapter editor.
+- `ac318b798` — documentation + screenshots for the fix.
