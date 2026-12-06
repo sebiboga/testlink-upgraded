@@ -64,5 +64,8 @@ ts.bugStructureNotesSave
 ts.risksNotesHint
 ts.risksNotesLabel
 
+ts.defectsNotesHint
+ts.defectsNotesLabel
+
 ts.releaseNotesHint
 ts.releaseNotesLabel

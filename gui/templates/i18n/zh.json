@@ -9501,6 +9501,8 @@
   "ts.defectsC2c": "阻塞项决定发布判断。",
   "ts.defectsHeader": "缺陷管理",
   "ts.defectsHeaderSub": "如何报告和跟踪缺陷",
+  "ts.defectsNotesHint": "记录本测试项目中缺陷的报告、跟踪和关闭方式。",
+  "ts.defectsNotesLabel": "缺陷管理备注",
   "ts.deliverablesC1Title": "文档",
   "ts.deliverablesC1a": "测试策略和测试计划。",
   "ts.deliverablesC1b": "测试用例、检查清单和数据。",

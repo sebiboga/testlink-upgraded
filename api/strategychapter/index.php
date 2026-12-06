@@ -5,12 +5,12 @@
  * Plain PHP, no framework, no compilation.
  *
  * Backs the project-specific text area of a single Test Strategy chapter
- * (chapters 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 18, 20, 21, 22, 23, 24, 25, 26,
+ * (chapters 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15, 18, 20, 21, 22, 23, 24, 25, 26,
  * 27 and 28 - intro, objectives, scope, approach, environments, testLevels,
- * testTypes, roles, tools, communication, deliverables, metrics, risks, release,
- * bugStructure, bugLifecycle, performance, security, usability, accessibility,
+ * testTypes, roles, tools, communication, deliverables, metrics, risks, defects,
+ * release, bugStructure, bugLifecycle, performance, security, usability, accessibility,
  * compatibility, reliability, maintainability; issues #2104, #2106, #2107,
- * #2108, #2109, #2110, #2111, #2112, #2113, #2114, #2115, #2116, #2117, #2121,
+ * #2108, #2109, #2110, #2111, #2112, #2113, #2114, #2115, #2116, #2117, #2118, #2121,
  * #2122, #2123, #2124, #2125, #2126, #2127, #2128, #2129, #2130).
  * 1.9.20 shipped only static, translated chapter pages;
  * teams could not record the text their project actually applies. Text is
@@ -83,7 +83,7 @@ $action = isset($_REQUEST['action']) ? trim((string)$_REQUEST['action']) : '';
 
 /** Chapter codes this API is allowed to store. */
 function schapterCodes() {
-    return array('intro', 'objectives', 'scope', 'approach', 'environments', 'testLevels', 'testTypes', 'roles', 'tools', 'communication', 'deliverables', 'metrics', 'risks', 'release', 'bugStructure', 'bugLifecycle', 'performance', 'security', 'usability', 'accessibility', 'compatibility', 'reliability', 'maintainability');
+    return array('intro', 'objectives', 'scope', 'approach', 'environments', 'testLevels', 'testTypes', 'roles', 'tools', 'communication', 'deliverables', 'metrics', 'risks', 'defects', 'release', 'bugStructure', 'bugLifecycle', 'performance', 'security', 'usability', 'accessibility', 'compatibility', 'reliability', 'maintainability');
 }
 
 /** Table name handling (respects the optional DB_TABLE_PREFIX). */

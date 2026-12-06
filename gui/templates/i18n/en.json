@@ -9501,6 +9501,8 @@
   "ts.defectsC2c": "Blockers gate the release decision.",
   "ts.defectsHeader": "Defect Management",
   "ts.defectsHeaderSub": "how defects are reported and tracked",
+  "ts.defectsNotesHint": "Record how defects are reported, tracked and closed in this test project.",
+  "ts.defectsNotesLabel": "Defect management notes",
   "ts.deliverablesC1Title": "Documents",
   "ts.deliverablesC1a": "Test strategy and test plans.",
   "ts.deliverablesC1b": "Test cases, checklists and data.",

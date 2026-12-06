@@ -9501,6 +9501,8 @@
   "ts.defectsC2c": "ブロッカーがリリース判断を制御します。",
   "ts.defectsHeader": "欠陥管理",
   "ts.defectsHeaderSub": "欠陥の報告と追跡方法",
+  "ts.defectsNotesHint": "このテストプロジェクトで欠陥を報告・追跡・クローズする方法を記録します。",
+  "ts.defectsNotesLabel": "欠陥管理のメモ",
   "ts.deliverablesC1Title": "ドキュメント",
   "ts.deliverablesC1a": "テスト戦略とテスト計画。",
   "ts.deliverablesC1b": "テストケース、チェックリスト、データ。",

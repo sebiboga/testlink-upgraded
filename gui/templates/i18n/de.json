@@ -9501,6 +9501,8 @@
   "ts.defectsC2c": "Blocker steuern die Release-Entscheidung.",
   "ts.defectsHeader": "Defektmanagement",
   "ts.defectsHeaderSub": "wie Fehler gemeldet und verfolgt werden",
+  "ts.defectsNotesHint": "Notieren Sie, wie Fehler in diesem Testprojekt gemeldet, verfolgt und geschlossen werden.",
+  "ts.defectsNotesLabel": "Notizen zur Fehlerverwaltung",
   "ts.deliverablesC1Title": "Dokumente",
   "ts.deliverablesC1a": "Teststrategie und Testpläne.",
   "ts.deliverablesC1b": "Testfälle, Checklisten und Daten.",

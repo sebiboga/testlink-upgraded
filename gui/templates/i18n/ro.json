@@ -9501,6 +9501,8 @@
   "ts.defectsC2c": "Blocker-ii blochează decizia de livrare.",
   "ts.defectsHeader": "Gestionarea Defectelor",
   "ts.defectsHeaderSub": "cum sunt raportate și urmărite defectele",
+  "ts.defectsNotesHint": "Înregistrați cum sunt raportate, urmărite și închise defectele în acest proiect de test.",
+  "ts.defectsNotesLabel": "Note privind gestionarea defectelor",
   "ts.deliverablesC1Title": "Documente",
   "ts.deliverablesC1a": "Strategie de testare și planuri de test.",
   "ts.deliverablesC1b": "Cazuri de test, checklist-uri și date.",

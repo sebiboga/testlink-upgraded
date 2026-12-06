@@ -9501,6 +9501,8 @@
   "ts.defectsC2c": "Los bloqueantes condicionan la decisión de release.",
   "ts.defectsHeader": "Gestión de Defectos",
   "ts.defectsHeaderSub": "cómo se reportan y rastrean los defectos",
+  "ts.defectsNotesHint": "Registra cómo se reportan, rastrean y cierran los defectos en este proyecto de prueba.",
+  "ts.defectsNotesLabel": "Notas de gestión de defectos",
   "ts.deliverablesC1Title": "Documentos",
   "ts.deliverablesC1a": "Estrategia de pruebas y planes de prueba.",
   "ts.deliverablesC1b": "Casos de prueba, checklists y datos.",
