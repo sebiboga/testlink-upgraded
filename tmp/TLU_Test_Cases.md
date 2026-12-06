@@ -51180,3 +51180,30 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 6. **No match** — deep-link `...&filter_keywords[]=999`. Expected: message `No linked test case matches the keyword filter.`, `Linked test cases: 0`, work area hidden, `Update ALL` disabled. Actual: **PASS**.
 7. **Explicit filtered set** — `GET /update-linked?tproject_id=1&tplan_id=2&testcases=4,9`. Expected: only KWF-1/KWF-2 returned (`filtered_count=2`, `filter_active=true`). Actual: **PASS** (curl).
 8. **Regression** — unfiltered load and the selected/latest update endpoints still behave as before (items/targets unchanged); Event Viewer (`events` table) shows only INFO login/create rows, no Error/Warning. Actual: **PASS**.
+
+## Regression — Issue #2118: authored Defect Management chapter text
+
+**Suite:** Test Strategy chapter 15 (Defect Management) / BFF `api/strategychapter/index.php`, screen `gui/templates/strategy/defectManagement.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin` (role 8).
+- Fresh DB had no project, so fixture: `INSERT INTO nodes_hierarchy (name,node_type_id) VALUES ('DEFECTS2118',1); INSERT INTO testprojects (id,prefix,active,is_public) VALUES (1,'DEF',1,1);` → project 1 `DEFECTS2118` / prefix `DEF`.
+- Read-only user `viewer2118` (role 7 = tester, password `admin`, assigned to project 1 in `user_testproject_roles`).
+- Pre-fix evidence: `grep -c "<textarea" gui/templates/strategy/defectManagement.html` = 0; `GET ...?action=init&chapter=defects&tproject_id=1` = HTTP 400 `bad_chapter`.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2118-01 | `GET api/strategychapter/index.php?action=init&chapter=defects&tproject_id=1` (admin) | 200, empty text, `can_modify:true` | 200 `{"status":"ok",...,"chapter":{"code":"defects","text":"",...}}` (before fix: 400 `bad_chapter`) | PASS |
+| 2118-02 | Open `gui/templates/strategy/defectManagement.html?tproject_id=1` | Editor card with `Defect management notes` textarea + `Save notes`, static Lifecycle/Priorities cards kept | DOM has textarea (prefilled), hint, meta, enabled Save, back link `?tproject_id=1` | PASS |
+| 2118-03 | Edit text to add `Added via UI on #2118 fix.` and click `Save notes` | Saved, meta updates | Status `Notes saved.`; meta `Updated: 2026-12-06 13:56:55 by admin`; value persisted | PASS |
+| 2118-04 | `POST action=save` with multiline UTF-8 text (curl, XRW header) | 200, exact text persisted | 200 `{"status":"ok","chapter":"defects","updated":"..."}`; DB row `testproject_strategy_chapters(1,'defects',author_id=1)` holds `café ✓`/newlines verbatim | PASS |
+| 2118-05 | Re-`init` after save | Returns exact text + author/timestamp | Text + newlines + `café ✓`, `author:admin`, creation/update ts present | PASS |
+| 2118-06 | `GET api/strategyreport/index.php?action=init&tproject_id=1` | `chapters` includes the `defects` row | `[{'code':'defects','text':'...','author':'admin','updated':'...'}]` | PASS |
+| 2118-07 | Open `gui/templates/results/strategyReport.html?tproject_id=1`, panel 11 | Localized title + authored body | `Defect Management · Last author: admin · Updated: ...` + body (raw `defects` no longer shown) | PASS |
+| 2118-08 | Read-only user `viewer2118`: `GET init` then `POST save` | init 200 `can_modify:false`; save 403 `no_right` | init 200 with stored text + `can_modify:false`; save 403 `{"code":"no_right"}` | PASS |
+| 2118-09 | Error/regression paths | `chapter=bogus` → 400; sibling `chapter=intro` → 200 | 400 `bad_chapter`; intro 200 | PASS |
+| 2118-10 | i18n coverage + JSON validity | gate PASS, all bundles valid | `bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing (15167 keys); `python3 -m json.tool` OK × 10 | PASS |
+| 2118-11 | Event Viewer after run | No Error/Warning | `events` only `log_level=16` AUDIT rows | PASS |
+| 2118-12 | Suite/lint gates | JS + PHP syntax OK | `php -l api/strategychapter/index.php` OK; `node --check` on extracted page script OK | PASS |
+
+**Result:** PASS (12/12). Chapter 15 now has a rights-aware, project-scoped authored text area persisted in `testproject_strategy_chapters`, aggregated into report panel 11 / Markdown-HTML / PDF, with i18n in all ten bundles and no new Event Viewer errors.
