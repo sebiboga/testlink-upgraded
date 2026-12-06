@@ -10293,6 +10293,7 @@
   "uptc.colTargetVersion": "Zielversion",
   "uptc.colTestcase": "Testfall",
   "uptc.colUpdate": "Aktualisieren",
+  "uptc.compareVersions": "Verknüpfte mit neuester Version vergleichen",
   "uptc.confirmAllLatest": "ALLE verknüpften Testfälle auf die neueste aktive Version aktualisieren? Zu aktualisieren: {n}",
   "uptc.confirmGo": "Aktualisierung bestätigen",
   "uptc.confirmSelected": "{n} ausgewählte(n) Testfall/Testfälle auf die gewählten Zielversionen aktualisieren?",

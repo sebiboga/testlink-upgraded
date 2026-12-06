@@ -10293,6 +10293,7 @@
   "uptc.colTargetVersion": "Versiune Țintă",
   "uptc.colTestcase": "Caz de Test",
   "uptc.colUpdate": "Actualizare",
+  "uptc.compareVersions": "Compară versiunea legată cu cea mai nouă",
   "uptc.confirmAllLatest": "Actualizați TOATE cazurile de test legate la cea mai nouă versiune activă? Cazuri de actualizat: {n}",
   "uptc.confirmGo": "Confirmați actualizarea",
   "uptc.confirmSelected": "Actualizați {n} caz(uri) de test selectate la versiunile țintă alese?",

@@ -51097,3 +51097,21 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 - Negative/rights matrix (measured): `chapter=bogus` → HTTP 400 `bad_chapter`; read-only `viewer2117` init → HTTP 200 `can_modify:false`, `POST save` → HTTP 403 `no_right`, stored text unchanged; sibling `chapter=intro` init → HTTP 200.
 - Events/gates: `events` table after the run held only `log_level 16` (AUDIT: login + `STRATEGY_CHAPTER_SAVE`), zero Error/Warning. `php -l api/strategychapter/index.php` OK; risks inline JS `node --check` OK; `python3 -m json.tool` OK for all 10 bundles; `bash ai/verify_i18n_coverage.sh` PASS (9/9, 0 missing, 15069 keys/bundle). Screenshots `docs/screenshots/issue-2117-risks-editor.png`, `docs/screenshots/issue-2117-strategy-report-chapter-notes.png`.
 - Result: PASS
+## Task — Issue #1167: planUpdateTC compare link (linked vs newest version)
+
+**Suite:** Plan Management — Update Linked Test Case Versions (modern) / compare affordance parity with legacy `planUpdateTC.tpl`.
+
+**Preconditions**
+- Project `DemoProject` (prefix DEMO, id=1), plan `DemoPlan` (id=2), suite `Suite A`.
+- TC `DEMO-1` (My TC, tc_id=7) has v1 linked to plan and v2 as newest active (updatable). TC `DEMO-2` (My TC2) has only v1 linked (already latest).
+- Logged in as admin at http://localhost:8082.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 1 | Open `gui/templates/plans/planUpdateTC.html?tproject_id=1&tplan_id=2`. | Table lists both linked TCs with status/target columns. | 2 rows shown: DEMO-1 "Update available" (linked v1, newest v2, target select), DEMO-2 "Latest". | PASS |
+| 2 | Inspect action icons on DEMO-1 (updatable) row. | Design + execution history + **compare** icon present; compare links to tcCompare with `tproject_id=1&testcase_id=7&version_left=1&version_right=2` (linked vs newest). | 3 icons rendered; compare anchor href = `/gui/templates/testcases/tcCompare.html?tproject_id=1&testcase_id=7&version_left=1&version_right=2`, title "Compare linked vs newest version". | PASS |
+| 3 | Click compare icon on DEMO-1. | Compare screen opens and preselects/compares v1 (left) vs v2 (right). | `tcCompare.html` opened; v1 left radio checked, v2 right checked; diff auto-rendered showing "Differences between version 1 (v1) and version 2 (v2)..." (1 summary change). Screenshot: `docs/screenshots/issue-1167-planUpdateTC-compare-link.png`. | PASS |
+| 4 | Inspect action icons on DEMO-2 (already latest) row. | No compare icon (no newer version to compare). | Only design + execution history icons; no compare link. | PASS |
+| 5 | Check Event Viewer / `events` table after test. | No new Error/Warning caused by the feature. | No new errors; only pre-existing rows (id 3 was earlier failed manual fixture attempt, unrelated). | PASS |
+
+**Result:** PASS (5/5). Compare link restored for updatable rows, matches legacy semantics, no regressions observed.
