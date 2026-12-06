@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Plan Execution Duration Distribution report of TestLink 2.0.1 (Refs #2160)">
+<title>Test Plan Execution Duration Distribution</title>
+<!--
+  Test Plan Execution Duration Distribution report (Refs #2160).
+
+  Net-new modern Reports-menu screen. TestLink stores an execution duration in
+  minutes but only ever shows the raw number inside one execution popup. This
+  screen answers the plan-wide distribution question: how long do the plan's
+  executions take, and where is the long tail?
+
+  Numbers come from api/durationdistribution/index.php (actions init / report /
+  detail / csv); see that file for the documented semantics.
+-->
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 220px; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 118px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card .u { font-size: 11px; color: #5c6470; font-weight: 400; margin-left: 3px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.state .spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 12px; padding: 10px 10px; white-space: nowrap; }
+table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: middle; }
+.pill { display: inline-block; min-width: 22px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; text-align: center; background: #eceef2; color: #33363f; }
+.pill.bad { background: #f5c6cb; color: #8a2b28; }
+.pill.warn { background: #ffe8ad; color: #7a5611; }
+.pill.good { background: #d4edda; color: #1e5d34; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.btn-detail { background: #22242a; color: #fff; border: none; border-radius: 4px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
+.btn-detail:hover { background: #3a3e48; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.dataTables_scrollBody { background: #fff; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+#detailModal .modal-header { background: #22242a; color: #fff; }
+#detailModal .modal-title { font-size: 15px; }
+#detailModal table { width: 100%; font-size: 12px; }
+#detailModal table thead th { background: #22242a; color: #fff; padding: 7px 8px; }
+#detailModal table tbody td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+</style>
+</head>
+<body>
+
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-clock-rotate-left" style="margin-right:8px;"></i>
+  <span data-i18n="dud.title">Test Plan Execution Duration Distribution</span>
+  <span class="sub" data-i18n="dud.subtitle">how long the plan's executions actually take</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="dud.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="dud.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selBuild" data-i18n="dud.build">Build</label>
+  <select id="selBuild"></select>
+  <label for="selPlatform" data-i18n="dud.platform">Platform</label>
+  <select id="selPlatform"></select>
+  <label for="selStatus" data-i18n="dud.status">Result</label>
+  <select id="selStatus">
+    <option value="all" data-i18n="dud.status.all">All results</option>
+    <option value="p" data-i18n="dud.status.p">Passed</option>
+    <option value="f" data-i18n="dud.status.f">Failed</option>
+    <option value="b" data-i18n="dud.status.b">Blocked</option>
+  </select>
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="dud.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="dud.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="dud.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="dud.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="dud.ctxPlan">Test plan</span><span class="v" id="ctxPlan">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="dud.ctxBuild">Build</span><span class="v" id="ctxBuild">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="dud.ctxPlatform">Platform</span><span class="v" id="ctxPlatform">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="dud.ctxStatus">Result</span><span class="v" id="ctxStatus">&mdash;</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-gauge-high"></i><span data-i18n="dud.summaryTitle">Duration summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="dud.kpiExecutions">Executions</div><div class="v" id="sExec">0</div></div>
+      <div class="card good"><div class="k" data-i18n="dud.kpiTimed">Timed</div><div class="v" id="sTimed">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="dud.kpiUntimed">Untimed</div><div class="v" id="sUntimed">0</div></div>
+      <div class="card"><div class="k" data-i18n="dud.kpiTotal">Total</div><div class="v"><span id="sTotal">0</span><span class="u">min</span></div></div>
+      <div class="card"><div class="k" data-i18n="dud.kpiAvg">Average</div><div class="v"><span id="sAvg">0</span><span class="u">min</span></div></div>
+      <div class="card"><div class="k" data-i18n="dud.kpiMedian">Median</div><div class="v"><span id="sMedian">0</span><span class="u">min</span></div></div>
+      <div class="card info"><div class="k" data-i18n="dud.kpiP90">P90</div><div class="v"><span id="sP90">0</span><span class="u">min</span></div></div>
+      <div class="card info"><div class="k" data-i18n="dud.kpiP95">P95</div><div class="v"><span id="sP95">0</span><span class="u">min</span></div></div>
+      <div class="card bad"><div class="k" data-i18n="dud.kpiMax">Maximum</div><div class="v"><span id="sMax">0</span><span class="u">min</span></div></div>
+      <div class="card"><div class="k" data-i18n="dud.kpiTesters">Testers</div><div class="v" id="sTesters">0</div></div>
+      <div class="card"><div class="k" data-i18n="dud.kpiCases">Test cases</div><div class="v" id="sCases">0</div></div>
+      <div class="card"><div class="k" data-i18n="dud.kpiBuilds">Builds</div><div class="v" id="sBuilds">0</div></div>
+    </div>
+  </div>
+
+  <div class="panel" style="margin-bottom:0;">
+    <h3><i class="fa fa-chart-simple"></i><span data-i18n="dud.bucketsTitle">Duration buckets</span></h3>
+  </div>
+  <div class="table-wrap">
+    <table id="tblBuckets" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="dud.bucketsCaption">Execution duration distribution of the plan</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="dud.colBucket">Bucket</th>
+          <th scope="col" data-i18n="dud.colCount">Executions</th>
+          <th scope="col" data-i18n="dud.colPct">Share</th>
+          <th scope="col" data-i18n="dud.colRange">Observed range</th>
+          <th scope="col" data-i18n="dud.colDetails">Details</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+
+  <div class="panel" style="margin-bottom:0;">
+    <h3><i class="fa fa-users"></i><span data-i18n="dud.testersTitle">Tester duration breakdown</span></h3>
+  </div>
+  <div class="table-wrap">
+    <table id="tblTesters" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="dud.testersCaption">Timed executions per tester</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="dud.colTester">Tester</th>
+          <th scope="col" data-i18n="dud.colLogin">Login</th>
+          <th scope="col" data-i18n="dud.colExecutions">Executions</th>
+          <th scope="col" data-i18n="dud.colTimed">Timed</th>
+          <th scope="col" data-i18n="dud.colTotal">Total</th>
+          <th scope="col" data-i18n="dud.colAvg">Average</th>
+          <th scope="col" data-i18n="dud.colMax">Maximum</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<div class="footer"><span data-i18n="footers.durationDistribution"></span><span id="localeSwitcher"></span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-labelledby="detailTitle" aria-hidden="true">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="detailTitle">Bucket details</h4>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body" id="detailBody"></div>
+      <div class="modal-footer">
+        <button type="button" class="btn-dark" data-dismiss="modal" data-i18n="dud.detailClose">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/durationdistribution/index.php';
+var currentData = null;
+var dtBuckets = null;
+var dtTesters = null;
+var reportSeq = 0;
+var detailSeq = 0;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function q(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function stateFor(code, httpStatus, rawMessage) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'dud.deniedTitle',  body: 'dud.deniedBody' },
+    session_expired:   { cls: 'deny', title: 'dud.deniedTitle',  body: 'dud.expiredBody' },
+    no_right:          { cls: 'deny', title: 'dud.deniedTitle',  body: 'dud.noRightBody' },
+    tplan_not_found:   { cls: 'warn', title: 'dud.notFoundTitle', body: 'dud.notFoundBody' },
+    project_mismatch:  { cls: 'warn', title: 'dud.notFoundTitle', body: 'dud.mismatchBody' },
+    no_data:           { cls: 'warn', title: 'dud.notFoundTitle', body: 'dud.noDataBody' },
+    invalid_request:   { cls: 'warn', title: 'dud.badRequestTitle', body: 'dud.badRequestBody' },
+    invalid_parameter: { cls: 'warn', title: 'dud.badRequestTitle', body: 'dud.badRequestBody' },
+    method_not_allowed:{ cls: 'warn', title: 'dud.badRequestTitle', body: 'dud.badRequestBody' }
+  };
+  var m = map[code];
+  var detail = '';
+  if (!m) {
+    m = { cls: 'warn', title: 'dud.serverErrorTitle', body: 'dud.serverErrorBody' };
+    if (rawMessage) { detail = '<div class="code">' + esc(rawMessage) + '</div>'; }
+  }
+  return '<div class="state ' + m.cls + '"><h4>' + esc(TLi18n.t(m.title)) + '</h4><div>'
+       + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div>' + detail
+       + '<div class="code">' + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+
+function isAuthError(code) {
+  return code === 'session_expired' || code === 'not_authenticated';
+}
+
+function redirectToLogin() {
+  window.location.href = '/login.php?note=expired&destination='
+    + encodeURIComponent(window.location.pathname + window.location.search);
+}
+
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+
+function showLoading() {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html('<div class="state"><div class="spinner"></div>'
+    + esc(TLi18n.t('dud.loading')) + '</div>');
+}
+
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+
+function bucketLabel(key) {
+  return TLi18n.t('dud.bucket.' + key);
+}
+
+function bucketRange(key) {
+  return TLi18n.t('dud.range.' + key);
+}
+
+function statusFilterLabel(s) {
+  return TLi18n.t('dud.status.' + s);
+}
+
+function dtLang(emptyKey) {
+  return {
+    search: TLi18n.t('common.filter', 'Filter') + ':',
+    lengthMenu: TLi18n.t('common.showEntries', 'Show') + ' _MENU_ '
+      + TLi18n.t('common.entries', 'entries'),
+    info: TLi18n.t('common.pageInfo', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+    paginate: { previous: TLi18n.t('common.prev', 'Previous'), next: TLi18n.t('common.next', 'Next') },
+    emptyTable: TLi18n.t(emptyKey)
+  };
+}
+
+function renderBanner(s, verdict) {
+  var html = '';
+  if (verdict === 'no_data') {
+    html = '<div class="banner info"><i class="fa fa-info-circle"></i><span>'
+         + esc(TLi18n.t('dud.banner.no_data')) + '</span></div>';
+  } else if (verdict === 'untimed') {
+    html = '<div class="banner warn"><i class="fa fa-hourglass-half"></i><span>'
+         + esc(TLi18n.t('dud.banner.untimed')) + '</span></div>';
+  } else if (verdict === 'fast') {
+    html = '<div class="banner good"><i class="fa fa-bolt"></i><span>'
+         + esc(TLi18n.t('dud.banner.fast', { p90: s.p90_minutes })) + '</span></div>';
+  } else if (verdict === 'normal') {
+    html = '<div class="banner good"><i class="fa fa-gauge-high"></i><span>'
+         + esc(TLi18n.t('dud.banner.normal', { p90: s.p90_minutes })) + '</span></div>';
+  } else if (verdict === 'slow') {
+    html = '<div class="banner warn"><i class="fa fa-clock"></i><span>'
+         + esc(TLi18n.t('dud.banner.slow', { p90: s.p90_minutes })) + '</span></div>';
+  } else {
+    html = '<div class="banner bad"><i class="fa fa-triangle-exclamation"></i><span>'
+         + esc(TLi18n.t('dud.banner.extreme', { p90: s.p90_minutes })) + '</span></div>';
+  }
+  $('#bannerBox').html(html);
+}
+
+function buildLabel(id) {
+  if (!id) { return TLi18n.t('dud.allBuilds'); }
+  var found = '\u2014';
+  $.each(currentData && currentData.filters ? currentData.filters.builds : [], function (i, b) {
+    if (String(b.id) === String(id)) { found = b.name; }
+  });
+  return found;
+}
+function platformLabel(id) {
+  if (!id) { return TLi18n.t('dud.allPlatforms'); }
+  var found = '\u2014';
+  $.each(currentData && currentData.filters ? currentData.filters.platforms : [], function (i, p) {
+    if (String(p.id) === String(id)) { found = p.name; }
+  });
+  return found;
+}
+
+function renderSummary(data) {
+  var s = data.summary;
+  $('#ctxProject').text(data.context.tproject_name || '-');
+  $('#ctxPlan').text(data.context.tplan_name || '-');
+  $('#ctxBuild').text(buildLabel(data.filter.build_id));
+  $('#ctxPlatform').text(platformLabel(data.filter.platform_id));
+  $('#ctxStatus').text(statusFilterLabel(data.filter.status));
+  $('#sExec').text(s.executions);
+  $('#sTimed').text(s.timed);
+  $('#sUntimed').text(s.untimed);
+  $('#sTotal').text(s.total_minutes);
+  $('#sAvg').text(s.avg_minutes);
+  $('#sMedian').text(s.median_minutes);
+  $('#sP90').text(s.p90_minutes);
+  $('#sP95').text(s.p95_minutes);
+  $('#sMax').text(s.max_minutes);
+  $('#sTesters').text(s.testers);
+  $('#sCases').text(s.cases);
+  $('#sBuilds').text(s.builds);
+}
+
+function renderBuckets(data) {
+  var rows = '';
+  $.each(data.buckets, function (i, b) {
+    var pctCls = b.key === 'untimed' ? 'warn' : (b.pct >= 50 ? 'bad' : (b.pct > 0 ? 'warn' : 'good'));
+    var range = bucketRange(b.key);
+    if (b.min_minutes !== null && b.max_minutes !== null && b.key !== 'untimed') {
+      range += ' (' + b.min_minutes + ' \u2013 ' + b.max_minutes + ')';
+    }
+    var disabled = (parseInt(b.count, 10) || 0) === 0 ? ' disabled' : '';
+    rows += '<tr>'
+      + '<td><strong>' + esc(bucketLabel(b.key)) + '</strong></td>'
+      + '<td class="num">' + (parseInt(b.count, 10) || 0) + '</td>'
+      + '<td class="num"><span class="pill ' + pctCls + '">' + esc(b.pct) + '%</span></td>'
+      + '<td>' + esc(range) + '</td>'
+      + '<td><button type="button" class="btn-detail" data-bucket="' + esc(b.key) + '"' + disabled + '>'
+      + '<i class="fa fa-magnifying-glass"></i></button></td>'
+      + '</tr>';
+  });
+  if (dtBuckets) { dtBuckets.destroy(); dtBuckets = null; }
+  $('#tblBuckets tbody').html(rows);
+  dtBuckets = $('#tblBuckets').DataTable({
+    paging: false, searching: false, info: false, ordering: false,
+    language: dtLang('dud.noRows'),
+    columnDefs: [{ targets: [1, 2], className: 'num' }]
+  });
+}
+
+function renderTesters(data) {
+  var rows = '';
+  $.each(data.testers, function (i, t) {
+    rows += '<tr>'
+      + '<td><strong>' + esc(t.display_name) + '</strong></td>'
+      + '<td>' + esc(t.login) + '</td>'
+      + '<td class="num">' + (parseInt(t.executions, 10) || 0) + '</td>'
+      + '<td class="num">' + (parseInt(t.timed, 10) || 0) + '</td>'
+      + '<td class="num">' + esc(t.total_minutes) + '</td>'
+      + '<td class="num">' + (t.timed > 0 ? esc(t.avg_minutes) : '-') + '</td>'
+      + '<td class="num">' + (t.timed > 0 ? esc(t.max_minutes) : '-') + '</td>'
+      + '</tr>';
+  });
+  if (dtTesters) { dtTesters.destroy(); dtTesters = null; }
+  if (rows === '') {
+    $('#tblTesters tbody').html('<tr><td colspan="7" style="color:#5c6470;text-align:center;">'
+      + esc(TLi18n.t('dud.noTesters')) + '</td></tr>');
+    return;
+  }
+  $('#tblTesters tbody').html(rows);
+  dtTesters = $('#tblTesters').DataTable({
+    paging: true, pageLength: 25, searching: true, info: true,
+    language: dtLang('dud.noTesters'),
+    order: [[4, 'desc']],
+    columnDefs: [{ targets: [2, 3, 4, 5, 6], className: 'num' }]
+  });
+  setTimeout(function () {
+    var $inp = $('#tblTesters').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'durationTesterSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'durationTesterSearch'); }
+    }
+  }, 0);
+}
+
+function fillFilters(filters, filter) {
+  var build = '<option value="0">' + esc(TLi18n.t('dud.allBuilds')) + '</option>';
+  $.each(filters.builds, function (i, b) {
+    build += '<option value="' + b.id + '">' + esc(b.name) + '</option>';
+  });
+  $('#selBuild').html(build).val(String(filter && filter.build_id ? filter.build_id : 0));
+
+  var plat = '<option value="0">' + esc(TLi18n.t('dud.allPlatforms')) + '</option>';
+  $.each(filters.platforms, function (i, p) {
+    plat += '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+  });
+  $('#selPlatform').html(plat).val(String(filter && filter.platform_id ? filter.platform_id : 0));
+  if (filter && filter.status) { $('#selStatus').val(filter.status); }
+}
+
+function paramsFor(action, extra) {
+  var params = { action: action, tplan_id: q('tplan_id') };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  var b = $('#selBuild').val();
+  if (b && b !== '0') { params.build_id = b; }
+  var p = $('#selPlatform').val();
+  if (p && p !== '0') { params.platform_id = p; }
+  var s = $('#selStatus').val();
+  if (s && s !== 'all') { params.status = s; }
+  if (extra) { $.extend(params, extra); }
+  return params;
+}
+
+function load() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) {
+    showState('<div class="state warn"><h4>' + esc(TLi18n.t('dud.badRequestTitle')) + '</h4><div>'
+      + esc(TLi18n.t('dud.badRequestBody', { status: 400 })) + '</div>'
+      + '<div class="code">missing_tplan_id</div></div>');
+    return;
+  }
+  showLoading();
+  var seq = ++reportSeq;
+  $.ajax({ url: API, data: paramsFor('report'), dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (seq !== reportSeq) { return; }
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      currentData = data;
+      $('#stateBox').html('');
+      $('#report').show();
+      fillFilters(data.filters, data.filter);
+      renderSummary(data);
+      renderBanner(data.summary, data.verdict);
+      renderBuckets(data);
+      renderTesters(data);
+      $('#btnCsv').prop('disabled', data.summary.executions === 0);
+    })
+    .fail(function (xhr) {
+      if (seq !== reportSeq) { return; }
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function loadInit() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) { load(); return; }
+  showLoading();
+  var params = { action: 'init', tplan_id: tplanId };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  var seq = ++reportSeq;
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (seq !== reportSeq) { return; }
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      fillFilters(data.filters, data.filter);
+      load();
+    })
+    .fail(function (xhr) {
+      if (seq !== reportSeq) { return; }
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function openDetail(bucket) {
+  if (!bucket) { return; }
+  $('#detailTitle').text(bucketLabel(bucket));
+  $('#detailBody').html('<div class="state"><div class="spinner"></div>'
+    + esc(TLi18n.t('dud.loading')) + '</div>');
+  $('#detailModal').modal('show');
+  var params = paramsFor('detail', { bucket: bucket });
+  var seq = ++detailSeq;
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (seq !== detailSeq) { return; }
+      if (!data || data.status !== 'ok') {
+        $('#detailBody').html(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      renderDetail(data);
+    })
+    .fail(function (xhr) {
+      if (seq !== detailSeq) { return; }
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { $('#detailModal').modal('hide'); redirectToLogin(); return; }
+      $('#detailBody').html(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function renderDetail(data) {
+  var html = '<h5 style="margin:0 0 10px;font-weight:700;">' + esc(bucketLabel(data.bucket)) + '</h5>';
+  html += '<div style="max-height:360px;overflow:auto;"><table><thead><tr>'
+    + '<th>' + esc(TLi18n.t('dud.dcolTestcase')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolBuild')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolPlatform')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolTester')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolStatus')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolDuration')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolWhen')) + '</th>'
+    + '<th>' + esc(TLi18n.t('dud.dcolNotes')) + '</th>'
+    + '</tr></thead><tbody>';
+  if (!data.executions || data.executions.length === 0) {
+    html += '<tr><td colspan="8" style="text-align:center;color:#5c6470;">'
+      + esc(TLi18n.t('dud.detailNoExecutions')) + '</td></tr>';
+  } else {
+    $.each(data.executions, function (i, ev) {
+      html += '<tr>'
+        + '<td>' + esc(ev.test_case || ('#' + ev.tcversion_id)) + '</td>'
+        + '<td>' + esc(ev.build || '-') + '</td>'
+        + '<td>' + esc(ev.platform || '-') + '</td>'
+        + '<td>' + esc(ev.tester || '-') + '</td>'
+        + '<td>' + esc(TLi18n.t('dud.statusLabel.' + ev.status)) + '</td>'
+        + '<td>' + (ev.duration > 0 ? (esc(ev.duration) + ' min') : '-') + '</td>'
+        + '<td>' + esc(ev.execution_ts || '-') + '</td>'
+        + '<td>' + esc(ev.notes || '') + '</td>'
+        + '</tr>';
+    });
+  }
+  html += '</tbody></table></div>';
+  $('#detailBody').html(html);
+}
+
+function exportCsv() {
+  if (!currentData) { return; }
+  var params = paramsFor('csv');
+  params.locale = (window.TLi18n && TLi18n.getLocale) ? TLi18n.getLocale() : 'en';
+  var url = API + '?' + $.param(params);
+  var a = document.createElement('a');
+  a.href = url;
+  a.download = 'duration-distribution-' + (q('tplan_id') || 'plan') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  toast(TLi18n.t('dud.csvDone'));
+}
+
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#btnCsv').on('click', exportCsv);
+  $('#btnClose').on('click', function () {
+    if (window.opener && !window.opener.closed) { window.close(); }
+    else { window.location.href = '/index.php'; }
+  });
+  $('#tblBuckets').on('click', '.btn-detail', function () {
+    openDetail($(this).data('bucket'));
+  });
+  TLi18n.load(function () {
+    TLi18n.apply();
+    document.title = TLi18n.t('dud.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>
