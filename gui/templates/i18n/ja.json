@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "メモ",
   "rtx.colExec": "実行",
   "rtx.colResult": "結果",
-  "footers.resultTransitions": "TestLink 2.0.1 - 実行結果の遷移"
+  "footers.resultTransitions": "TestLink 2.0.1 - 実行結果の遷移",
+  "uptc.filterNoMatch": "キーワードフィルタに一致するリンク済みテストケースはありません。"
 }

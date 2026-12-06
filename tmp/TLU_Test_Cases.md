@@ -51166,3 +51166,17 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2159-12 | Event Viewer after run | No Error/Warning | Only `log_level 16` AUDIT rows (login + intentional no_right) | PASS |
 
 **Result:** PASS (12/12). Screen renders the transition matrix, KPIs and verdicts; filters, detail modal and CSV work; rights/error/i18n paths verified.
+
+## Task — Issue #1168: planUpdateTC keyword filter from navigator
+
+**Screen**: `gui/templates/plans/planUpdateTC.html` + BFF `api/plans/index.php` (`GET /update-linked`).
+**Precondition**: fixture `tmp/fixtures_1168.php` run (`php tmp/fixtures_1168.php`). Project `KWF1`, plan `KWF Plan`, suite `KWF Root`, 4 linked test cases (KWF-1/KWF-2 keyword `smoke`; KWF-3 keyword `checkout`; KWF-4 keywords `smoke`+`checkout`), each linked at v1 with an active v2. Logged in as `admin/admin`. Open `http://localhost:8082/gui/templates/plans/planUpdateTC.html?tproject_id=1&tplan_id=2`.
+
+1. **No filter** — open the screen. Expected: `Linked test cases: 4`, 4 rows (KWF-1..KWF-4), filter hint `No filters active`. Actual: **PASS** (4 rows).
+2. **Filter panel populated** — click `Filters`. Expected: panel shows keyword multi-select with `checkout` and `smoke`, Or/And radios, Apply/Reset, hint. Actual: **PASS**.
+3. **Keyword OR (single)** — select `smoke`, Apply. Expected: URL gains `filter_keywords[]=1&filter_keywords_filter_type=Or`; `Linked test cases: 3`; rows KWF-1, KWF-2, KWF-4; hint `Filters active (1)`. Actual: **PASS**.
+4. **Keyword AND (two)** — select `smoke`+`checkout`, choose `All (AND)`, Apply. Expected: `Linked test cases: 1`; only KWF-4 (has both keywords); hint `Filters active (2)`. Actual: **PASS**.
+5. **Reset** — click `Reset filters`. Expected: filter cleared, URL params removed, `Linked test cases: 4`, hint `No filters active`. Actual: **PASS**.
+6. **No match** — deep-link `...&filter_keywords[]=999`. Expected: message `No linked test case matches the keyword filter.`, `Linked test cases: 0`, work area hidden, `Update ALL` disabled. Actual: **PASS**.
+7. **Explicit filtered set** — `GET /update-linked?tproject_id=1&tplan_id=2&testcases=4,9`. Expected: only KWF-1/KWF-2 returned (`filtered_count=2`, `filter_active=true`). Actual: **PASS** (curl).
+8. **Regression** — unfiltered load and the selected/latest update endpoints still behave as before (items/targets unchanged); Event Viewer (`events` table) shows only INFO login/create rows, no Error/Warning. Actual: **PASS**.

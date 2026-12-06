@@ -93,3 +93,35 @@ remap proof, bulk-to-latest, no-selection guard, cancel path, empty plan,
 permission paths (BFF/screen/menu) and cross-project IDOR guard.
 
 
+
+## 8. Keyword / navigator filter (Issue #1168)
+
+The 1.9.20 navigator filter (`filter_keywords` + `filter_keywords_filter_type`,
+read from the plan-mode session by `lib/plan/planUpdateTC.php:162-178` and passed
+through `getFilteredSpecView()`) is ported to the modern screen and enforced in
+the BFF. The linked set is now narrowed to the test cases carrying the selected
+keywords instead of always listing every linked case.
+
+* **UI** — a `Filters` toolbar button opens the Dashio filter panel
+  (keyword multi-select + `Any (OR)` / `All (AND)`, Apply / Reset, live hint).
+  The selection is preserved in the URL, so `planUpdateTC.html?...&filter_keywords[]=1&filter_keywords_filter_type=Or`
+  is a shareable deep link. The panel is hidden when the project has no keywords.
+* **BFF** — `GET /update-linked` accepts `filter_keywords[]` (array or legacy
+  comma list), `filter_keywords_filter_type` (`Or`/`And`), plus an explicit
+  `testcases` / `testcases_to_show` / session `testcases_to_show` set (same
+  contract as #1142). Matching is project-scoped against `testcase_keywords`.
+  New response fields: `filter_active`, `filtered_count`,
+  `filters.keywords`, `filters.selected_keywords`,
+  `filters.keywords_filter_type`; `state` gains `nomatch` when the filter
+  matches no linked case (distinct from an empty plan).
+* **i18n** — `uptc.filterNoMatch` added to all 10 bundles (the panel labels
+  reuse the existing `paddtc.filter*` keys).
+
+Filtered result and the no-match state:
+
+![keyword filter active](images/issue-1168-planupdatetc-keyword-filter.png)
+![keyword filter matches nothing](images/issue-1168-planupdatetc-filter-nomatch.png)
+
+Verified suite "Task — Issue #1168" in `tmp/TLU_Test_Cases.md` (8/8 PASS):
+unfiltered 4 rows, single-keyword OR 3 rows, two-keyword AND 1 row, reset,
+no-match state, explicit `testcases` set, and the unfiltered/update regression.

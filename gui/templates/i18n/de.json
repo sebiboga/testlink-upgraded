@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "Notizen",
   "rtx.colExec": "Lauf",
   "rtx.colResult": "Ergebnis",
-  "footers.resultTransitions": "TestLink 2.0.1 - Übergänge der Ausführungsergebnisse"
+  "footers.resultTransitions": "TestLink 2.0.1 - Übergänge der Ausführungsergebnisse",
+  "uptc.filterNoMatch": "Kein verknüpfter Testfall entspricht dem Schlüsselwortfilter."
 }

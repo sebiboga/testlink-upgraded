@@ -68,6 +68,19 @@ select.targetSel { font-size: 12.5px; padding: 4px 6px; border: 1px solid #ccc; 
 .modal-box .mb { padding: 18px 16px; font-size: 13px; color: #444; line-height: 1.55; }
 .modal-box .mb ul { margin: 8px 0 0; padding-left: 20px; max-height: 220px; overflow-y: auto; }
 .modal-box .mf { padding: 12px 16px; border-top: 1px solid #eee; text-align: right; display: flex; gap: 8px; justify-content: flex-end; }
+/* Issue #1168: keyword filter panel (legacy navigator filter control) */
+.filterpanel { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 14px 24px 0; padding: 14px 18px; display: none; }
+.filterpanel.open { display: block; }
+.filterpanel h4 { margin: 0 0 10px; font-size: 12px; letter-spacing: .6px; text-transform: uppercase; color: #556; }
+.filterpanel .frow { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: flex-start; }
+.filterpanel .fitem { display: flex; flex-direction: column; gap: 3px; }
+.filterpanel .fitem > label { font-size: 11px; color: #667; text-transform: uppercase; letter-spacing: .4px; margin: 0; }
+.filterpanel select { padding: 5px 7px; border: 1px solid #ccc; border-radius: 4px; font-size: 13px; min-width: 176px; background: #fff; color: #333; }
+.filterpanel .kwtype { display: flex; gap: 10px; font-size: 12px; color: #555; align-items: center; margin-top: 4px; }
+.filterpanel .kwtype label { display: inline-flex; gap: 4px; align-items: center; text-transform: none; font-size: 12px; letter-spacing: 0; }
+.filterpanel .fbtns { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+.filterpanel .fhint { font-size: 12px; color: #999; display: inline-flex; align-items: center; gap: 6px; }
+.filterpanel .fhint.on { color: #1d6f69; font-weight: 700; }
 </style>
 </head>
 <body>
@@ -84,9 +97,31 @@ select.targetSel { font-size: 12.5px; padding: 4px 6px; border: 1px solid #ccc; 
   <select id="tplanSel"></select>
   <span class="ctx" id="linkedInfo"></span>
   <span style="flex:1"></span>
+  <button class="btn-dark" id="btnFilters" title="filters"><i class="fas fa-filter"></i> <span data-i18n="paddtc.filters">Filters</span></button>
   <button class="btn-dark" id="btnReload" title="reload"><i class="fa fa-rotate-right"></i></button>
   <span id="localeSwitcher"></span>
   <button class="btn-teal" id="btnAllLatest"><i class="fa fa-wand-magic-sparkles"></i> <span data-i18n="uptc.btnUpdateAllLatest">Update ALL to latest version</span></button>
+</div>
+
+<!-- Issue #1168: keyword filter set (legacy navigator filter_keywords /
+     filter_keywords_filter_type, live parent-control of the linked set). -->
+<div class="filterpanel" id="filterPanel">
+  <h4><i class="fas fa-filter"></i> <span data-i18n="paddtc.filterTitleHeader">Navigator filters</span></h4>
+  <div class="frow">
+    <div class="fitem">
+      <label for="fKeywords" data-i18n="paddtc.filterKeywords">Keywords</label>
+      <select id="fKeywords" multiple size="4"></select>
+      <div class="kwtype">
+        <label><input type="radio" name="fKwType" value="Or" checked> <span data-i18n="paddtc.filterKwOr">Any (OR)</span></label>
+        <label><input type="radio" name="fKwType" value="And"> <span data-i18n="paddtc.filterKwAnd">All (AND)</span></label>
+      </div>
+    </div>
+  </div>
+  <div class="fbtns">
+    <button class="btn-teal" id="btnApplyFilters"><i class="fas fa-check"></i> <span data-i18n="paddtc.filterApply">Apply filters</span></button>
+    <button class="btn-dark" id="btnResetFilters"><i class="fas fa-eraser"></i> <span data-i18n="paddtc.filterReset">Reset filters</span></button>
+    <span class="fhint" id="filterHint"></span>
+  </div>
 </div>
 
 <div class="empty" id="stateBox" style="display:none;"></div>
@@ -157,11 +192,22 @@ var currentItems = [];
 var currentSuites = [];
 var busy = false;
 var pendingAction = null;
+// Issue #1168: navigator keyword filter state (legacy filter_keywords /
+// filter_keywords_filter_type). Empty FKW = no filter.
+var FKW = [];
+var FKW_TYPE = 'Or';
 
 $(function () {
   var p = new URLSearchParams(window.location.search);
   tplanId = parseInt(p.get('tplan_id') || '0', 10);
   tprojectId = parseInt(p.get('tproject_id') || '0', 10);
+  var fkRaw = p.getAll('filter_keywords[]').concat(p.getAll('filter_keywords'));
+  var fkParts = [];
+  fkRaw.forEach(function (v) { fkParts = fkParts.concat(String(v).split(/[,;\s]+/)); });
+  FKW = fkParts.map(function (v) { return parseInt(v, 10); })
+    .filter(function (v) { return v > 0; })
+    .filter(function (v, i, a) { return a.indexOf(v) === i; });
+  if ((p.get('filter_keywords_filter_type') || '') === 'And') { FKW_TYPE = 'And'; }
 
   TLi18n.load(function () {
     TLi18n.apply();
@@ -177,6 +223,23 @@ $(function () {
     load();
   });
   $('#btnReload').on('click', load);
+  $('#btnFilters').on('click', function () { $('#filterPanel').toggleClass('open'); });
+  $('#btnApplyFilters').on('click', function () {
+    FKW = multiVal('#fKeywords');
+    FKW_TYPE = $('#filterPanel input[name="fKwType"]:checked').val() || 'Or';
+    selSuiteId = 0;
+    syncUrl();
+    load();
+  });
+  $('#btnResetFilters').on('click', function () {
+    FKW = [];
+    FKW_TYPE = 'Or';
+    $('#fKeywords option').prop('selected', false);
+    $('#filterPanel input[name="fKwType"][value="Or"]').prop('checked', true);
+    selSuiteId = 0;
+    syncUrl();
+    load();
+  });
 
   $('#suiteList').on('click', 'li[data-id]', function () {
     renderSuiteRows(parseInt($(this).attr('data-id'), 10));
@@ -218,7 +281,70 @@ function syncUrl() {
   var url = new URL(window.location.href);
   url.searchParams.set('tproject_id', String(tprojectId || ''));
   url.searchParams.set('tplan_id', String(tplanId || ''));
+  // Issue #1168: keep the keyword filter in the deep link.
+  url.searchParams.delete('filter_keywords');
+  url.searchParams.delete('filter_keywords[]');
+  FKW.forEach(function (id) {
+    url.searchParams.append('filter_keywords[]', String(id));
+  });
+  if (FKW.length) {
+    url.searchParams.set('filter_keywords_filter_type', FKW_TYPE);
+  } else {
+    url.searchParams.delete('filter_keywords_filter_type');
+  }
   window.history.replaceState({}, '', url);
+}
+
+// Issue #1168: legacy filter_keywords -> BFF query string.
+function filterQs() {
+  var parts = [];
+  FKW.forEach(function (id) {
+    parts.push('filter_keywords[]=' + encodeURIComponent(id));
+  });
+  if (FKW.length) {
+    parts.push('filter_keywords_filter_type=' + encodeURIComponent(FKW_TYPE));
+  }
+  return parts.length ? '&' + parts.join('&') : '';
+}
+
+function multiVal(sel) {
+  return ($(sel).val() || []).map(function (v) { return parseInt(v, 10); })
+    .filter(function (v) { return v > 0; });
+}
+
+function setMulti(sel, vals) {
+  var set = {};
+  (vals || []).forEach(function (v) { set[String(v)] = true; });
+  $(sel).find('option').each(function () {
+    $(this).prop('selected', !!set[String($(this).val())]);
+  });
+}
+
+function updateFilterHint() {
+  if (FKW.length) {
+    $('#filterHint').text(TLi18n.t('paddtc.filtersApplied') + ' (' + FKW.length + ')')
+      .addClass('on');
+  } else {
+    $('#filterHint').text(TLi18n.t('paddtc.filterHint')).removeClass('on');
+  }
+}
+
+function renderFilterPanel(r) {
+  var kw = (r.filters && r.filters.keywords) || [];
+  if (!kw.length) {
+    $('#btnFilters').hide();
+    $('#filterPanel').removeClass('open');
+    return;
+  }
+  $('#btnFilters').show();
+  var $k = $('#fKeywords').empty();
+  kw.forEach(function (k) {
+    $k.append('<option value="' + k.id + '">' + esc(k.keyword) + '</option>');
+  });
+  setMulti('#fKeywords', FKW);
+  $('#filterPanel input[name="fKwType"][value="' + FKW_TYPE + '"]')
+    .prop('checked', true);
+  updateFilterHint();
 }
 
 function apiFail(xhr) {
@@ -264,7 +390,7 @@ function load() {
     }).fail(function () { apiFail.apply(null, arguments); });
     return;
   }
-  $.get(API + '/update-linked?tproject_id=' + tprojectId + '&tplan_id=' + tplanId)
+  $.get(API + '/update-linked?tproject_id=' + tprojectId + '&tplan_id=' + tplanId + filterQs())
     .done(render)
     .fail(function (xhr) { apiFail(xhr); });
 }
@@ -294,9 +420,21 @@ function render(r) {
 
   if (!hasPlan) { showState(TLi18n.t('uptc.noTestplan')); return; }
 
+  // Issue #1168: populate the keyword filter panel + selection.
+  renderFilterPanel(r);
+  // a previous no-match render may have disabled the bulk action; any
+  // successful reload that is not a no-match re-enables it.
+  $('#btnAllLatest').prop('disabled', false);
+
   // overall states from legacy messages
   if (r.state === 'empty') {
     showState(TLi18n.t('uptc.emptyPlan'));
+    return;
+  }
+  if (r.state === 'nomatch') {
+    $('#linkedInfo').text(fmt('uptc.linkedCount', {n: r.filtered_count}));
+    showState(TLi18n.t('uptc.filterNoMatch'));
+    $('#btnAllLatest').prop('disabled', true);
     return;
   }
   $('#stateBox').hide();
@@ -304,7 +442,9 @@ function render(r) {
   currentItems = r.items || [];
   currentSuites = r.suites || [];
 
-  $('#linkedInfo').text(fmt('uptc.linkedCount', {n: r.linked_count}));
+  $('#linkedInfo').text(fmt('uptc.linkedCount', {
+    n: r.filter_active ? r.filtered_count : r.linked_count
+  }));
 
   // bulk button disabled when nothing updatable
   var updatableTotal = currentItems.filter(function (it) { return !it.is_latest; }).length;

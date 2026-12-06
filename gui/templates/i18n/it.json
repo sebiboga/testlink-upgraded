@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "Note",
   "rtx.colExec": "Esecuzione",
   "rtx.colResult": "Risultato",
-  "footers.resultTransitions": "TestLink 2.0.1 - Transizioni dei risultati di esecuzione"
+  "footers.resultTransitions": "TestLink 2.0.1 - Transizioni dei risultati di esecuzione",
+  "uptc.filterNoMatch": "Nessun caso di test collegato corrisponde al filtro per parole chiave."
 }

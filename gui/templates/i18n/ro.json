@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "Note",
   "rtx.colExec": "Rulare",
   "rtx.colResult": "Rezultat",
-  "footers.resultTransitions": "TestLink 2.0.1 - Tranziții ale rezultatelor execuției"
+  "footers.resultTransitions": "TestLink 2.0.1 - Tranziții ale rezultatelor execuției",
+  "uptc.filterNoMatch": "Niciun caz de test legat nu corespunde filtrului de cuvinte cheie."
 }

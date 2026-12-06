@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "备注",
   "rtx.colExec": "运行",
   "rtx.colResult": "结果",
-  "footers.resultTransitions": "TestLink 2.0.1 - 执行结果转换"
+  "footers.resultTransitions": "TestLink 2.0.1 - 执行结果转换",
+  "uptc.filterNoMatch": "没有链接的测试用例匹配关键字筛选条件。"
 }

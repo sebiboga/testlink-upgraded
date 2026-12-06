@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "Примечания",
   "rtx.colExec": "Запуск",
   "rtx.colResult": "Результат",
-  "footers.resultTransitions": "TestLink 2.0.1 - Переходы результатов выполнения"
+  "footers.resultTransitions": "TestLink 2.0.1 - Переходы результатов выполнения",
+  "uptc.filterNoMatch": "Ни один связанный тест-кейс не соответствует фильтру по ключевым словам."
 }

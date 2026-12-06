@@ -2761,16 +2761,136 @@ function updTcNeedCtx($src, $user, $db) {
     return [$tproject_id, $tplan_id];
 }
 
+// Issue #1168: navigator keyword filter dropped during modernization.
+// Legacy lib/plan/planUpdateTC.php read filter_keywords +
+// filter_keywords_filter_type from the plan-mode session and narrowed the
+// linked set through getFilteredSpecView(). These helpers parse the same
+// filter contract from the modern request (GET arrays / legacy comma form),
+// resolve the allowed test-case id set and feed it to updTcItems().
+function updTcFilterInts($key) {
+    if (!array_key_exists($key, $_GET)) {
+        return [];
+    }
+    $raw = $_GET[$key];
+    $vals = is_array($raw) ? $raw : preg_split('/[\s,;\t]+/', (string)$raw);
+    $out = [];
+    foreach ((array)$vals as $v) {
+        $v = intval($v);
+        if ($v > 0) {
+            $out[] = $v;
+        }
+    }
+    return array_values(array_unique($out));
+}
+
+function updTcFilterStr($key, $default = '') {
+    if (!array_key_exists($key, $_GET)) {
+        return $default;
+    }
+    $raw = $_GET[$key];
+    if (is_array($raw)) {
+        $raw = reset($raw);
+    }
+    return trim((string)$raw);
+}
+
+// Project-scoped keyword catalogue for the screen's filter panel.
+function updTcProjectKeywords($db, $tproject_id) {
+    $kwTable = tlObject::getDBTables()['keywords'];
+    $rows = $db->fetchRowsIntoMap(
+        "SELECT id, keyword FROM {$kwTable}" .
+        " WHERE testproject_id = " . intval($tproject_id) .
+        " ORDER BY keyword", 'id');
+    $out = [];
+    foreach ((array)$rows as $id => $r) {
+        $out[] = ['id' => intval($id), 'keyword' => (string)$r['keyword']];
+    }
+    return $out;
+}
+
+// Test-case ids of the project carrying the selected keywords (Or/And). Mirrors
+// the treeMenu.inc.php testcase_keywords join used by the legacy filter.
+function updTcKeywordTcIds($db, $tproject_id, $keywords, $kwType) {
+    $keywords = array_values(array_unique(array_filter(array_map('intval',
+        (array)$keywords), function ($v) { return $v > 0; })));
+    if (!count($keywords)) {
+        return null;
+    }
+    $TLT = tlObject::getDBTables();
+    $nh = $TLT['nodes_hierarchy'];
+    $tck = $TLT['testcase_keywords'];
+    $nt = planAddTcNodeTypes($db);
+    $kwList = implode(',', $keywords);
+    $sql = "WITH RECURSIVE sub AS ( " .
+        " SELECT id AS node_id FROM {$nh} WHERE id = " . intval($tproject_id) .
+        " UNION ALL " .
+        " SELECT NH.id FROM {$nh} NH JOIN sub S ON NH.parent_id = S.node_id ) " .
+        " SELECT TK.testcase_id AS tc_id, COUNT(DISTINCT TK.keyword_id) AS hits " .
+        " FROM {$tck} TK JOIN sub S ON S.node_id = TK.testcase_id " .
+        " JOIN {$nh} NHTC ON NHTC.id = TK.testcase_id " .
+        " WHERE NHTC.node_type_id = " . intval($nt['testcase']) .
+        " AND TK.keyword_id IN ({$kwList}) GROUP BY TK.testcase_id";
+    $rows = $db->fetchRowsIntoMap($sql, 'tc_id');
+    $need = ($kwType === 'And') ? count($keywords) : 1;
+    $out = [];
+    foreach ((array)$rows as $tcId => $r) {
+        if (intval($r['hits']) >= $need) {
+            $out[] = intval($tcId);
+        }
+    }
+    return $out;
+}
+
+// Explicit filtered test-case set (navigator "testcases"/"testcases_to_show"
+// query or the legacy plan_mode/edit_mode session slot), same contract as the
+// testUrgency port in #1142. Returns null when the caller sent no set.
+function updTcRequestedTcSet() {
+    $parse = function ($raw) {
+        $vals = is_array($raw) ? $raw : preg_split('/[\s,;\t]+/', (string)$raw);
+        return array_values(array_filter(array_map('intval', (array)$vals),
+            function ($v) { return $v > 0; }));
+    };
+    foreach (['testcases', 'testcases_to_show'] as $k) {
+        if (isset($_GET[$k])) {
+            $set = $parse($_GET[$k]);
+            // same contract as #1142: an empty set means "no filter", not
+            // "filter everything out"
+            return count($set) ? $set : null;
+        }
+    }
+    if (isset($_GET['form_token'])) {
+        $ft = intval($_GET['form_token']);
+        if ($ft > 0) {
+            foreach (['plan_mode', 'edit_mode'] as $mode) {
+                if (isset($_SESSION[$mode][$ft]['testcases_to_show'])) {
+                    $set = $parse($_SESSION[$mode][$ft]['testcases_to_show']);
+                    return count($set) ? $set : null;
+                }
+            }
+        }
+    }
+    return null;
+}
+
 /**
  * All linked tcversions of the plan (optionally of ONE test case), each with
  * its available ACTIVE target versions (siblings != linked), execution count
  * on the linked version and suite placement. Mirrors what legacy
  * processTestPlan()/processTestSuite()/tideUpForGUI() fed into the Smarty view.
+ * $allowedTcIds (Issue #1168) restricts the set to the navigator filter; null
+ * means no filter, an empty array means the filter matched nothing.
  */
-function updTcItems($db, $tplan_id, $tcprefix)
+function updTcItems($db, $tplan_id, $tcprefix, $allowedTcIds = null)
 {
     $tbl = tlObjectWithDB::getDBTables(
         ['testplan_tcversions', 'nodes_hierarchy', 'tcversions', 'executions']);
+
+    if (!is_null($allowedTcIds) && !count($allowedTcIds)) {
+        return [];
+    }
+    $restrict = is_null($allowedTcIds) ? '' :
+        " AND NHA.parent_id IN (" .
+        implode(',', array_map('intval', $allowedTcIds)) . ")";
 
     $sql = " SELECT T.tcversion_id AS linked_tcv," .
            " LVER.version AS linked_version, LVER.active AS linked_active," .
@@ -2787,7 +2907,7 @@ function updTcItems($db, $tplan_id, $tcprefix)
            " LEFT JOIN {$tbl['nodes_hierarchy']} NSIB" .
            " ON NSIB.parent_id = NHA.parent_id AND NSIB.id <> T.tcversion_id" .
            " LEFT JOIN {$tbl['tcversions']} V ON V.id = NSIB.id" .
-           " WHERE T.testplan_id = " . intval($tplan_id) .
+           " WHERE T.testplan_id = " . intval($tplan_id) . $restrict .
            " ORDER BY NTC.name, NHC.name";
 
     $rows = $db->get_recordset($sql);
@@ -2920,6 +3040,13 @@ if ($method === 'GET' && count($segments) === 1 &&
             'suites' => [],
             'items' => [],
             'linked_count' => 0,
+            'filtered_count' => 0,
+            'filter_active' => false,
+            'filters' => [
+                'keywords' => updTcProjectKeywords($db, $tproject_id),
+                'selected_keywords' => [],
+                'keywords_filter_type' => 'Or',
+            ],
             'state' => 'pick',
         ]);
     }
@@ -2965,7 +3092,25 @@ if ($method === 'GET' && count($segments) === 1 &&
     $tcCfg = config_get('testcase_cfg');
     $tcprefix .= $tcCfg->glue_character;
 
-    $items = updTcItems($db, $tplan_id, $tcprefix);
+    // Issue #1168: navigator keyword filter + optional filtered test-case set.
+    $filterKeywords = updTcFilterInts('filter_keywords');
+    if (!count($filterKeywords)) {
+        // legacy single keyword dropdown -> OR set
+        $filterKeywords = updTcFilterInts('keyword_id');
+    }
+    $kwType = (updTcFilterStr('filter_keywords_filter_type') === 'And')
+        ? 'And' : 'Or';
+    $kwTcIds = updTcKeywordTcIds($db, $tproject_id, $filterKeywords, $kwType);
+    $reqSet = updTcRequestedTcSet();
+    $allowedTcIds = $kwTcIds;
+    if (!is_null($reqSet)) {
+        $allowedTcIds = is_null($allowedTcIds)
+            ? $reqSet
+            : array_values(array_intersect($allowedTcIds, $reqSet));
+    }
+    $filterActive = !is_null($allowedTcIds);
+
+    $items = updTcItems($db, $tplan_id, $tcprefix, $allowedTcIds);
     $linkedCount = intval($tplanMgr->getLinkedCount($tplan_id));
 
     // suite summary derived from the item set
@@ -2991,6 +3136,8 @@ if ($method === 'GET' && count($segments) === 1 &&
     $state = 'ready';
     if ($linkedCount === 0) {
         $state = 'empty';          // lang_get('testplan_seems_empty')
+    } else if (count($items) === 0 && $filterActive) {
+        $state = 'nomatch';        // Issue #1168: filter matched no linked TC
     } else if (count($items) === 0) {
         $state = 'latest';         // lang_get('no_newest_version_of_linked_tcversions')
     }
@@ -3008,6 +3155,13 @@ if ($method === 'GET' && count($segments) === 1 &&
         'suites' => array_values($suites),
         'items' => $items,
         'linked_count' => $linkedCount,
+        'filtered_count' => count($items),
+        'filter_active' => $filterActive,
+        'filters' => [
+            'keywords' => updTcProjectKeywords($db, $tproject_id),
+            'selected_keywords' => $filterKeywords,
+            'keywords_filter_type' => $kwType,
+        ],
         'state' => $state,
         'rights' => [
             'canManage' => updTcRights($user, $db, $tproject_id),

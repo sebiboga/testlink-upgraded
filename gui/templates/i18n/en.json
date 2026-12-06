@@ -15165,5 +15165,6 @@
   "rtx.colNotes": "Notes",
   "rtx.colExec": "Run",
   "rtx.colResult": "Result",
-  "footers.resultTransitions": "TestLink 2.0.1 - Execution Result Transitions"
+  "footers.resultTransitions": "TestLink 2.0.1 - Execution Result Transitions",
+  "uptc.filterNoMatch": "No linked test case matches the keyword filter."
 }
