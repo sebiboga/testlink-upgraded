@@ -10291,6 +10291,7 @@
   "uptc.colTargetVersion": "目标版本",
   "uptc.colTestcase": "测试用例",
   "uptc.colUpdate": "更新",
+  "uptc.compareVersions": "比较已关联版本与最新版本",
   "uptc.confirmAllLatest": "将所有已链接测试用例更新到其最新有效版本？待更新：{n}",
   "uptc.confirmGo": "确认更新",
   "uptc.confirmSelected": "将选中的 {n} 个测试用例更新到所选目标版本？",

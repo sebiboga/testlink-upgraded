@@ -416,6 +416,16 @@ function renderSuiteRows(suiteId) {
       ? '<span class="ver-tag newest">' + esc(TLi18n.t('uptc.versionLabel')) + ' ' + it.newest_version + '</span>'
       : '<span class="exec-info">-</span>';
 
+    var compareLink = '';
+    if (!it.is_latest && it.newest_version > 0) {
+      compareLink = '<a href="/gui/templates/testcases/tcCompare.html?tproject_id=' + tprojectId
+        + '&testcase_id=' + it.testcase_id
+        + '&version_left=' + it.linked_version
+        + '&version_right=' + it.newest_version
+        + '" target="_blank" title="' + esc(TLi18n.t('uptc.compareVersions')) + '">'
+        + '<i class="fa fa-code-compare"></i></a>';
+    }
+
     $tb.append('<tr>'
       + '<td class="c">' + chk + '</td>'
       + '<td><span class="tclinks">'
@@ -425,6 +435,7 @@ function renderSuiteRows(suiteId) {
       +   '<a href="/gui/templates/execute/execHistory.html?tcase_id=' + it.testcase_id
       +     '&tproject_id=' + tprojectId + '" target="_blank" title="' + esc(TLi18n.t('uptc.executionHistory')) + '">'
       +     '<i class="fas fa-clock-rotate-left"></i></a>'
+      +   compareLink
       + '</span><span class="tcname">' + esc(it.fullExternalId) + '</span>: '
       + esc(it.name) + '</td>'
       + '<td class="c"><span class="ver-tag">' + esc(TLi18n.t('uptc.versionLabel')) + ' ' + it.linked_version + '</span></td>'

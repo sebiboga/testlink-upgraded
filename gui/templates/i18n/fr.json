@@ -10291,6 +10291,7 @@
   "uptc.colTargetVersion": "Version Cible",
   "uptc.colTestcase": "Cas de Test",
   "uptc.colUpdate": "Mettre à jour",
+  "uptc.compareVersions": "Comparer la version liée avec la plus récente",
   "uptc.confirmAllLatest": "Mettre à jour TOUS les cas liés vers leur version active la plus récente ? Cas à mettre à jour : {n}",
   "uptc.confirmGo": "Confirmer la mise à jour",
   "uptc.confirmSelected": "Mettre à jour {n} cas de test sélectionné(s) vers les versions cibles choisies ?",

@@ -10291,6 +10291,7 @@
   "uptc.colTargetVersion": "Versão de Destino",
   "uptc.colTestcase": "Caso de Teste",
   "uptc.colUpdate": "Atualizar",
+  "uptc.compareVersions": "Comparar versão vinculada com a mais recente",
   "uptc.confirmAllLatest": "Atualizar TODOS os casos vinculados para a versão ativa mais recente? Casos a atualizar: {n}",
   "uptc.confirmGo": "Confirmar atualização",
   "uptc.confirmSelected": "Atualizar {n} caso(s) de teste selecionado(s) para as versões de destino escolhidas?",

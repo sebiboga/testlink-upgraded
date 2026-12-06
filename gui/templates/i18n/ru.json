@@ -10291,6 +10291,7 @@
   "uptc.colTargetVersion": "Целевая версия",
   "uptc.colTestcase": "Тест-кейс",
   "uptc.colUpdate": "Обновить",
+  "uptc.compareVersions": "Сравнить связанную и новейшую версии",
   "uptc.confirmAllLatest": "Обновить ВСЕ связанные тест-кейсы до новейшей активной версии? К обновлению: {n}",
   "uptc.confirmGo": "Подтвердить обновление",
   "uptc.confirmSelected": "Обновить выбранные тест-кейсы ({n}) до выбранных целевых версий?",

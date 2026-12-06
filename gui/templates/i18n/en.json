@@ -10291,6 +10291,7 @@
   "uptc.colTargetVersion": "Target Version",
   "uptc.colTestcase": "Test Case",
   "uptc.colUpdate": "Update",
+  "uptc.compareVersions": "Compare linked vs newest version",
   "uptc.confirmAllLatest": "Update ALL linked test cases to their newest active version? Test cases to update: {n}",
   "uptc.confirmGo": "Confirm update",
   "uptc.confirmSelected": "Update {n} selected test case(s) to the chosen target versions?",

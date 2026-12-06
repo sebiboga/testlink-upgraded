@@ -330,6 +330,7 @@ Every screen of the application was ported one-by-one in a screen-compare
   Viewer clean. Regression suite "Regression — Issue #1968" A–G PASS; suite gate
   34 PASS / 0 FAIL. Docs: `docs/Bugfix-Issue-1968-RTM-Private-TestPlan-Rights-Admin-Exemption.md`.
   (Fixes #1968)
+- [MODERNIZED] - planUpdateTC (Update Linked Test Case Versions): restored per-row compare icon linking to tcCompare.html with version_left=<linked>/version_right=<newest> preselected (legacy planUpdateTC.tpl magnifier/tcCompareVersions.php parity); shown only for updatable rows; i18n `uptc.compareVersions` added to all 10 locale bundles. (Refs #1167)
 - [KEY BUGFIX] - #1941: cross-screen Chrome a11y — added for= on labels, id/name on DataTables filter inputs, and id attributes on row checkboxes (buildsView, planUpdateTC, cfieldsAssignView, planView; widespread DataTable filter id/name wiring). (Refs #1941)
 - [KEY BUGFIX] - #1918: the modern **Move/Copy Test Cases** screen
   (`gui/templates/testcases/containerMoveTC.html`) rendered **raw i18n keys** in
