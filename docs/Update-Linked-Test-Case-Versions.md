@@ -127,3 +127,29 @@ id-order vs version-order edge (v5-linked row stays Latest), inactive-badge
 priority, preview==bulk-action agreement, pick-mode boot, localized error
 toasts and footer.
 
+
+## 8. Navigator deep links (Issue #1169)
+The legacy tree/navigator opened this screen at three levels — `ST()` emitted
+`?level=testcase&id=<tc>&version_id=<tcv>`, `STS()` emitted
+`?level=testsuite&id=<suite>`, and the bulk entry used `level=testplan&id=<plan>`
+(`gui/javascript/testlink_library.js`, `lib/plan/planUpdateTC.php:63-95`). The
+modern screen now honors the same contract:
+
+| Link | Modern behavior |
+|---|---|
+| `level=testcase&id=<tc>[&version_id=<tcv>]` | single-TC spec view (BFF `testcases` restriction), its suite pre-selected, the row highlighted/scrolled, and a "Focused test case …" / "version N" notice |
+| `level=testsuite&id=<suite>` | that suite pre-selected in the left pane and its rows shown |
+| `level=testplan&id=<plan>` | whole-plan bulk view (default platform) |
+| `testproject_id` / `testplan_id` aliases | accepted so the navigator action card opens the intended plan |
+
+An unlinked/unknown `level=testcase` id shows the localized
+`uptc.deepLinkNotLinked` state instead of a blank grid. The plan navigator
+(`gui/templates/plans/planNav.html`) now appends `level=testsuite&id=<selected
+suite>` to the **Update Linked TC Versions** action card, so selecting a suite
+in the tree and opening the tool lands on that suite. No BFF change was needed:
+`updTcRequestedTcSet()` already accepts a `testcases` restriction. Five
+`uptc.deepLink*` keys were added to all 10 locale bundles.
+
+Browser suite "Task — Issue #1169" in `tmp/TLU_Test_Cases.md` (8/8 PASS):
+suite focus, single-TC focus with version label, unknown-TC state, plan-level
+alias, plan-navigator hand-off, whole-plan regression, and Event Viewer clean.

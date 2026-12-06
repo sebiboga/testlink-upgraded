@@ -81,6 +81,12 @@ select.targetSel { font-size: 12.5px; padding: 4px 6px; border: 1px solid #ccc; 
 .filterpanel .fbtns { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
 .filterpanel .fhint { font-size: 12px; color: #999; display: inline-flex; align-items: center; gap: 6px; }
 .filterpanel .fhint.on { color: #1d6f69; font-weight: 700; }
+/* Issue #1169: tree/navigator deep-link notice + focused row
+   (level=testcase / level=testsuite / version_id) */
+.deepnote { background: #e0f5f4; color: #1d6f69; border-radius: 4px; padding: 5px 10px; font-size: 12px; font-weight: 600; }
+.deepnote.warn { background: #fdecea; color: #c0392b; }
+table.tcs tr.row-focus td { background: #fff8d6; }
+table.tcs tr.row-focus td:first-child { box-shadow: inset 3px 0 0 #4ECDC4; }
 </style>
 </head>
 <body>
@@ -96,6 +102,7 @@ select.targetSel { font-size: 12.5px; padding: 4px 6px; border: 1px solid #ccc; 
   <span class="ctx"><label for="tplanSel" data-i18n="uptc.testPlan">Test Plan</label>:</span>
   <select id="tplanSel"></select>
   <span class="ctx" id="linkedInfo"></span>
+  <span class="deepnote" id="deepNotice" style="display:none;"></span>
   <span style="flex:1"></span>
   <button class="btn-dark" id="btnFilters" title="filters"><i class="fas fa-filter"></i> <span data-i18n="paddtc.filters">Filters</span></button>
   <button class="btn-dark" id="btnReload" title="reload"><i class="fa fa-rotate-right"></i></button>
@@ -196,11 +203,31 @@ var pendingAction = null;
 // filter_keywords_filter_type). Empty FKW = no filter.
 var FKW = [];
 var FKW_TYPE = 'Or';
+// Issue #1169: tree/navigator deep-link context (legacy ST()/STS():
+// ?level=testcase|testsuite|testplan&id=<node>&version_id=<tcv>).
+var deepLevel = '';
+var deepId = 0;
+var deepVersionId = 0;
 
 $(function () {
   var p = new URLSearchParams(window.location.search);
-  tplanId = parseInt(p.get('tplan_id') || '0', 10);
-  tprojectId = parseInt(p.get('tproject_id') || '0', 10);
+  // accept the canonical names and the navigator's testproject_id/testplan_id
+  tplanId = parseInt(p.get('tplan_id') || p.get('testplan_id') || '0', 10);
+  tprojectId = parseInt(p.get('tproject_id') || p.get('testproject_id') || '0', 10);
+  // Issue #1169: honor the legacy deep-link level/id/version_id contract.
+  deepLevel = String(p.get('level') || '').toLowerCase();
+  deepId = parseInt(p.get('id') || '0', 10);
+  deepVersionId = parseInt(p.get('version_id') || '0', 10);
+  if (deepLevel === 'testplan' && deepId > 0) {
+    // legacy level=testplan&id=<tplan>: bulk table of that plan
+    if (tplanId <= 0) { tplanId = deepId; }
+    deepLevel = '';
+  }
+  if ((deepLevel !== 'testcase' && deepLevel !== 'testsuite') || deepId <= 0) {
+    deepLevel = '';
+    deepId = 0;
+    deepVersionId = 0;
+  }
   var fkRaw = p.getAll('filter_keywords[]').concat(p.getAll('filter_keywords'));
   var fkParts = [];
   fkRaw.forEach(function (v) { fkParts = fkParts.concat(String(v).split(/[,;\s]+/)); });
@@ -219,6 +246,11 @@ $(function () {
   $('#tplanSel').on('change', function () {
     tplanId = parseInt($(this).val() || '0', 10);
     selSuiteId = 0;
+    // a different plan invalidates any node deep-link context
+    deepLevel = '';
+    deepId = 0;
+    deepVersionId = 0;
+    $('#deepNotice').hide().text('');
     syncUrl();
     load();
   });
@@ -291,6 +323,17 @@ function syncUrl() {
     url.searchParams.set('filter_keywords_filter_type', FKW_TYPE);
   } else {
     url.searchParams.delete('filter_keywords_filter_type');
+  }
+  // Issue #1169: keep the node deep-link context in the URL.
+  url.searchParams.delete('level');
+  url.searchParams.delete('id');
+  url.searchParams.delete('version_id');
+  if (deepLevel && deepId > 0) {
+    url.searchParams.set('level', deepLevel);
+    url.searchParams.set('id', String(deepId));
+    if (deepVersionId > 0) {
+      url.searchParams.set('version_id', String(deepVersionId));
+    }
   }
   window.history.replaceState({}, '', url);
 }
@@ -390,7 +433,14 @@ function load() {
     }).fail(function () { apiFail.apply(null, arguments); });
     return;
   }
-  $.get(API + '/update-linked?tproject_id=' + tprojectId + '&tplan_id=' + tplanId + filterQs())
+  var q = API + '/update-linked?tproject_id=' + tprojectId +
+          '&tplan_id=' + tplanId + filterQs();
+  // Issue #1169: level=testcase is the legacy single-TC spec view; the BFF
+  // already accepts a `testcases` restriction (updTcRequestedTcSet()).
+  if (deepLevel === 'testcase' && deepId > 0) {
+    q += '&testcases=' + encodeURIComponent(deepId);
+  }
+  $.get(q)
     .done(render)
     .fail(function (xhr) { apiFail(xhr); });
 }
@@ -426,6 +476,8 @@ function render(r) {
   // successful reload that is not a no-match re-enables it.
   $('#btnAllLatest').prop('disabled', false);
 
+  if (!deepLevel) { $('#deepNotice').hide().text(''); }
+
   // overall states from legacy messages
   if (r.state === 'empty') {
     showState(TLi18n.t('uptc.emptyPlan'));
@@ -433,7 +485,14 @@ function render(r) {
   }
   if (r.state === 'nomatch') {
     $('#linkedInfo').text(fmt('uptc.linkedCount', {n: r.filtered_count}));
-    showState(TLi18n.t('uptc.filterNoMatch'));
+    if (deepLevel === 'testcase' && deepId > 0) {
+      // Issue #1169: the deep-linked test case is not linked here (or was
+      // excluded by the navigator filter) - legacy had no row to show.
+      showState(TLi18n.t('uptc.deepLinkNotLinked'));
+      showDeepNotice('uptc.deepLinkNotLinked', true);
+    } else {
+      showState(TLi18n.t('uptc.filterNoMatch'));
+    }
     $('#btnAllLatest').prop('disabled', true);
     return;
   }
@@ -453,19 +512,79 @@ function render(r) {
     // every linked case already on its newest active version
     $('#workArea').show();
     renderSuites(currentSuites);
-    renderSuiteRows(selSuiteId && suiteExists(selSuiteId) ? selSuiteId
-      : (currentSuites.length ? currentSuites[0].id : 0));
+    renderSuiteRows(preferredSuite());
     showStateBox(TLi18n.t('uptc.noNewerVersions'), false);
     $('#btnAllLatest').prop('disabled', false);
+    applyDeepLink();
     return;
   }
   hideStateBox();
 
   $('#workArea').show();
   renderSuites(currentSuites);
-  var target = selSuiteId && suiteExists(selSuiteId)
-    ? selSuiteId : (currentSuites.length ? currentSuites[0].id : 0);
-  renderSuiteRows(target);
+  renderSuiteRows(preferredSuite());
+  applyDeepLink();
+}
+
+// Issue #1169: pick the suite a deep link should land on, falling back to the
+// previously selected suite, then to the first suite.
+function preferredSuite() {
+  if (deepLevel === 'testsuite' && deepId > 0 && suiteExists(deepId)) {
+    return deepId;
+  }
+  if (deepLevel === 'testcase' && deepId > 0) {
+    var it = currentItems.filter(function (x) { return x.testcase_id === deepId; })[0];
+    if (it) { return it.tsuite_id; }
+  }
+  if (selSuiteId && suiteExists(selSuiteId)) { return selSuiteId; }
+  return currentSuites.length ? currentSuites[0].id : 0;
+}
+
+function showDeepNotice(key, warn) {
+  showDeepNoticeRaw(TLi18n.t(key), warn);
+}
+
+function showDeepNoticeRaw(text, warn) {
+  var $n = $('#deepNotice');
+  if (!text) { $n.hide().text(''); return; }
+  $n.text(text).toggleClass('warn', !!warn).show();
+}
+
+// Issue #1169: focus/scroll the deep-linked row (level=testcase) or announce
+// the pre-selected suite (level=testsuite), mirroring legacy ST()/STS().
+function applyDeepLink() {
+  $('#tcRows tr').removeClass('row-focus');
+  if (deepLevel === 'testcase' && deepId > 0) {
+    var it = currentItems.filter(function (x) { return x.testcase_id === deepId; })[0];
+    if (!it) {
+      showDeepNotice('uptc.deepLinkNotLinked', true);
+      return;
+    }
+    var $row = $('#tcRows tr[data-tcid="' + deepId + '"]');
+    if ($row.length) {
+      $row.addClass('row-focus');
+      if ($row[0].scrollIntoView) {
+        $row[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+      }
+    }
+    var msg = fmt('uptc.deepLinkTestCase', { id: it.fullExternalId });
+    if (deepVersionId > 0) {
+      var verNo = it.linked_version;
+      if (deepVersionId !== it.linked_tcversion_id) {
+        var tgt = it.targets.filter(function (t) { return t.id === deepVersionId; })[0];
+        if (tgt) { verNo = tgt.version; }
+      }
+      msg += ' \u00b7 ' + fmt('uptc.deepLinkVersion', { v: verNo });
+    }
+    showDeepNoticeRaw(msg, false);
+  } else if (deepLevel === 'testsuite' && deepId > 0) {
+    var s = currentSuites.filter(function (x) { return x.id === deepId; })[0];
+    if (s) {
+      showDeepNoticeRaw(fmt('uptc.deepLinkTestSuite', { name: s.name }), false);
+    } else {
+      showDeepNotice('uptc.deepLinkSuiteEmpty', true);
+    }
+  }
 }
 
 function suiteExists(sid) {
@@ -566,7 +685,7 @@ function renderSuiteRows(suiteId) {
         + '<i class="fa fa-code-compare"></i></a>';
     }
 
-    $tb.append('<tr>'
+    $tb.append('<tr data-tcid="' + it.testcase_id + '">'
       + '<td class="c">' + chk + '</td>'
       + '<td><span class="tclinks">'
       +   '<a href="/gui/templates/testcases/tcView.html?tcase_id=' + it.testcase_id

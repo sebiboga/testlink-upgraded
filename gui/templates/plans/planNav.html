@@ -135,8 +135,8 @@ $(function(){
     boot();
   });
   $('#btnReload').on('click', function(){ selId = 0; boot(); });
-  $('#tplanSel').on('change', function(){ selId = 0; boot(parseInt(this.value, 10)); });
-  $('#groupBySel').on('change', function(){ selId = 0; loadTree(); });
+  $('#tplanSel').on('change', function(){ selId = 0; refreshActions(); boot(parseInt(this.value, 10)); });
+  $('#groupBySel').on('change', function(){ selId = 0; refreshActions(); loadTree(); });
   $('#navTree').on('click','li[data-id]',function(){ selectNode(parseInt(this.getAttribute('data-id'),10)); });
 });
 
@@ -190,7 +190,12 @@ function refreshActions(){
   ];
   defs.forEach(function(d){
     var a = INIT.actions[d[3]];
-    var href = a ? a.url + '?' + esc(a.params) : '#';
+    // Issue #1169: carry the selected suite as a navigator deep link
+    // (legacy STS(): ?level=testsuite&id=<suite>) into the planning tools.
+    var extra = (a && d[3] === 'updateTC' && selId > 0 &&
+                 $('#groupBySel').val() === 'test_suite')
+      ? '&level=testsuite&id=' + selId : '';
+    var href = a ? a.url + '?' + esc(a.params) + extra : '#';
     $c.append(
       '<div class="card-act'+(a?'':' locked')+'">'+
         '<div class="ic"><i class="'+d[2]+'"></i></div>'+
@@ -246,6 +251,7 @@ function renderTree(){
         '<span class="badge-qty"><span class="lnk">'+item.deep_linked_qty+'</span>/'+item.deep_total_qty+'</span></li>');
     }
   });
+  refreshActions(); // Issue #1169: reset/refresh node-scoped action links
 }
 
 function selectNode(id){
@@ -264,6 +270,7 @@ function selectNode(id){
     renderDetail({name:suite.name, type:'suite', lnk:suite.deep_linked_qty, tot:suite.deep_total_qty,
                   direct:suite.deep_total_qty - (suite.requirements?0:0)});
   }
+  refreshActions(); // Issue #1169: action deep link follows the selection
 }
 
 function renderDetail(d){

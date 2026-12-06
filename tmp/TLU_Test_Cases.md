@@ -51258,3 +51258,24 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2160-12 | Syntax gates | PHP lint OK | `php -l api/durationdistribution/index.php` OK; `php -l` on wired files OK | PASS |
 
 **Result:** PASS (12/12). New read-only plan report buckets recorded execution durations (untimed/<1/1–5/5–15/15–30/30–60/>60) with coverage, avg/median/p90/p95/max, per-tester breakdown, per-bucket detail modal and guarded CSV; wired into Reports/ASIDE/`api/resultsnav`/`common.php`, `dud.*` keys × 10 bundles and `$TLS_link_report_duration_distribution` × 19 locales.
+
+## Task — Issue #1169: Update Linked TC Versions navigator deep-link levels
+
+**Suite:** Test Plan > Update Linked Test Case Versions / BFF `api/plans/index.php`, screen `gui/templates/plans/planUpdateTC.html`, navigator `gui/templates/plans/planNav.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_1169.php` creates project `DL1169` (id 1), plan `Deep Link Plan` (id 2), suite `Suite Alpha` (id 3) with `AlphaOne` (tc 5, linked v1=6, newer active v2=8) + `AlphaTwo` (tc 9, linked v1=10), suite `Suite Beta` (id 4) with `BetaOne` (tc 12, linked v1=13, newer active v2=15); all v1 linked.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 1169-01 | Open `planUpdateTC.html?tproject_id=1&tplan_id=2&level=testsuite&id=4` | Suite Beta pre-selected, only BetaOne row | selected `Suite Beta`, row tc 12 (`DL-3`), notice `Showing test suite: Suite Beta` | PASS |
+| 1169-02 | Open `...?level=testcase&id=5&version_id=6` | single-TC spec view: only AlphaOne, focused, version notice | one row tc 5 (`DL-1`), `row-focus` applied, notice `Focused test case DL-1 · version 1`, linked count 1 | PASS |
+| 1169-03 | Open `...?level=testcase&id=99999&version_id=6` | localized not-linked state, no work area | state + warning notice `The test case referenced by this link is not linked to this test plan.`, work area hidden | PASS |
+| 1169-04 | Open `...?tproject_id=1&level=testplan&id=2` | whole-plan bulk view of plan 2 | plan picker `2`, 2 suites, 2 Alpha rows, no deep notice | PASS |
+| 1169-05 | Open with navigator aliases `...?testproject_id=1&testplan_id=2` | plan 2 opens (not empty picker) | plan `2`, suite `Suite Alpha`, 2 suites, 2 rows | PASS |
+| 1169-06 | `planNav.html?testproject_id=1&testplan_id=2`, select `Suite Beta`, inspect Update action href | href carries `level=testsuite&id=4` | href `/gui/templates/plans/planUpdateTC.html?testproject_id=1&testplan_id=2&level=testsuite&id=4`; follow it → Suite Beta selected | PASS |
+| 1169-07 | Whole-plan regression (no deep params) + suite switching | both suites, 3 linked cases, selected-update controls intact | 2 suites, Alpha rows 2 / Beta row 1, badges `2`+`1` and check/latest | PASS |
+| 1169-08 | i18n coverage + JSON validity; console; Event Viewer | gate PASS, no console errors, no new Error/Warning | `bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing; 10 bundles valid; no console error/warn; `events` empty | PASS |
+
+**Result:** PASS (8/8). Deep links `level=testcase|testsuite|testplan` + `id` + `version_id` (and `testproject_id`/`testplan_id` aliases) are honored; the Plan Navigator carries the selected suite into the tool; the BFF needed no change because `updTcRequestedTcSet()` already accepts a `testcases` restriction.
