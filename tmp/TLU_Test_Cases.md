@@ -51067,3 +51067,23 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
   - Negative/rights matrix: no `tproject_id` → 400 `no_testproject`; `tproject_id=9999` → 404 `tproject_not_found`; `chapter=nope` → 400 `bad_chapter`; wrong verb `DELETE` → 405 `wrong_method`; read-only `norights2122` init → 403 `no_right`; `intro` init after the change → 200.
   - Gates/events: `php -l api/strategychapter/index.php` OK; `python3 -m json.tool` OK for all 10 bundles; `bash ai/verify_i18n_coverage.sh` → 9/9 passed; `events` only `log_level 16` (AUDIT `STRATEGY_CHAPTER_SAVE`), zero Error/Warning.
 - Result: PASS
+
+## Issue #1970 — Test Plan Milestones view shim verification (planMilestonesView)
+
+- **Issue:** #1970
+- **Screen:** `lib/plan/planMilestonesView.php` (legacy shim) -> `gui/templates/plans/planMilestones.html` + `api/milestones/index.php`
+- **Date:** 2026-12-06
+
+| ID | Case | Steps | Expected | Result |
+|---|---|---|---|---|
+| 1970-01 | Legacy view redirects (authed) | GET `/lib/plan/planMilestonesView.php?tplan_id=2&tproject_id=1` as admin | 302 Location to `/gui/templates/plans/planMilestones.html?tplan_id=2&tproject_id=1` | PASS |
+| 1970-02 | Legacy view anon guard | GET same URL without session | 200 login redirect script to `login.php?note=expired&destination=...` (no modern content leak) | PASS |
+| 1970-03 | Modern screen loads | Open `gui/templates/plans/planMilestones.html?tplan_id=2&tproject_id=1` logged in | Page renders header "Test Plan Milestones", plan name DemoPlan, empty-state message, New Milestone button | PASS |
+| 1970-04 | BFF list (authed) | GET `/api/milestones/index.php/list?tplan_id=2&tproject_id=1` with session | 200 JSON `{status:"ok", rights:{canManage:true}, data.milestones:[]}` | PASS |
+| 1970-05 | BFF unauth | GET list without session | 401 `Not authenticated` | PASS |
+| 1970-06 | BFF CSRF guard | POST `/create` with JSON but no Origin/Referer | 403 missing/mismatched same-origin proof | PASS |
+| 1970-07 | BFF create/update/delete | POST create with Origin+Referer; PUT update; DELETE | 200 ok for each; milestone created/updated/deleted | PASS |
+| 1970-08 | i18n keys present | Check `ms.header`, `ms.createMilestone`, `footers.planMilestones` in all bundles | Keys present in all 10 locale bundles | PASS |
+| 1970-09 | ASIDE link modern | Inspect ASIDE/initUserEnv actions | Milestones links point to `gui/templates/plans/planMilestones.html` (no lib/plan/planMilestonesView.php) | PASS |
+
+**Notes:** DB was fresh; created minimal project/plan fixtures for verification. Existing implementation already present; this run verified shim/modern screen/BFF contract.
