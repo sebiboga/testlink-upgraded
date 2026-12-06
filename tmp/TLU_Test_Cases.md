@@ -51115,3 +51115,28 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 5 | Check Event Viewer / `events` table after test. | No new Error/Warning caused by the feature. | No new errors; only pre-existing rows (id 3 was earlier failed manual fixture attempt, unrelated). | PASS |
 
 **Result:** PASS (5/5). Compare link restored for updatable rows, matches legacy semantics, no regressions observed.
+
+## Regression — Issue #2121: Release Information chapter authored notes
+
+**Precondition:** logged in as admin; a test project exists (fixture id=1, prefix FP); `testproject_strategy_chapters` may be empty.
+
+**Steps (pre-fix reproduction):**
+1. Open `http://localhost:8082/gui/templates/strategy/release.html?tproject_id=1`.
+2. In console run `document.querySelectorAll('textarea').length` → observed **0**; no Save button.
+3. `fetch('/api/strategychapter/index.php?action=init&chapter=release&tproject_id=1',{credentials:'include'})` → observed **HTTP 400** `bad_chapter` "Unknown strategy chapter".
+
+**Expected post-fix behavior:**
+1. The chapter shows a project-scoped "Release information notes" textarea + Save button, enabled for a user with `mgt_modify_tc`.
+2. Saving persists the text per (test project, chapter) with author + timestamp, shows "Notes saved.", and survives a reload.
+3. `GET /api/strategyreport/index.php?action=init&tproject_id=1` returns the release text under `chapters` so it is aggregated into the report/PDF.
+4. Sibling chapters still load; an unknown chapter still returns 400; Event Viewer shows no Error/Warning.
+
+**Actual result observed (2026-12-06):**
+- `textarea` count = 1, editor enabled, footer `Fixture Project (FP)`.
+- Typed `Release 2.0 go/no-go: …`, clicked Save → status `Notes saved.`, meta `Updated: 2026-12-06 05:04:33 by admin`.
+- DB row present: `(testproject_id=1, chapter_code=release, author_id=1, update_ts=2026-12-06 05:04:33)`.
+- Report API 200 and includes `{code:"release", text:"…", author:"admin"}`.
+- Reload (ignoreCache) keeps the text; `chapter=risks` → 200; `chapter=notareal` → 400.
+- Event Viewer: only AUDIT `STRATEGY_CHAPTER_SAVE`, no Error/Warning.
+
+**Result:** PASS (all checks). Screenshots: `/tmp/issue-2121-before.png` (no textarea), `docs/screenshots/issue-2121-release-notes.png` (editor + saved notes).
