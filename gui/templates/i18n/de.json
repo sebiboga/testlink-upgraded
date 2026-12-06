@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "Enge Terminplanung und begrenzte Ressourcen.",
   "ts.risksC2b": "Verspätete oder instabile Builds.",
   "ts.risksC2c": "Jedes Risiko hat einen Verantwortlichen und eine Minderungsmaßnahme.",
+  "ts.risksNotesHint": "Dokumentieren Sie die Risiken und Gegenmaßnahmen für dieses Testprojekt.",
+  "ts.risksNotesLabel": "Notizen zu Risiken und Gegenmaßnahmen",
   "ts.risksHeader": "Risiken & Minderung",
   "ts.risksHeaderSub": "Bedrohungen für den Testaufwand und deren Minderung",
   "ts.rolesC1Title": "QA-Rollen",

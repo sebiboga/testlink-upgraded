@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "Calendar strâns și resurse limitate.",
   "ts.risksC2b": "Build-uri întârziate sau instabile.",
   "ts.risksC2c": "Fiecare risc are un responsabil și o acțiune de atenuare.",
+  "ts.risksNotesHint": "Consemnați riscurile și măsurile de atenuare aplicabile acestui proiect de test.",
+  "ts.risksNotesLabel": "Note privind riscurile și atenuarea",
   "ts.risksHeader": "Riscuri și Atenuare",
   "ts.risksHeaderSub": "amenințări la adresa testării și atenuarea lor",
   "ts.rolesC1Title": "Roluri QA",

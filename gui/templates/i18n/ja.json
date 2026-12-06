@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "タイトなスケジュールと限られたリソース。",
   "ts.risksC2b": "遅延または不安定なビルド。",
   "ts.risksC2c": "各リスクには所有者と緩和策があります。",
+  "ts.risksNotesHint": "このテストプロジェクトに適用されるリスクと軽減策を記録します。",
+  "ts.risksNotesLabel": "リスクと軽減策のメモ",
   "ts.risksHeader": "リスク & ミティゲーション",
   "ts.risksHeaderSub": "テスト活動への脅威とその緩和",
   "ts.rolesC1Title": "QAロール",

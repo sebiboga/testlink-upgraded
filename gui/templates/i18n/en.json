@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "Tight schedule and limited resources.",
   "ts.risksC2b": "Late or unstable builds.",
   "ts.risksC2c": "Each risk has an owner and mitigation action.",
+  "ts.risksNotesHint": "Record the risks and mitigations that apply to this test project.",
+  "ts.risksNotesLabel": "Risks & mitigation notes",
   "ts.risksHeader": "Risks & Mitigation",
   "ts.risksHeaderSub": "threats to the testing effort and their mitigation",
   "ts.rolesC1Title": "QA roles",

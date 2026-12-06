@@ -9680,6 +9680,8 @@
   "ts.risksC2a": "Tempistiche serrate e risorse limitate.",
   "ts.risksC2b": "Build in ritardo o instabili.",
   "ts.risksC2c": "Ogni rischio ha un responsabile e un'azione di mitigazione.",
+  "ts.risksNotesHint": "Registra i rischi e le mitigazioni applicabili a questo progetto di test.",
+  "ts.risksNotesLabel": "Note su rischi e mitigazione",
   "ts.risksHeader": "Rischi e Mitigazione",
   "ts.risksHeaderSub": "minacce all'effort di test e loro mitigazione",
   "ts.rolesC1Title": "Ruoli QA",

@@ -60,3 +60,6 @@ ts.bugStructureNotesTitle
 ts.bugStructureNotesHint
 ts.bugStructureNotesLabel
 ts.bugStructureNotesSave
+
+ts.risksNotesHint
+ts.risksNotesLabel
