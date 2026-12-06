@@ -51233,3 +51233,28 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2120-11 | Syntax gates | JS + PHP syntax OK | `php -l api/strategychapter/index.php` OK; `python3 -m json.tool` OK × 10 | PASS |
 
 **Result:** PASS (11/11). Chapter 17 now has a rights-aware, project-scoped authored text area persisted in `testproject_strategy_chapters`, aggregated into report panel 11 / Markdown-HTML / PDF, with i18n in all ten bundles and no new Event Viewer errors.
+
+## Regression — Issue #2160: Test Plan Execution Duration Distribution
+
+**Suite:** Reports > Test Plan Execution Duration Distribution / BFF `api/durationdistribution/index.php`, screen `gui/templates/results/durationDistribution.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin` (role 8).
+- Fixture `php tmp/fixtures_2160.php` creates project `DUD2160` (id 1), plan `DUD Plan` (id 2), 6 assigned cases, 2 builds, 2 platforms and 23 executions (18 timed across all buckets + 5 untimed) by testers `dudt1`/`dudt2`.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2160-01 | `GET api/durationdistribution/index.php?action=init&tplan_id=2&tproject_id=1` | 200, filters list 2 builds + 2 platforms | 200 `ok`, builds=2, platforms=2 | PASS |
+| 2160-02 | `GET ...?action=report&tplan_id=2&tproject_id=1` | 23 executions, 18 timed, 5 untimed, 7 buckets, verdict `extreme` | executions=23, timed=18, untimed=5, p90=90, buckets all 7 keys, verdict extreme | PASS |
+| 2160-03 | `report&build_id=2` then `report&status=f` | scoped counts | build2: 12 exec/10 timed; failed: 5 exec/4 timed | PASS |
+| 2160-04 | `GET ...?action=detail&bucket=m5_15` | 3 executions with tcase/build/platform/tester/status/duration | `ok`, 3 rows | PASS |
+| 2160-05 | `GET ...?action=csv&tplan_id=2&tproject_id=1` | UTF-8 BOM, `;`-separated, localized headers, 7 bucket rows | BOM + `Bucket;Executions;Share (%)...`, untimed + 6 rows | PASS |
+| 2160-06 | Error contract: bad plan / project mismatch / bad action / bad status | 404 / 404 / 400 / 400 | 404 `not_found`; 404 mismatch; 400; 400 | PASS |
+| 2160-07 | Unauthenticated report; PUT same-origin | 401 / 405 | 401 + `Allow: GET, HEAD` 405 | PASS |
+| 2160-08 | Browser `durationDistribution.html?tplan_id=2&tproject_id=1` | KPI cards, verdict banner, 7 bucket rows, tester DataTable (2 rows), no raw keys | 12 KPIs populated, banner `Long tail...90 minutes`, 7 rows, headers `Executions/Timed/Total/...` | PASS |
+| 2160-09 | Click `5 – 15 min` details; Apply build2+Linux+Failed; switch locale to Română | modal lists 3 executions; filter narrows to 2/`normal`; RO labels | modal 3 rows; filter 2 exec, normal banner; `Necronometrat/Sub 1 min/...`, `Execuții/Cronometrate/Medie/Maxim` | PASS |
+| 2160-10 | i18n coverage + JSON validity | gate PASS, 10 bundles valid | `bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing; `python3 -m json.tool` OK × 10 | PASS |
+| 2160-11 | Browser console + Event Viewer | no errors/warnings | no console error/warn; `events` only `log_level=16` AUDIT rows | PASS |
+| 2160-12 | Syntax gates | PHP lint OK | `php -l api/durationdistribution/index.php` OK; `php -l` on wired files OK | PASS |
+
+**Result:** PASS (12/12). New read-only plan report buckets recorded execution durations (untimed/<1/1–5/5–15/15–30/30–60/>60) with coverage, avg/median/p90/p95/max, per-tester breakdown, per-bucket detail modal and guarded CSV; wired into Reports/ASIDE/`api/resultsnav`/`common.php`, `dud.*` keys × 10 bundles and `$TLS_link_report_duration_distribution` × 19 locales.
