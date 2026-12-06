@@ -15276,5 +15276,6 @@
   "dud.badRequestBody": "Cererea nu a putut fi procesată (stare {status}).",
   "dud.serverErrorTitle": "Eroare neașteptată",
   "dud.serverErrorBody": "Raportul nu a putut fi încărcat. Vă rugăm să încercați din nou.",
-  "footers.durationDistribution": "TestLink 2.0.1 - Distribuția duratei de execuție a planului de test"
+  "footers.durationDistribution": "TestLink 2.0.1 - Distribuția duratei de execuție a planului de test",
+  "dud.colExecutions": "Execuții"
 }

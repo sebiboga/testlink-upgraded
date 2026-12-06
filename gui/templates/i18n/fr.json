@@ -15276,5 +15276,6 @@
   "dud.badRequestBody": "The request could not be processed (status {status}).",
   "dud.serverErrorTitle": "Unexpected error",
   "dud.serverErrorBody": "The report could not be loaded. Please try again.",
-  "footers.durationDistribution": "TestLink 2.0.1 - Test Plan Execution Duration Distribution"
+  "footers.durationDistribution": "TestLink 2.0.1 - Test Plan Execution Duration Distribution",
+  "dud.colExecutions": "Executions"
 }
