@@ -51140,3 +51140,29 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 - Event Viewer: only AUDIT `STRATEGY_CHAPTER_SAVE`, no Error/Warning.
 
 **Result:** PASS (all checks). Screenshots: `/tmp/issue-2121-before.png` (no textarea), `docs/screenshots/issue-2121-release-notes.png` (editor + saved notes).
+
+## Modernize — Issue #2159: Test Plan Execution Result Transition Matrix (`resultTransitions`)
+
+**Suite:** Results — Execution Result Transitions (net-new report) / BFF `api/resulttransitions/index.php`, screen `gui/templates/results/resultTransitions.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `tmp/fixtures_2159.php` creates project `RTX2159` (prefix `RTX`), plan `RTX Plan`, suite `RTX Suite`, platforms `RTX-Chrome`/`RTX-Firefox`, builds `RTX-Build-1`/`RTX-Build-2`, 7 assigned versions and 25 executions. Read-only user `rtxnorights` (role_id 3, password `norights`) for the rights-negative check.
+- Fixture data outcomes: RTX-1 stable, RTX-2 recovering, RTX-3 churning, RTX-4 regressed, RTX-5 watch (blocked→passed), RTX-6 no data, RTX-7 regressed (platform divergence).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2159-01 | `GET api/resulttransitions/index.php?action=init&tplan_id=26` | 200 with plan/project context and build/platform filters | `RTX Plan` / `RTX2159`, builds 1–2, platforms Chrome/Firefox | PASS |
+| 2159-02 | `GET ...&action=report&tplan_id=26` | Full transition aggregate | assigned 7, analyzed 6, executions 25, transitions 18, flips 10, pass→fail 6, fail→pass 3, flip rate 55.6%, plan verdict `at_risk` | PASS |
+| 2159-03 | Verdict classification per version | RTX-1 stable, RTX-2 recovering, RTX-3 churning, RTX-4 regressed, RTX-5 watch, RTX-6 no_data, RTX-7 regressed | Exactly those verdicts | PASS |
+| 2159-04 | Matrix rows/columns `passed/failed/blocked` with totals | Sum of cells = transitions (18) | passed 8/6/0=14, failed 3/0/0=3, blocked 1/0/0=1, grand total 18 | PASS |
+| 2159-05 | Build/platform/verdict filters | Recompute scoped KPIs/matrix/table | `build_id=3` → 9 transitions, verdict watch; `platform_id=4` → 4 transitions; `verdict=churning` → 1 row (RTX-3), assigned 1, at_risk | PASS |
+| 2159-06 | Detail modal (click RTX-3) | Chronological transitions + execution evidence | 5 transitions (p→f→p→f→p→f) with build/platform/timestamp/notes, 6 evidence runs | PASS |
+| 2159-07 | CSV export `action=csv` | UTF-8 BOM, `;`-separated, 20 columns, matrix cells present | Header + RTX-3 row with passed_to_failed=3, failed_to_passed=2 | PASS |
+| 2159-08 | Rights negative (`rtxnorights`) | `no_right` state card in browser, API 403 | Screen shows `No permission` / `You need the report right on this test project.` / `Code: no_right`; AUDIT event logged | PASS |
+| 2159-09 | Error paths | 400 missing/invalid params, 404 unknown plan, 404 project mismatch, 405 non-GET, 401 unauthenticated | `invalid_request`, `tplan_not_found`, `project_mismatch`, `405` (same-origin POST), `not_authenticated` | PASS |
+| 2159-10 | i18n runtime (Romanian) | All labels localized, matrix/case/verdict/status text translated | `Matricea tranzițiilor rezultatelor`, `Tranziții`, `Trecut/Eșuat/Blocat`, `Instabil`, `Generat la` | PASS |
+| 2159-11 | i18n coverage gate | `bash ai/verify_i18n_coverage.sh` | 9/9 bundles pass, 0 missing (15164 keys/bundle) | PASS |
+| 2159-12 | Event Viewer after run | No Error/Warning | Only `log_level 16` AUDIT rows (login + intentional no_right) | PASS |
+
+**Result:** PASS (12/12). Screen renders the transition matrix, KPIs and verdicts; filters, detail modal and CSV work; rights/error/i18n paths verified.
