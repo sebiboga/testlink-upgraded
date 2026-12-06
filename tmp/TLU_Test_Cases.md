@@ -51279,3 +51279,25 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 1169-08 | i18n coverage + JSON validity; console; Event Viewer | gate PASS, no console errors, no new Error/Warning | `bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing; 10 bundles valid; no console error/warn; `events` empty | PASS |
 
 **Result:** PASS (8/8). Deep links `level=testcase|testsuite|testplan` + `id` + `version_id` (and `testproject_id`/`testplan_id` aliases) are honored; the Plan Navigator carries the selected suite into the tool; the BFF needed no change because `updTcRequestedTcSet()` already accepts a `testcases` restriction.
+
+## Regression — Issue #2119: Change & Configuration Management authored text area
+
+**Suite:** Test Strategy > chapter 16 Change & Configuration Management / BFF `api/strategychapter/index.php`, screen `gui/templates/strategy/changeConfig.html`, report panel `gui/templates/results/strategyReport.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin` (role 8). The fresh import has no test projects, so create fixture project id `1`, prefix `I2119`, name `Issue 2119 Project` (nodes_hierarchy type 1 + testprojects row; admin `default_testproject_id=1`), plus a read-only `viewer` user (role 7 `tester`, `user_testproject_roles` → project 1) whose password hash equals admin's.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2119-01 | PRE-FIX: `GET api/strategychapter/index.php?action=init&chapter=changeConfig&tproject_id=1` | 400 `bad_chapter` | 400 `{"code":"bad_chapter"}`; `grep -c '<textarea' gui/templates/strategy/changeConfig.html` = 0 | PASS (reproduced) |
+| 2119-02 | POST-FIX: same init as admin | 200, `can_modify=true`, empty chapter | 200, chapter `{code:changeConfig,text:""}`, `can_modify:true` | PASS |
+| 2119-03 | POST save `{"chapter":"changeConfig","tproject_id":1,"text":"Schimbări controlate — build v2.0 ✓\nLinia 2"}` | 200, then init returns identical UTF-8 text + author admin + update_ts | 200 `ok`; re-init text/author/update_ts round-trip intact | PASS |
+| 2119-04 | `GET strategyreport/index.php?action=init&tproject_id=1` | `chapters[0].code=changeConfig` with text | `chapters:[{code:"changeConfig",text:"Schimbări...",author:"admin",updated:"..."}]` | PASS |
+| 2119-05 | Control: `init&chapter=bogus&tproject_id=1` | 400 `bad_chapter` | 400 `bad_chapter` (unchanged) | PASS |
+| 2119-06 | Read-only user (`viewer`, role tester) init / save | init 200 `can_modify=false`; save 403 `no_right` | 200 `can_modify:false`; save 403 `no_right` | PASS |
+| 2119-07 | Browser admin `changeConfig.html?tproject_id=1` | textarea + Save + author/timestamp; saved text preloaded | editor rendered, value `Schimbări controlate — build v2.0 ✓`, meta `Updated: ... by admin` | PASS |
+| 2119-08 | Edit textarea, click Save, reload | `Notes saved.` shown and persists through reload | status `Notes saved.`; after reload text `Browser save — config items v2.0 ✓`, meta updated | PASS |
+| 2119-09 | i18n coverage + JSON validity | gate PASS, 10 bundles valid, no raw keys | `bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing; `python3 -m json.tool` OK × 10; en/ro labels localized | PASS |
+| 2119-10 | `php -l`, browser console, Event Viewer | no syntax/console error, no new Error/Warning | `php -l api/strategychapter/index.php` OK; no console error/warn; `events` empty | PASS |
+
+**Result:** PASS (10/10). Chapter 16 stores one authored text per test project through the shared `strategychapter` BFF, is labelled in report panel 11 as `Change & Configuration Management`, and honours read-only/rights/error contracts; static reference cards kept.
