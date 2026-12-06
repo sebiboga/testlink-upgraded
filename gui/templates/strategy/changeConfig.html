@@ -21,6 +21,20 @@ body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding:
 .col ul { margin: 0; padding-left: 18px; font-size: 13px; color: #555; }
 .col li { margin-bottom: 8px; }
 .footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; margin-top: 16px; }
+.editor { margin: 0 24px 18px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; border-top: 4px solid #4ECDC4; }
+.editor-title { font-size: 15px; font-weight: 700; color: #22242a; margin-bottom: 6px; }
+.editor-hint { font-size: 12px; color: #777; margin-bottom: 14px; }
+.editor label { display: block; font-size: 12px; font-weight: 600; color: #555; margin-bottom: 5px; }
+.editor textarea { width: 100%; min-height: 130px; border: 1px solid #ddd; border-radius: 4px; padding: 9px 11px; font-size: 13px; font-family: inherit; resize: vertical; }
+.editor textarea:disabled { background: #f4f4f4; color: #888; }
+.editor-meta { color: #888; font-size: 11px; margin-top: 5px; min-height: 15px; }
+.editor-actions { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
+.save-btn { background: #4ECDC4; color: #fff; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.save-btn:hover { background: #3dbdb5; }
+.save-btn:disabled { background: #b9dcd9; cursor: not-allowed; }
+#changeConfigStatus { font-size: 12px; }
+#changeConfigStatus.ok { color: #2d8e88; }
+#changeConfigStatus.err { color: #e05c5c; }
 </style>
 </head>
 <body>
@@ -56,15 +70,95 @@ body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding:
   </div>
 </div>
 
+<div class="editor">
+  <div class="editor-title"><i class="fas fa-pen-to-square" style="margin-right:8px;"></i><span data-i18n="ts.relAuthoredTitle">Project-specific notes</span></div>
+  <div class="editor-hint" data-i18n="ts.changeConfigNotesHint">Record how changes and configuration items are controlled in this test project.</div>
+  <label for="changeConfigText" data-i18n="ts.changeConfigNotesLabel">Change &amp; configuration management notes</label>
+  <textarea id="changeConfigText" maxlength="20000"></textarea>
+  <div class="editor-meta" id="changeConfigMeta"></div>
+  <div class="editor-actions">
+    <button class="save-btn" id="btnSave" onclick="saveNotes()" data-i18n="ts.relSave">Save notes</button>
+    <span id="changeConfigStatus" role="status"></span>
+  </div>
+</div>
+
 <div class="footer"><span data-i18n="ts.cfgHeader">Change & Configuration Management</span> - <span data-i18n="ts.header">Test Strategy</span></div>
 
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
 <script src="/gui/templates/i18n/i18n.js"></script>
 <script>
+var CHAPTER_API = '/api/strategychapter/index.php';
+var CHAPTER_CODE = 'changeConfig';
+var tprojectId = 0;
+var canModify = false;
+
+function changeConfigMessage(key, kind) {
+  $('#changeConfigStatus').removeClass('ok err').addClass(kind || '')
+    .text(key ? TLi18n.t(key) : '');
+}
+
+function loadNotes(keepStatus) {
+  var url = CHAPTER_API + '?action=init&chapter=' + CHAPTER_CODE +
+    (tprojectId > 0 ? '&tproject_id=' + encodeURIComponent(tprojectId) : '');
+  $.getJSON(url, function(r) {
+    canModify = !!r.context.can_modify;
+    tprojectId = r.context.tproject_id;
+    $('#footerInfo').text(r.context.tproject_name + ' (' + r.context.tproject_prefix + ')');
+    var ch = r.chapter || {};
+    $('#changeConfigText').val(ch.text || '').prop('disabled', !canModify);
+    $('#btnSave').prop('disabled', !canModify);
+    var meta = ch.update_ts
+      ? TLi18n.t('ts.relUpdated') + ': ' + ch.update_ts + ' ' +
+        TLi18n.t('ts.relBy') + ' ' + (ch.author || '')
+      : TLi18n.t('ts.relEmpty');
+    $('#changeConfigMeta').text(meta);
+    $('.back a').attr('href', '/gui/templates/strategy/testStrategy.html' +
+      (tprojectId > 0 ? '?tproject_id=' + encodeURIComponent(tprojectId) : ''));
+    if (!keepStatus) { changeConfigMessage('', ''); }
+  }).fail(function(xhr) {
+    if (xhr.status === 401) { window.location.href = '/login.php?note=expired'; return; }
+    if (xhr.status === 403) {
+      changeConfigMessage('ts.relNoRight', 'err');
+      $('#changeConfigMeta').text(TLi18n.t('ts.relNoRightBody'));
+    } else if (xhr.status === 400) {
+      changeConfigMessage('ts.relNoProject', 'err');
+    } else {
+      changeConfigMessage('ts.relLoadError', 'err');
+    }
+    $('#changeConfigText').prop('disabled', true);
+    $('#btnSave').prop('disabled', true);
+  });
+}
+
+function saveNotes() {
+  if (!canModify) { return; }
+  var payload = {chapter: CHAPTER_CODE, text: $('#changeConfigText').val()};
+  if (tprojectId > 0) { payload.tproject_id = tprojectId; }
+  $('#btnSave').prop('disabled', true);
+  $.ajax({
+    url: CHAPTER_API + '?action=save', type: 'POST', contentType: 'application/json',
+    data: JSON.stringify(payload)
+  }).done(function() {
+    changeConfigMessage('ts.relSaved', 'ok');
+    loadNotes(true);
+  }).fail(function(xhr) {
+    if (xhr.status === 401) { window.location.href = '/login.php?note=expired'; return; }
+    if (xhr.status === 403) {
+      changeConfigMessage('ts.relNoRight', 'err');
+      $('#changeConfigMeta').text(TLi18n.t('ts.relNoRightBody'));
+    } else {
+      changeConfigMessage('ts.relSaveError', 'err');
+    }
+  }).always(function() { $('#btnSave').prop('disabled', !canModify); });
+}
+
 $(function() {
+  var p = new URLSearchParams(window.location.search);
+  tprojectId = parseInt(p.get('tproject_id') || p.get('tprojectId') || 0, 10);
   TLi18n.load(function() {
     TLi18n.apply();
     TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadNotes();
   });
 });
 </script>

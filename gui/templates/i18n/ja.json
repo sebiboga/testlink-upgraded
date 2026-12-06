@@ -9406,6 +9406,8 @@
   "ts.cfgC2c": "ステージングに昇格するリリースブランチ。",
   "ts.cfgHeader": "変更 & 構成管理",
   "ts.cfgHeaderSub": "変更と構成アイテムの管理",
+  "ts.changeConfigNotesHint": "このテストプロジェクトで変更と構成項目がどのように管理されるかを記録します。",
+  "ts.changeConfigNotesLabel": "変更・構成管理のメモ",
   "ts.chapterAccessibility": "アクセシビリティテスト",
   "ts.accessNotesTitle": "プロジェクト固有のノート",
   "ts.accessNotesHint": "WCAG準拠、キーボード操作、スクリーンリーダー、コントラストをどのようにテストしているかを記録します。",

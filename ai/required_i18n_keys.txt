@@ -67,6 +67,9 @@ ts.risksNotesLabel
 ts.defectsNotesHint
 ts.defectsNotesLabel
 
+ts.changeConfigNotesHint
+ts.changeConfigNotesLabel
+
 ts.trainingNotesHint
 ts.trainingNotesLabel
 

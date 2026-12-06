@@ -9406,6 +9406,8 @@
   "ts.cfgC2c": "发布分支提升到预生产环境。",
   "ts.cfgHeader": "变更与配置管理",
   "ts.cfgHeaderSub": "变更和配置项的控制",
+  "ts.changeConfigNotesHint": "记录本测试项目中变更和配置项的控制方式。",
+  "ts.changeConfigNotesLabel": "变更与配置管理备注",
   "ts.chapterAccessibility": "无障碍测试",
   "ts.accessNotesTitle": "项目专用备注",
   "ts.accessNotesHint": "记录项目如何测试 WCAG 合规性、键盘导航、屏幕阅读器和对比度。",

@@ -9406,6 +9406,8 @@
   "ts.cfgC2c": "Release branches promoted to staging.",
   "ts.cfgHeader": "Change & Configuration Management",
   "ts.cfgHeaderSub": "control of changes and configuration items",
+  "ts.changeConfigNotesHint": "Record how changes and configuration items are controlled in this test project.",
+  "ts.changeConfigNotesLabel": "Change & configuration management notes",
   "ts.chapterAccessibility": "Accessibility Testing",
   "ts.accessNotesTitle": "Project-specific notes",
   "ts.accessNotesHint": "Record how your project tests WCAG conformance, keyboard navigation, screen readers and contrast.",

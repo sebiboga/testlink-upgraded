@@ -9406,6 +9406,8 @@
   "ts.cfgC2c": "Ramas de release promovidas a staging.",
   "ts.cfgHeader": "Gestión de Cambios y Configuración",
   "ts.cfgHeaderSub": "control de cambios y elementos de configuración",
+  "ts.changeConfigNotesHint": "Registra cómo se controlan los cambios y los elementos de configuración en este proyecto de prueba.",
+  "ts.changeConfigNotesLabel": "Notas de gestión de cambios y configuración",
   "ts.chapterAccessibility": "Pruebas de accesibilidad",
   "ts.accessNotesTitle": "Notas específicas del proyecto",
   "ts.accessNotesHint": "Registra cómo tu proyecto prueba la conformidad WCAG, la navegación con teclado, los lectores de pantalla y el contraste.",

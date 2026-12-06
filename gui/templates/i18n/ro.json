@@ -9406,6 +9406,8 @@
   "ts.cfgC2c": "Ramuri de release promovate în staging.",
   "ts.cfgHeader": "Gestionarea Modificărilor și a Configurațiilor",
   "ts.cfgHeaderSub": "controlul modificărilor și al elementelor de configurare",
+  "ts.changeConfigNotesHint": "Înregistrați modul în care modificările și elementele de configurare sunt controlate în acest proiect de test.",
+  "ts.changeConfigNotesLabel": "Note privind gestionarea modificărilor și configurației",
   "ts.chapterAccessibility": "Testare de Accesibilitate",
   "ts.accessNotesTitle": "Note specifice proiectului",
   "ts.accessNotesHint": "Înregistrează modul în care proiectul tău testează conformitatea WCAG, navigarea cu tastatura, cititoarele de ecran și contrastul.",
