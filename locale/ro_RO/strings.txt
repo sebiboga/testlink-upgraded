@@ -323,3 +323,4 @@ $TLS_link_report_tester_consistency = "Consistența rezultatelor testerilor"; //
 $TLS_link_report_never_passed = "Teste care nu au trecut niciodată"; // Teste alocate care nu au trecut niciodată (Refs #2156)
 $TLS_link_report_tester_throughput = "Tester Execution Throughput"; // Per-tester execution output over time (Refs #2158)
 $TLS_link_report_result_transitions = "Execution Result Transitions"; // Result transition matrix (Refs #2159)
+$TLS_link_report_duration_distribution = "Execution Duration Distribution"; // Duration distribution buckets (Refs #2160)

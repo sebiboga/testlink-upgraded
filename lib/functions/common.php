@@ -2854,6 +2854,12 @@ function getActions(&$gui,$baseURL) {
   $actions->resultTransitions =
     "/gui/templates/results/resultTransitions.html?{$ctx}";
 
+  // Refs #2160: Test Plan Execution Duration Distribution (net-new).
+  // How long the plan's executions actually take, bucketed by recorded
+  // execution minutes.
+  $actions->durationDistribution =
+    "/gui/templates/results/durationDistribution.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

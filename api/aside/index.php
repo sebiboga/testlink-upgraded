@@ -433,6 +433,11 @@ if ($tplan_id > 0) {
                 // result across consecutive executions of each version.
                 $hrefR = '/gui/templates/results/resultTransitions.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_duration_distribution') {
+                // Refs #2160: how long the plan's executions actually take,
+                // bucketed by recorded minutes.
+                $hrefR = '/gui/templates/results/durationDistribution.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).

@@ -1058,6 +1058,15 @@ $tlCfg->reports_list['result_transitions'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2160: Test Plan Execution Duration Distribution (net-new). How long
+// the plan's executions actually take, bucketed by recorded minutes.
+$tlCfg->reports_list['duration_distribution'] = array(
+	'title' => 'link_report_duration_distribution',
+	'url' => 'gui/templates/results/durationDistribution.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Add custom configuration
 clearstatcache();
 $f2inc = TL_ABS_PATH . 'cfg/custom_reports.cfg.php';
