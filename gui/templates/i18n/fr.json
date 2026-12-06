@@ -9732,6 +9732,8 @@
   "ts.trainingC2c": "Sessions de support et de gestion des incidents.",
   "ts.trainingHeader": "Plan de Formation",
   "ts.trainingHeaderSub": "formation nécessaire aux testeurs et utilisateurs",
+  "ts.trainingNotesHint": "Consignez la formation prévue pour les testeurs et les utilisateurs dans ce projet de test.",
+  "ts.trainingNotesLabel": "Notes du plan de formation",
   "ts.typesC1Title": "Types fonctionnels",
   "ts.typesC1a": "Tests de fonctionnalités face aux exigences métier.",
   "ts.typesC1b": "Tests de régression de la fonctionnalité existante.",

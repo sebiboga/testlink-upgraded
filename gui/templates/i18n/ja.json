@@ -9732,6 +9732,8 @@
   "ts.trainingC2c": "サポートおよびインシデント対応のセッション。",
   "ts.trainingHeader": "トレーニング計画",
   "ts.trainingHeaderSub": "テスターとユーザーに必要なトレーニング",
+  "ts.trainingNotesHint": "このテストプロジェクトでテスターとユーザー向けに計画されたトレーニングを記録します。",
+  "ts.trainingNotesLabel": "トレーニング計画のメモ",
   "ts.typesC1Title": "機能タイプ",
   "ts.typesC1a": "ビジネス要件に対する機能テスト。",
   "ts.typesC1b": "既存機能のリグレッションテスト。",

@@ -9732,6 +9732,8 @@
   "ts.trainingC2c": "支持和事件处理会议。",
   "ts.trainingHeader": "培训计划",
   "ts.trainingHeaderSub": "测试人员和用户所需的培训",
+  "ts.trainingNotesHint": "记录本测试项目中为测试人员和用户计划的培训。",
+  "ts.trainingNotesLabel": "培训计划备注",
   "ts.typesC1Title": "功能类型",
   "ts.typesC1a": "针对业务需求的功能测试。",
   "ts.typesC1b": "现有功能的回归测试。",

@@ -9732,6 +9732,8 @@
   "ts.trainingC2c": "Sitzungen zu Support und Incident-Management.",
   "ts.trainingHeader": "Schulungsplan",
   "ts.trainingHeaderSub": "für Tester und Benutzer erforderliche Schulungen",
+  "ts.trainingNotesHint": "Notieren Sie die für Tester und Benutzer geplante Schulung in diesem Testprojekt.",
+  "ts.trainingNotesLabel": "Notizen zum Schulungsplan",
   "ts.typesC1Title": "Funktionale Typen",
   "ts.typesC1a": "Feature-Tests gegen Geschäftsanforderungen.",
   "ts.typesC1b": "Regressionstests der bestehenden Funktionalität.",

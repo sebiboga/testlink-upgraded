@@ -9732,6 +9732,8 @@
   "ts.trainingC2c": "Sesiuni de suport și gestionare incidente.",
   "ts.trainingHeader": "Plan de Instruire",
   "ts.trainingHeaderSub": "instruirea necesară testerilor și utilizatorilor",
+  "ts.trainingNotesHint": "Înregistrați formarea planificată pentru testeri și utilizatori în acest proiect de test.",
+  "ts.trainingNotesLabel": "Note privind planul de formare",
   "ts.typesC1Title": "Tipuri funcționale",
   "ts.typesC1a": "Testare de funcționalitate față de cerințele de business.",
   "ts.typesC1b": "Testare de regresie a funcționalităților existente.",

@@ -9732,6 +9732,8 @@
   "ts.trainingC2c": "Support and incident-handling sessions.",
   "ts.trainingHeader": "Training Plan",
   "ts.trainingHeaderSub": "training needed for testers and users",
+  "ts.trainingNotesHint": "Record the training planned for testers and users in this test project.",
+  "ts.trainingNotesLabel": "Training plan notes",
   "ts.typesC1Title": "Functional types",
   "ts.typesC1a": "Feature testing against business requirements.",
   "ts.typesC1b": "Regression testing of existing functionality.",
