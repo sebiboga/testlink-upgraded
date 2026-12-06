@@ -51207,3 +51207,29 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2118-12 | Suite/lint gates | JS + PHP syntax OK | `php -l api/strategychapter/index.php` OK; `node --check` on extracted page script OK | PASS |
 
 **Result:** PASS (12/12). Chapter 15 now has a rights-aware, project-scoped authored text area persisted in `testproject_strategy_chapters`, aggregated into report panel 11 / Markdown-HTML / PDF, with i18n in all ten bundles and no new Event Viewer errors.
+
+## Regression — Issue #2120: authored Training Plan chapter text
+
+**Suite:** Test Strategy chapter 17 (Training Plan) / BFF `api/strategychapter/index.php`, screen `gui/templates/strategy/training.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin` (role 8).
+- Fixture `php tmp/fixtures_2120.php` creates project id **1** `TRN2120` (prefix `TRN`) through `testproject->create()`, avoiding a hand-written nodes_hierarchy insert.
+- Read-only user `viewer2120` (role 7 = tester, password `admin`, assigned to project 1 in `user_testproject_roles`).
+- Pre-fix evidence: `grep -c "<textarea>" gui/templates/strategy/training.html` = 0; `GET ...?action=init&chapter=training&tproject_id=1` = HTTP 400 `bad_chapter`.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2120-01 | `GET api/strategychapter/index.php?action=init&chapter=training&tproject_id=1` (admin) | 200, empty text, `can_modify:true` | 200 `{"status":"ok",...,"chapter":{"code":"training","text":"",...}}` (before fix: 400 `bad_chapter`) | PASS |
+| 2120-02 | Open `gui/templates/strategy/training.html?tproject_id=1` | Editor card with `Training plan notes` textarea + `Save notes`, static Tester/User training cards kept | DOM has textarea, hint, meta, enabled Save, back link `?tproject_id=1` | PASS |
+| 2120-03 | Edit text to `Browser UI save for #2120 — Tester onboarding + user acceptance walkthroughs.` and click `Save notes` | Saved, meta updates | Status `Notes saved.`; meta `Updated: 2026-12-06 14:19:12 by admin`; value persisted | PASS |
+| 2120-04 | `POST action=save` with multiline UTF-8 text (curl, same-origin headers) | 200, exact text persisted | 200 `{"status":"ok","chapter":"training","updated":"..."}`; DB row `testproject_strategy_chapters(1,'training',author_id=1)` holds `— Ünïcode ✓`/newlines verbatim | PASS |
+| 2120-05 | Reload after save | Returns exact text + author/timestamp | Text + newline + `— Ünïcode ✓`, `author:admin`, creation/update ts present | PASS |
+| 2120-06 | `GET api/strategyreport/index.php?action=init&tproject_id=1` / open `gui/templates/results/strategyReport.html?tproject_id=1` panel 11 | `chapters` includes the `training` row; localized title + authored body | `Training Plan · Last author: admin · Updated: 2026-12-06 14:19:12` + body rendered (raw `training` not shown) | PASS |
+| 2120-07 | Read-only user `viewer2120`: `GET init` then `POST save` | init 200 `can_modify:false`; save 403 `no_right` | init 200 with stored text + `can_modify:false`; save 403 `{"code":"no_right"}` | PASS |
+| 2120-08 | Error/regression paths | `chapter=bogus` → 400; unknown project → 404; sibling `chapter=defects` → 200 | 400 `bad_chapter`; 404 `tproject_not_found`; defects 200 | PASS |
+| 2120-09 | i18n coverage + JSON validity | gate PASS, all bundles valid | `bash ai/verify_i18n_coverage.sh` → 9/9, 0 missing (15169 keys); `python3 -m json.tool` OK × 10 | PASS |
+| 2120-10 | Event Viewer after run | No Error/Warning | `events` only `log_level=16` AUDIT rows (7 rows, 0 Error/Warning) | PASS |
+| 2120-11 | Syntax gates | JS + PHP syntax OK | `php -l api/strategychapter/index.php` OK; `python3 -m json.tool` OK × 10 | PASS |
+
+**Result:** PASS (11/11). Chapter 17 now has a rights-aware, project-scoped authored text area persisted in `testproject_strategy_chapters`, aggregated into report panel 11 / Markdown-HTML / PDF, with i18n in all ten bundles and no new Event Viewer errors.
