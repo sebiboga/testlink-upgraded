@@ -153,3 +153,20 @@ in the tree and opening the tool lands on that suite. No BFF change was needed:
 Browser suite "Task — Issue #1169" in `tmp/TLU_Test_Cases.md` (8/8 PASS):
 suite focus, single-TC focus with version label, unknown-TC state, plan-level
 alias, plan-navigator hand-off, whole-plan regression, and Event Viewer clean.
+
+## 9. Help / instructions (Issue #1170)
+Legacy `lib/plan/planUpdateTC.php:89` redirects a plain entry (no `level`
+parameter) to `staticPage.html?key=planUpdateTC`, the **Purpose / Get Started**
+guide from `locale/en_GB/texts.php:402-416` titled *"Update Test Cases in the
+Test Plan"*. The modern screen now exposes the same guide without leaving the
+grid: a **Help** button (`#btnHelp`, `fa-circle-question`) in the toolbar opens a
+Bootstrap-3 modal whose title/body are fetched from the existing
+`api/staticpage/index.php?action=show&key=planUpdateTC&locale=<current>`. The
+modal never navigates, so unsaved version selections survive, and the footer
+offers **Open full page** → `documentation/staticPage.html?key=planUpdateTC`.
+Three keys (`uptc.help`, `uptc.helpOpenFull`, `uptc.helpTooltip`) were added to
+all 10 locale bundles; no BFF change was needed (#1501 already ships the key).
+
+Browser suite "Task — Issue #1170" in `tmp/TLU_Test_Cases.md` (7/7 PASS):
+EN help modal (title/Purpose/Get Started), DE localized modal, full-page link,
+i18n gate 9/9, and clean console/Event Viewer.

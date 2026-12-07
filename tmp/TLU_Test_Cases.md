@@ -51328,3 +51328,24 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2161-13 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, 10 bundles valid, no syntax/console error, no new Error/Warning | `bash ai/verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK; no console error/warn; `events` only AUDIT denials | PASS |
 
 **Result:** PASS (13/13). Net-new read-only integrity audit over the plan's executions; reference, tester, status and timestamp anomalies are detected per platform-aware assignment, the summary covers the whole scanned scope while only flagged rows are returned, and the CSV/locale/denial paths behave as specified.
+
+## Task — Issue #1170: planUpdateTC help/instructions page (legacy staticPage key=planUpdateTC)
+
+**Suite:** Test Plan > Update Linked Test Case Versions / BFF `api/staticpage/index.php`, screen `gui/templates/plans/planUpdateTC.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_935.php` creates project `ASSIGN` (id 1) and plan `RPlan` (id 2).
+- Existing static-page BFF (`GET ?action=show&key=planUpdateTC`) from #1501.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 1170-01 | Browser `planUpdateTC.html?tproject_id=1&tplan_id=2&locale=en` | Help button in toolbar with localized tooltip | `button "Help" description="Show instructions for this screen"` | PASS |
+| 1170-02 | Click Help | Modal opens with legacy title/body, no navigation | `shown:true`, title `Update Test Cases in the Test Plan`, Purpose + Get Started present | PASS |
+| 1170-03 | Inspect footer link | Links to full `staticPage.html?key=planUpdateTC` | `href=/gui/templates/documentation/staticPage.html?key=planUpdateTC` | PASS |
+| 1170-04 | Browser `&locale=de`, click Help | German chrome and German help body | button `Hilfe`, tooltip `Anleitung für diesen Bildschirm anzeigen`, title `Verlinkte Testfälle aktualisieren`, body starts `Zweck`, footer `Ganze Seite öffnen` | PASS |
+| 1170-05 | BFF `GET api/staticpage/index.php?action=show&key=planUpdateTC&locale=en` | 200 `status:ok`, title + content_html | 200 with legacy title/Purpose/Get Started | PASS |
+| 1170-06 | i18n gate + JSON validity | 9/9 bundles, 0 missing, valid JSON | `bash ai/verify_i18n_coverage.sh` 9/9, 0 missing; `python3 -m json.tool` OK ×10 | PASS |
+| 1170-07 | `node --check` extracted script + browser console + Event Viewer | no syntax/console error, no new Error/Warning | `node --check` OK; 0 console messages; `events` only AUDIT (log_level 16) rows | PASS |
+
+**Result:** PASS (7/7). The modern screen now exposes the legacy `planUpdateTC` Purpose/Get-Started instructions through a non-navigating modal, localized in all 10 bundles, with a full-page fallback link.
