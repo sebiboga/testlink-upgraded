@@ -241,11 +241,6 @@ function statusCls(s) {
   return 'bad';
 }
 
-function verdictKey(v) {
-  var map = { clean: 'edq.verdictClean', watch: 'edq.verdictWatch', at_risk: 'edq.verdictAtRisk' };
-  return map[v] || 'edq.verdictAtRisk';
-}
-
 function query() {
   var p = new URLSearchParams();
   p.set('action', 'report');
@@ -435,7 +430,7 @@ function load() {
 
 function csvCell(v) {
   var s = String(v === null || v === undefined ? '' : v);
-  if (/^[=+\-@]/.test(s)) { s = "'" + s; }
+  if (/^\s*[=+\-@]/.test(s)) { s = "'" + s; }
   return '"' + s.replace(/"/g, '""') + '"';
 }
 

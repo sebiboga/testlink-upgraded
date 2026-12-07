@@ -117,10 +117,20 @@ if ($action !== 'init' && $action !== 'report') {
     edqFail(400, 'invalid_request', 'Unknown action');
 }
 
-$tplanId = edqPositiveInt($_GET['tplan_id'] ?? null);
-$assertedProjectId = edqPositiveInt($_GET['tproject_id'] ?? null);
-$buildId = edqPositiveInt($_GET['build_id'] ?? null);
-$platformId = edqPositiveInt($_GET['platform_id'] ?? null);
+$rawTplanId = $_GET['tplan_id'] ?? null;
+$rawAssertedProjectId = $_GET['tproject_id'] ?? null;
+$rawBuildId = $_GET['build_id'] ?? null;
+$rawPlatformId = $_GET['platform_id'] ?? null;
+foreach (array('tplan_id' => $rawTplanId, 'tproject_id' => $rawAssertedProjectId,
+               'build_id' => $rawBuildId, 'platform_id' => $rawPlatformId) as $param => $raw) {
+    if ($raw !== null && !preg_match('/^[0-9]+$/', trim((string)$raw))) {
+        edqFail(400, 'invalid_request', 'Invalid ' . $param);
+    }
+}
+$tplanId = edqPositiveInt($rawTplanId);
+$assertedProjectId = edqPositiveInt($rawAssertedProjectId);
+$buildId = edqPositiveInt($rawBuildId);
+$platformId = edqPositiveInt($rawPlatformId);
 
 if ($tplanId <= 0) {
     edqFail(400, 'invalid_request', 'Missing or invalid tplan_id');
@@ -245,12 +255,13 @@ if ($buildId > 0) {
     $scopeWhere .= " AND e.build_id = " . intval($buildId);
 }
 if ($platformId > 0) {
-    $scopeWhere .= " AND e.platform_id = " . intval($platformId);
+    $scopeWhere .= " AND (e.platform_id = 0 OR e.platform_id = " . intval($platformId) . ")";
 }
 
 $scanCap = 20000;
 $returnCap = 2000;
-$now = time();
+$nowRow = $db->get_recordset("SELECT UNIX_TIMESTAMP(NOW()) AS now_ts");
+$now = (is_array($nowRow) && isset($nowRow[0]['now_ts'])) ? intval($nowRow[0]['now_ts']) : time();
 $futureGrace = 300;
 
 $summary = array(
@@ -280,7 +291,7 @@ $rows = array();
 $truncated = false;
 
 $execRs = $db->get_recordset(
-    "SELECT e.id, e.tcversion_id, e.build_id, e.platform_id, e.user_id, e.status, " .
+    "SELECT e.id, e.tcversion_id, e.build_id, e.platform_id, e.tester_id AS user_id, e.status, " .
     "       e.execution_ts, e.execution_duration, " .
     "       tv.version, tv.tc_external_id, tn.name AS tcase_name " .
     "FROM {$tbl['executions']} e " .
@@ -331,9 +342,7 @@ if (is_array($execRs)) {
             $issues[] = 'invalid_status';
         }
         $tsValue = ($tsRaw !== '' ? strtotime($tsRaw) : false);
-        if ($tsValue === false) {
-            $issues[] = 'future_timestamp';
-        } elseif ($tsValue > $now + $futureGrace) {
+        if ($tsValue !== false && $tsValue > $now + $futureGrace) {
             $issues[] = 'future_timestamp';
         }
 
@@ -371,7 +380,6 @@ if (is_array($execRs)) {
                 'tester' => isset($userLoginById[$execUser]) ? $userLoginById[$execUser] : '',
                 'status' => $status,
                 'execution_ts' => $tsRaw,
-                'duration' => intval($r['execution_duration'] ?? 0),
                 'issues' => $issues,
                 'severity' => $severity,
             );
@@ -394,7 +402,7 @@ if ($summary['flagged_executions'] > 0) {
 }
 $summary['verdict'] = $verdict;
 $summary['scanned'] = min($scanned, $scanCap);
-$summary['truncated'] = $truncated;
+$summary['truncated'] = $truncated || (count($rows) >= $returnCap);
 
 edqOut(array(
     'status' => 'ok',
