@@ -51301,3 +51301,30 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2119-10 | `php -l`, browser console, Event Viewer | no syntax/console error, no new Error/Warning | `php -l api/strategychapter/index.php` OK; no console error/warn; `events` empty | PASS |
 
 **Result:** PASS (10/10). Chapter 16 stores one authored text per test project through the shared `strategychapter` BFF, is labelled in report panel 11 as `Change & Configuration Management`, and honours read-only/rights/error contracts; static reference cards kept.
+
+## Modernize — Issue #2161: Test Plan Execution Data Quality (`executionDataQuality`)
+
+**Suite:** Test Plan > Results > Execution Data Quality / BFF `api/executiondataquality/index.php`, screen `gui/templates/results/executionDataQuality.html`, wiring `cfg/reports.cfg.php`, `api/aside/index.php`, `api/resultsnav/index.php`, `lib/functions/common.php`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin` (role 8, `testplan_metrics`).
+- Fixture `php tmp/fixtures_2161.php` creates project `EDQ2161` (id 1), plan `EDQ Plan` (id 2), suite `EDQ Suite`, builds `EDQ-Build-1` (id 1), platforms `Chrome` (1) / `Firefox` (2), 4 cases with 3 linked to the plan, and 9 executions: 2 clean + orphan build + orphan platform + 2 unassigned versions + unknown tester + invalid status (`x`) + future timestamp.
+- No-rights user `edqnorights/norights` (role 3).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2161-01 | `GET ?action=init&tplan_id=2` as admin | 200 with context `EDQ Plan` / `EDQ2161`, builds `EDQ-Build-1`, platforms Chrome+Firefox | 200; context and both filter lists correct | PASS |
+| 2161-02 | `GET ?action=report&tplan_id=2` | 9 scanned / 2 clean / 7 flagged / 77.8% / 5 high / 2 medium / `at_risk`, 7 flagged rows | exact match; issues orphan build, orphan platform, 2 unassigned, unknown tester, invalid status, future timestamp | PASS |
+| 2161-03 | Browser `executionDataQuality.html?tplan_id=2&tproject_id=1` | verdict banner, 12 KPI cards, sortable table of 7 flagged rows | banner `7 of 9 executions (77.8%)...`, all 12 KPIs, 7 rows, DataTables sort/filter active | PASS |
+| 2161-04 | Apply build `EDQ-Build-1` | scope narrows to 8 scanned / 6 flagged, orphan builds 0 | 8 scanned, 6 flagged, 75%, orphan builds 0 | PASS |
+| 2161-05 | Apply build `EDQ-Build-1` + platform `Chrome` | 6 scanned / 2 clean / 4 flagged / 66.7% / 2 high / 2 medium | exact match | PASS |
+| 2161-06 | Export CSV (EN and RO) | UTF-8 BOM, `;` separator, localized headers/values, formula guard | EN/RO CSV captured; header `Execuție;Data;...`, localized status/severity, `=+-@` cells prefixed | PASS |
+| 2161-07 | Switch locale to Română | all labels localized, no raw `edq.*` key | `Calitatea datelor de execuție`, `Reîmprospătează`, `Versiuni neatribuite`, etc. | PASS |
+| 2161-08 | Anonymous `GET ?action=report&tplan_id=2` | 401 `not_authenticated` | 401 `not_authenticated` | PASS |
+| 2161-09 | No-rights user `edqnorights` | 403 `no_right`; UI shows localized Access denied card | 403 `no_right`; UI heading `Access denied` + `testplan_metrics` body | PASS |
+| 2161-10 | Unknown plan / foreign project | 404 `tplan_not_found` / `project_mismatch` | 404 both codes | PASS |
+| 2161-11 | Invalid/missing `tplan_id`, unknown action | 400 `invalid_request` | 400 `invalid_request` | PASS |
+| 2161-12 | `POST` with same-origin `Origin`; `POST` without | 405 with `Allow: GET, HEAD`; cross-origin 403 guard | 405 `method_not_allowed`; 403 same-origin guard | PASS |
+| 2161-13 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, 10 bundles valid, no syntax/console error, no new Error/Warning | `bash ai/verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK; no console error/warn; `events` only AUDIT denials | PASS |
+
+**Result:** PASS (13/13). Net-new read-only integrity audit over the plan's executions; reference, tester, status and timestamp anomalies are detected per platform-aware assignment, the summary covers the whole scanned scope while only flagged rows are returned, and the CSV/locale/denial paths behave as specified.
