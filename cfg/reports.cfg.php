@@ -588,6 +588,14 @@ $tlCfg->reports_list['failure_pareto'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2161: integrity audit of a plan execution history (net-new screen).
+$tlCfg->reports_list['execution_data_quality'] = array(
+	'title' => 'link_report_execution_data_quality',
+	'url' => 'gui/templates/results/executionDataQuality.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #1980: per-build execution status breakdown of the plan.
 $tlCfg->reports_list['results_by_build'] = array(
 	'title' => 'link_report_results_by_build',

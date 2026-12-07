@@ -2710,6 +2710,15 @@ function getActions(&$gui,$baseURL) {
   $actions->failurePareto =
     "/gui/templates/results/failurePareto.html?{$ctx}";
 
+  // Refs #2161: Test Plan Execution Data Quality report (net-new screen). Audits
+  // the plan execution history for integrity anomalies (unassigned versions,
+  // orphan builds/platforms, unknown testers, invalid status, future
+  // timestamps) and issues a clean / watch / at_risk verdict. Backed by the
+  // api/executiondataquality BFF (init/report), reachable from the Reports menu
+  // (cfg/reports.cfg.php + api/aside mapping) and this action.
+  $actions->executionDataQuality =
+    "/gui/templates/results/executionDataQuality.html?{$ctx}";
+
   // Refs #1980: Test Plan Results by Build report (net-new screen). One row
   // per build of the plan with the latest execution status of every assigned
   // version (passed / failed / blocked / not run), pass rate, coverage and the

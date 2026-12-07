@@ -321,6 +321,12 @@ if ($tplan_id > 0) {
                 // concentrate most of the failed executions of the plan).
                 $hrefR = '/gui/templates/results/failurePareto.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_execution_data_quality') {
+                // Refs #2161: Test Plan Execution Data Quality (integrity audit
+                // of the plan execution history: unassigned versions, orphan
+                // builds/platforms, unknown testers, invalid status, future ts).
+                $hrefR = '/gui/templates/results/executionDataQuality.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_results_by_build') {
                 // Refs #1980: Test Plan Results by Build (execution status
                 // breakdown of every build of the plan).
