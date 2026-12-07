@@ -87,6 +87,19 @@ select.targetSel { font-size: 12.5px; padding: 4px 6px; border: 1px solid #ccc; 
 .deepnote.warn { background: #fdecea; color: #c0392b; }
 table.tcs tr.row-focus td { background: #fff8d6; }
 table.tcs tr.row-focus td:first-child { box-shadow: inset 3px 0 0 #4ECDC4; }
+/* Issue #1170: help/instructions modal (legacy staticPage key=planUpdateTC) */
+.help-body { font-size: 13.5px; line-height: 1.65; color: #333; }
+.help-body h2 { font-size: 15px; color: #1d8a83; margin: 16px 0 6px; }
+.help-body h1 { font-size: 17px; color: #1d8a83; margin: 14px 0 6px; }
+.help-body h3, .help-body h4 { font-size: 14px; color: #22242a; margin: 12px 0 6px; }
+.help-body ul, .help-body ol { padding-left: 22px; margin: 6px 0; }
+.help-body p { margin: 6px 0; }
+.help-body a { color: #2d8e88; }
+.help-warn { background: #fff3cd; border: 1px solid #f0d68a; color: #856404; border-radius: 6px; padding: 8px 12px; margin: 0 0 10px; font-size: 12.5px; }
+#helpModal .modal-header { background: #22242a; color: #fff; }
+#helpModal .modal-header .close { color: #fff; opacity: .85; text-shadow: none; }
+#helpModal .modal-title { font-size: 15px; }
+#helpModal .modal-footer { display: flex; gap: 10px; justify-content: flex-end; }
 </style>
 </head>
 <body>
@@ -104,6 +117,7 @@ table.tcs tr.row-focus td:first-child { box-shadow: inset 3px 0 0 #4ECDC4; }
   <span class="ctx" id="linkedInfo"></span>
   <span class="deepnote" id="deepNotice" style="display:none;"></span>
   <span style="flex:1"></span>
+  <button class="btn-dark" id="btnHelp" data-i18n-title="uptc.helpTooltip"><i class="fa fa-circle-question"></i> <span data-i18n="uptc.help">Help</span></button>
   <button class="btn-dark" id="btnFilters" title="filters"><i class="fas fa-filter"></i> <span data-i18n="paddtc.filters">Filters</span></button>
   <button class="btn-dark" id="btnReload" title="reload"><i class="fa fa-rotate-right"></i></button>
   <span id="localeSwitcher"></span>
@@ -175,6 +189,25 @@ table.tcs tr.row-focus td:first-child { box-shadow: inset 3px 0 0 #4ECDC4; }
 <div class="footer" id="footerInfo"></div>
 <div class="footer"><span data-i18n="footers.planUpdateTC">TestLink 2.0.1 - Update Linked Test Case Versions</span></div>
 <div class="toast" id="toast"></div>
+
+<!-- Issue #1170: legacy show_instructions('planUpdateTC') / staticPage viewer -->
+<div class="modal fade" id="helpModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="helpTitle">-</h5>
+        <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body">
+        <div class="help-body" id="helpBody"></div>
+      </div>
+      <div class="modal-footer">
+        <a class="btn-teal" id="helpFullLink" href="/gui/templates/documentation/staticPage.html?key=planUpdateTC" target="_blank" rel="noopener"><i class="fa fa-up-right-from-square"></i> <span data-i18n="uptc.helpOpenFull">Open full page</span></a>
+        <button type="button" class="btn-dark" data-dismiss="modal" data-i18n="common.close">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="modal-mask" id="modalMask">
   <div class="modal-box">
@@ -255,6 +288,7 @@ $(function () {
     load();
   });
   $('#btnReload').on('click', load);
+  $('#btnHelp').on('click', openHelp);
   $('#btnFilters').on('click', function () { $('#filterPanel').toggleClass('open'); });
   $('#btnApplyFilters').on('click', function () {
     FKW = multiVal('#fKeywords');
@@ -827,6 +861,31 @@ function confirmModal() {
   } else {
     closeModal();
   }
+}
+
+/* Issue #1170: render legacy staticPage key=planUpdateTC inside a modal,
+   mirroring the testUrgency (#1143) affordance. */
+function openHelp() {
+  var locale = (typeof TLi18n.getLocale === 'function') ? (TLi18n.getLocale() || 'en') : 'en';
+  $('#helpTitle').text(TLi18n.t('uptc.help'));
+  $('#helpBody').html('<p style="color:#888">' + esc(TLi18n.t('common.loading')) + '</p>');
+  $('#helpModal').modal('show');
+  $.getJSON('/api/staticpage/index.php', { action: 'show', key: 'planUpdateTC', locale: locale })
+    .done(function (r) {
+      if (!r || r.status !== 'ok') {
+        $('#helpBody').empty();
+        toast((r && r.message) || TLi18n.t('common.error'), true);
+        return;
+      }
+      $('#helpTitle').text(r.title || TLi18n.t('uptc.help'));
+      $('#helpBody').html((r.notFound ? '<div class="help-warn">' + esc(TLi18n.t('stp.notFound')) + '</div>' : '') + (r.content_html || ''));
+    })
+    .fail(function (xhr) {
+      $('#helpBody').empty();
+      var msg = TLi18n.t('stp.loadError');
+      try { msg = JSON.parse(xhr.responseText).message || msg; } catch (e) {}
+      toast(msg, true);
+    });
 }
 </script>
 </body>
