@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Plan First Execution Latency report of TestLink 2.0.1 (Refs #2163)">
+<title>Test Plan First Execution Latency</title>
+<!--
+  Test Plan First Execution Latency report (Refs #2163).
+
+  Net-new modern Reports-menu screen. TestLink 1.9.20 shows the latest result
+  but never answers "how long after assignment did a test case first get
+  executed?". Every assigned (tcversion, platform) link is classified executed
+  or never-run, and executed units are bucketed by latency (same day / within a
+  week / within a month / over a month). Never-run units carry their waiting age.
+
+  Numbers come from api/firstexecutionlatency/index.php (actions init / report);
+  see that file for the documented semantics and the security contract.
+-->
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 220px; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 122px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card .u { font-size: 11px; color: #5c6470; font-weight: 400; margin-left: 3px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.state .spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 13px; padding: 10px 14px; }
+table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: middle; }
+.pill { display: inline-block; min-width: 22px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; text-align: center; background: #eceef2; color: #33363f; }
+.pill.bad { background: #f5c6cb; color: #8a2b28; }
+.pill.warn { background: #ffe8ad; color: #7a5611; }
+.pill.good { background: #d4edda; color: #1e5d34; }
+.pill.info { background: #d7f0ee; color: #17756e; }
+.pill.muted { background: #e4e7ec; color: #4a5060; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+</style>
+</head>
+<body>
+
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-stopwatch" style="margin-right:8px;"></i>
+  <span data-i18n="fel.title">Test Plan First Execution Latency</span>
+  <span class="sub" data-i18n="fel.subtitle">how long assigned tests wait for their first execution</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="fel.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="fel.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selBuild" data-i18n="fel.build">Build</label>
+  <select id="selBuild"></select>
+  <label for="selPlatform" data-i18n="fel.platform">Platform</label>
+  <select id="selPlatform"></select>
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="fel.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="fel.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="fel.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="fel.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="fel.ctxPlan">Test plan</span><span class="v" id="ctxPlan">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="fel.ctxBuild">Build</span><span class="v" id="ctxBuild">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="fel.ctxPlatform">Platform</span><span class="v" id="ctxPlatform">&mdash;</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-gauge-high"></i><span data-i18n="fel.summaryTitle">First execution latency summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="fel.kpiAssigned">Assigned links</div><div class="v" id="sAssigned">0</div></div>
+      <div class="card good"><div class="k" data-i18n="fel.kpiExecuted">Executed</div><div class="v" id="sExecuted">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="fel.kpiNever">Never run</div><div class="v"><span id="sNever">0</span><span class="u">(<span id="sNeverPct">0</span>%)</span></div></div>
+      <div class="card good"><div class="k" data-i18n="fel.kpiSameDay">Same day</div><div class="v" id="sSameDay">0</div></div>
+      <div class="card good"><div class="k" data-i18n="fel.kpiWithinWeek">Within a week</div><div class="v" id="sWeek">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="fel.kpiWithinMonth">Within a month</div><div class="v" id="sMonth">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="fel.kpiOverMonth">Over a month</div><div class="v" id="sOverMonth">0</div></div>
+      <div class="card"><div class="k" data-i18n="fel.kpiCoverage">Coverage</div><div class="v"><span id="sCoverage">0</span><span class="u">%</span></div></div>
+      <div class="card info"><div class="k" data-i18n="fel.kpiAvgLatency">Avg latency</div><div class="v"><span id="sAvgLatency">0</span><span class="u" data-i18n="fel.days">d</span></div></div>
+      <div class="card bad"><div class="k" data-i18n="fel.kpiMaxLatency">Max latency</div><div class="v"><span id="sMaxLatency">0</span><span class="u" data-i18n="fel.days">d</span></div></div>
+      <div class="card bad"><div class="k" data-i18n="fel.kpiOldestNever">Oldest waiting</div><div class="v"><span id="sOldestNever">0</span><span class="u" data-i18n="fel.days">d</span></div></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-layer-group"></i><span data-i18n="fel.suiteTitle">Per-suite first execution latency</span></h3>
+    <div style="overflow-x:auto;">
+      <table id="tblSuites" class="display" style="width:100%;">
+        <caption class="sr-only" data-i18n="fel.suiteCaption">First execution latency rolled up per test suite</caption>
+        <thead>
+          <tr>
+            <th scope="col" data-i18n="fel.colSuite">Test suite path</th>
+            <th scope="col" data-i18n="fel.colAssigned">Assigned</th>
+            <th scope="col" data-i18n="fel.colExecuted">Executed</th>
+            <th scope="col" data-i18n="fel.colNever">Never run</th>
+            <th scope="col" data-i18n="fel.colCoverage">Coverage %</th>
+            <th scope="col" data-i18n="fel.colAvgLatency">Avg latency (d)</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="fel.tableCaption">Assigned test cases with their first execution timestamp and latency</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="fel.colTestCase">Test case</th>
+          <th scope="col" data-i18n="fel.colExternalId">External ID</th>
+          <th scope="col" data-i18n="fel.colSuite">Test suite path</th>
+          <th scope="col" data-i18n="fel.colVersion">Version</th>
+          <th scope="col" data-i18n="fel.colPlatform">Platform</th>
+          <th scope="col" data-i18n="fel.colAssignedAt">Assigned at</th>
+          <th scope="col" data-i18n="fel.colFirstExec">First execution</th>
+          <th scope="col" data-i18n="fel.colFirstTester">First executed by</th>
+          <th scope="col" data-i18n="fel.colFirstBuild">First build</th>
+          <th scope="col" data-i18n="fel.colFirstResult">First result</th>
+          <th scope="col" data-i18n="fel.colLatency">Latency (d)</th>
+          <th scope="col" data-i18n="fel.colBucket">Bucket</th>
+          <th scope="col" data-i18n="fel.colWaiting">Waiting (d)</th>
+          <th scope="col" data-i18n="fel.colState">State</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<div class="footer"><span data-i18n="footers.firstExecutionLatency"></span><span id="localeSwitcher"></span></div>
+<div class="toast" id="toast"></div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/firstexecutionlatency/index.php';
+var currentData = null;
+var dt = null;
+var dtSuites = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+function q(name) {
+  return new URLSearchParams(window.location.search).get(name);
+}
+
+function stateFor(code, httpStatus, rawMessage) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'fel.deniedTitle',  body: 'fel.deniedBody' },
+    session_expired:   { cls: 'deny', title: 'fel.deniedTitle',  body: 'fel.expiredBody' },
+    no_right:          { cls: 'deny', title: 'fel.deniedTitle',  body: 'fel.noRightBody' },
+    tplan_not_found:   { cls: 'warn', title: 'fel.notFoundTitle', body: 'fel.notFoundBody' },
+    project_mismatch:  { cls: 'warn', title: 'fel.notFoundTitle', body: 'fel.mismatchBody' },
+    invalid_request:   { cls: 'warn', title: 'fel.badRequestTitle', body: 'fel.badRequestBody' },
+    method_not_allowed:{ cls: 'warn', title: 'fel.badRequestTitle', body: 'fel.badRequestBody' }
+  };
+  var m = map[code];
+  var detail = '';
+  if (!m) {
+    m = { cls: 'warn', title: 'fel.serverErrorTitle', body: 'fel.serverErrorBody' };
+    if (rawMessage) { detail = '<div class="code">' + esc(rawMessage) + '</div>'; }
+  }
+  return '<div class="state ' + m.cls + '"><h4>' + esc(TLi18n.t(m.title)) + '</h4><div>'
+       + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div>' + detail
+       + '<div class="code">' + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+
+function isAuthError(code) {
+  return code === 'session_expired' || code === 'not_authenticated';
+}
+
+function redirectToLogin() {
+  window.location.href = '/login.php?note=expired&destination='
+    + encodeURIComponent(window.location.pathname + window.location.search);
+}
+
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+
+function showLoading() {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html('<div class="state"><div class="spinner"></div>'
+    + esc(TLi18n.t('fel.loading')) + '</div>');
+}
+
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+
+function dtLang(emptyKey) {
+  return {
+    search: TLi18n.t('common.filter', 'Filter') + ':',
+    lengthMenu: TLi18n.t('common.showEntries', 'Show') + ' _MENU_ '
+      + TLi18n.t('common.entries', 'entries'),
+    info: TLi18n.t('common.pageInfo', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+    paginate: { previous: TLi18n.t('common.prev', 'Previous'), next: TLi18n.t('common.next', 'Next') },
+    emptyTable: TLi18n.t(emptyKey)
+  };
+}
+
+function statusPill(status) {
+  if (!status) { return '<span class="pill muted">&mdash;</span>'; }
+  var s = String(status).toLowerCase();
+  var cls = { p: 'good', f: 'bad', b: 'warn', n: 'info' }[s] || 'muted';
+  var key = { p: 'fel.statusP', f: 'fel.statusF', b: 'fel.statusB', n: 'fel.statusN' }[s];
+  var label = key ? TLi18n.t(key) : status;
+  return '<span class="pill ' + cls + '">' + esc(label) + '</span>';
+}
+
+function statePill(state) {
+  var cls = { executed: 'good', never: 'bad' }[state] || 'muted';
+  return '<span class="pill ' + cls + '">' + esc(TLi18n.t('fel.state_' + state)) + '</span>';
+}
+
+function bucketPill(bucket) {
+  var cls = { same_day: 'good', within_week: 'info', within_month: 'warn', over_month: 'bad', never: 'bad', unknown: 'muted' }[bucket] || 'muted';
+  return '<span class="pill ' + cls + '">' + esc(TLi18n.t('fel.bucket_' + bucket)) + '</span>';
+}
+
+function renderBanner(s, verdict) {
+  var html = '';
+  if (verdict === 'no_assignments') {
+    html = '<div class="banner info"><i class="fa fa-info-circle"></i><span>'
+         + esc(TLi18n.t('fel.bannerNoAssignments')) + '</span></div>';
+  } else if (verdict === 'no_executions') {
+    html = '<div class="banner bad"><i class="fa fa-exclamation-triangle"></i><span>'
+         + esc(TLi18n.t('fel.bannerNoExecutions')) + '</span></div>';
+  } else if (verdict === 'healthy') {
+    html = '<div class="banner good"><i class="fa fa-check-circle"></i><span>'
+         + esc(TLi18n.t('fel.bannerHealthy', { coverage: s.coverage_pct })) + '</span></div>';
+  } else if (verdict === 'at_risk') {
+    html = '<div class="banner bad"><i class="fa fa-exclamation-triangle"></i><span>'
+         + esc(TLi18n.t('fel.bannerAtRisk', { never: s.never_run, over_month: s.over_month })) + '</span></div>';
+  } else {
+    html = '<div class="banner warn"><i class="fa fa-hourglass-half"></i><span>'
+         + esc(TLi18n.t('fel.bannerWatch', { never: s.never_run })) + '</span></div>';
+  }
+  $('#bannerBox').html(html);
+}
+
+function buildLabel(id) {
+  if (!id) { return TLi18n.t('fel.allBuilds'); }
+  var found = '\u2014';
+  $.each(currentData && currentData.filters ? currentData.filters.builds : [], function (i, b) {
+    if (String(b.id) === String(id)) { found = b.name; }
+  });
+  return found;
+}
+function platformLabel(id) {
+  if (!id) { return TLi18n.t('fel.allPlatforms'); }
+  var found = '\u2014';
+  $.each(currentData && currentData.filters ? currentData.filters.platforms : [], function (i, p) {
+    if (String(p.id) === String(id)) { found = p.name; }
+  });
+  return found;
+}
+function rowPlatform(p) {
+  if (!p || String(p) === '0') { return TLi18n.t('fel.anyPlatform'); }
+  return p;
+}
+
+function renderSummary(data) {
+  var s = data.summary;
+  $('#ctxProject').text(data.context.tproject_name || '-');
+  $('#ctxPlan').text(data.context.tplan_name || '-');
+  $('#ctxBuild').text(buildLabel(data.filter.build_id));
+  $('#ctxPlatform').text(platformLabel(data.filter.platform_id));
+  $('#sAssigned').text(s.assigned_units);
+  $('#sExecuted').text(s.executed);
+  $('#sNever').text(s.never_run);
+  $('#sNeverPct').text(s.assigned_units > 0 ? Math.round(1000 * s.never_run / s.assigned_units) / 10 : 0);
+  $('#sSameDay').text(s.same_day);
+  $('#sWeek').text(s.within_week);
+  $('#sMonth').text(s.within_month);
+  $('#sOverMonth').text(s.over_month);
+  $('#sCoverage').text(s.coverage_pct);
+  $('#sAvgLatency').text(s.avg_latency);
+  $('#sMaxLatency').text(s.max_latency);
+  $('#sOldestNever').text(s.oldest_never_age);
+}
+
+function renderSuites(rows) {
+  var html = '';
+  $.each(rows, function (i, r) {
+    html += '<tr>'
+      + '<td>' + esc(r.suite_path || '-') + '</td>'
+      + '<td class="num">' + r.assigned_units + '</td>'
+      + '<td class="num">' + r.executed + '</td>'
+      + '<td class="num"><span class="pill ' + (r.never_run > 0 ? 'bad' : 'muted') + '">' + r.never_run + '</span></td>'
+      + '<td class="num">' + r.coverage_pct + '</td>'
+      + '<td class="num">' + r.avg_latency + '</td>'
+      + '</tr>';
+  });
+  if (dtSuites) { dtSuites.destroy(); dtSuites = null; }
+  if (html === '') {
+    $('#tblSuites tbody').html('<tr><td colspan="6" style="color:#5c6470;text-align:center;">'
+      + esc(TLi18n.t('fel.noRows')) + '</td></tr>');
+    return;
+  }
+  $('#tblSuites tbody').html(html);
+  dtSuites = $('#tblSuites').DataTable({
+    paging: false, searching: true, info: false,
+    language: dtLang('fel.noRows'),
+    order: [[3, 'desc']],
+    columnDefs: [{ targets: [1, 2, 3, 4, 5], className: 'num' }]
+  });
+}
+
+function renderTable(data) {
+  var rows = '';
+  $.each(data.rows, function (i, r) {
+    var lat = (r.latency_days === null || r.latency_days === undefined) ? '&mdash;' : r.latency_days;
+    var wait = (r.never_age_days === null || r.never_age_days === undefined) ? '&mdash;' : r.never_age_days;
+    rows += '<tr>'
+      + '<td><strong>' + esc(r.tcase_name) + '</strong></td>'
+      + '<td>' + esc(r.external_full || '-') + '</td>'
+      + '<td>' + esc(r.suite_path || '-') + '</td>'
+      + '<td class="num">v' + (parseInt(r.version, 10) || 0) + '</td>'
+      + '<td>' + esc(rowPlatform(r.platform_name)) + '</td>'
+      + '<td>' + esc(r.assigned_ts || '-') + '</td>'
+      + '<td>' + esc(r.first_exec_ts || '-') + '</td>'
+      + '<td>' + esc(r.first_tester || '-') + '</td>'
+      + '<td>' + esc(r.first_build_name || '-') + '</td>'
+      + '<td>' + statusPill(r.first_status) + '</td>'
+      + '<td class="num">' + lat + '</td>'
+      + '<td>' + bucketPill(r.bucket) + '</td>'
+      + '<td class="num">' + wait + '</td>'
+      + '<td>' + statePill(r.state) + '</td>'
+      + '</tr>';
+  });
+  if (dt) { dt.destroy(); dt = null; }
+  if (rows === '') {
+    $('#tbl tbody').html('<tr><td colspan="14" style="color:#5c6470;text-align:center;">'
+      + esc(TLi18n.t('fel.noRows')) + '</td></tr>');
+    return;
+  }
+  $('#tbl tbody').html(rows);
+  dt = $('#tbl').DataTable({
+    paging: true, pageLength: 25, searching: true, info: true,
+    language: dtLang('fel.noRows'),
+    order: [],
+    columnDefs: [{ targets: [3, 10, 12], className: 'num' }]
+  });
+  setTimeout(function () {
+    var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'firstExecLatencyTableSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'firstExecLatencyTableSearch'); }
+    }
+  }, 0);
+}
+
+function fillFilters(filters, filter) {
+  var build = '<option value="0">' + esc(TLi18n.t('fel.allBuilds')) + '</option>';
+  $.each(filters.builds, function (i, b) {
+    build += '<option value="' + b.id + '">' + esc(b.name) + '</option>';
+  });
+  $('#selBuild').html(build).val(String(filter && filter.build_id ? filter.build_id : 0));
+
+  var plat = '<option value="0">' + esc(TLi18n.t('fel.allPlatforms')) + '</option>';
+  $.each(filters.platforms, function (i, p) {
+    plat += '<option value="' + p.id + '">' + esc(p.name) + '</option>';
+  });
+  $('#selPlatform').html(plat).val(String(filter && filter.platform_id ? filter.platform_id : 0));
+}
+
+function load() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) {
+    showState('<div class="state warn"><h4>' + esc(TLi18n.t('fel.badRequestTitle')) + '</h4><div>'
+      + esc(TLi18n.t('fel.badRequestBody', { status: 400 })) + '</div>'
+      + '<div class="code">missing_tplan_id</div></div>');
+    return;
+  }
+  showLoading();
+  var params = { action: 'report', tplan_id: tplanId };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  var b = $('#selBuild').val();
+  if (b && b !== '0') { params.build_id = b; }
+  var p = $('#selPlatform').val();
+  if (p && p !== '0') { params.platform_id = p; }
+
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      currentData = data;
+      $('#stateBox').html('');
+      $('#report').show();
+      fillFilters(data.filters, data.filter);
+      renderSummary(data);
+      renderBanner(data.summary, data.verdict);
+      renderSuites(data.suites || []);
+      renderTable(data);
+      $('#btnCsv').prop('disabled', data.rows.length === 0);
+    })
+    .fail(function (xhr) {
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function loadInit() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) { load(); return; }
+  showLoading();
+  var params = { action: 'init', tplan_id: tplanId };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  $.ajax({ url: API, data: params, dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      fillFilters(data.filters, data.filter);
+      load();
+    })
+    .fail(function (xhr) {
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+
+function csvCell(v) {
+  var s = String(v === null || v === undefined ? '' : v);
+  if (/^[\s\u0009\u000D\u000A]*[=+\-@]/.test(s)) { s = "'" + s; }
+  return '"' + s.replace(/"/g, '""') + '"';
+}
+
+function exportCsv() {
+  if (!currentData) { return; }
+  var lines = [];
+  var head = ['fel.colTestCase', 'fel.colExternalId', 'fel.colSuite', 'fel.colVersion',
+    'fel.colPlatform', 'fel.colAssignedAt', 'fel.colFirstExec', 'fel.colFirstTester',
+    'fel.colFirstBuild', 'fel.colFirstResult', 'fel.colLatency', 'fel.colBucket',
+    'fel.colWaiting', 'fel.colState'];
+  lines.push(head.map(function (k) { return csvCell(TLi18n.t(k)); }).join(';'));
+  $.each(currentData.rows, function (i, r) {
+    lines.push([r.tcase_name, r.external_full, r.suite_path, r.version,
+      r.platform_id === 0 ? TLi18n.t('fel.anyPlatform') : r.platform_name,
+      r.assigned_ts, r.first_exec_ts, r.first_tester, r.first_build_name,
+      r.first_status ? TLi18n.t('fel.status' + r.first_status.toUpperCase()) : '',
+      (r.latency_days === null ? '' : r.latency_days),
+      TLi18n.t('fel.bucket_' + r.bucket),
+      (r.never_age_days === null ? '' : r.never_age_days),
+      TLi18n.t('fel.state_' + r.state)]
+      .map(csvCell).join(';'));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'first-execution-latency-' + (q('tplan_id') || 'plan') + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  toast(TLi18n.t('fel.csvDone'));
+}
+
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#btnCsv').on('click', exportCsv);
+  $('#btnClose').on('click', function () {
+    if (window.opener && !window.opener.closed) { window.close(); }
+    else { window.location.href = '/index.php'; }
+  });
+  TLi18n.load(function () {
+    TLi18n.apply();
+    document.title = TLi18n.t('fel.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadInit();
+  });
+});
+</script>
+</body>
+</html>
