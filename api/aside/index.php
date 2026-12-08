@@ -342,6 +342,11 @@ if ($tplan_id > 0) {
                 // cases have gone stale, bucketed fresh/aging/stale/dormant).
                 $hrefR = '/gui/templates/results/executionAgeing.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_retest_lag') {
+                // Refs #2162: Test Plan Failure Retest Lag (how long failed
+                // assigned units wait for a passing retest).
+                $hrefR = '/gui/templates/results/retestLag.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_execution_timeline') {
                 // Refs #2005: Test Plan Execution Timeline (daily activity,
                 // result split and cumulative coverage of the whole plan).

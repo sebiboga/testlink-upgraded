@@ -195,6 +195,8 @@ $bff = function ($action) use ($db, $user) {
             'blocked_ageing' => 'gui/templates/results/blockedAgeing.html',
             // Refs #1989: Test Plan Execution Ageing report.
             'execution_ageing' => 'gui/templates/results/executionAgeing.html',
+            // Refs #2162: Test Plan Failure Retest Lag report.
+            'retest_lag' => 'gui/templates/results/retestLag.html',
             // Refs #2005: Test Plan Execution Timeline report.
             'execution_timeline' => 'gui/templates/results/executionTimeline.html',
             // Refs #2007: Test Plan Unassigned Tests report.

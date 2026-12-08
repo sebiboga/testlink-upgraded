@@ -630,6 +630,18 @@ $tlCfg->reports_list['execution_ageing'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2162: Test Plan Failure Retest Lag (net-new report). 1.9.20 shows only
+// the latest result; this report measures how long every failed assigned unit
+// waits for a passing retest (retested lag or open-failure age), bucketed
+// recent/watch/overdue, with a per-suite roll-up. BFF 'report' enforces
+// testplan_metrics on the owning project.
+$tlCfg->reports_list['retest_lag'] = array(
+	'title' => 'link_report_retest_lag',
+	'url' => 'gui/templates/results/retestLag.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2005: Test Plan Execution Timeline (net-new report). 1.9.20 exposes
 // only one test case's execution history; this report shows the whole plan's
 // daily activity, result split, testers and cumulative coverage. Backed by

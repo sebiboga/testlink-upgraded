@@ -2748,6 +2748,14 @@ function getActions(&$gui,$baseURL) {
   $actions->executionAgeing =
     "/gui/templates/results/executionAgeing.html?{$ctx}";
 
+  // Refs #2162: Test Plan Failure Retest Lag report (net-new screen). Measures
+  // how long each failed assigned (tcversion, platform) unit waits for a
+  // passing retest: retested lag or open-failure age, bucketed recent / watch /
+  // overdue with a per-suite roll-up. Backed by the api/retestlag BFF
+  // (init/report), reachable from the Reports menu and this action.
+  $actions->retestLag =
+    "/gui/templates/results/retestLag.html?{$ctx}";
+
   // Refs #2005: Test Plan Execution Timeline report (net-new screen).
   // Chronological plan-wide activity: daily executions and results, testers,
   // first runs and cumulative coverage. Backed by api/executiontimeline.
