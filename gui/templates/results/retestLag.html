@@ -173,6 +173,7 @@ table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: m
           <th scope="col" data-i18n="rtl.colRetestedAt">Retested at</th>
           <th scope="col" data-i18n="rtl.colLag">Retest lag (d)</th>
           <th scope="col" data-i18n="rtl.colAwaitingAge">Open age (d)</th>
+          <th scope="col" data-i18n="rtl.colBucket">Bucket</th>
           <th scope="col" data-i18n="rtl.colState">State</th>
         </tr>
       </thead>
@@ -286,6 +287,11 @@ function statePill(state) {
   return '<span class="pill ' + cls + '">' + esc(TLi18n.t('rtl.state_' + state)) + '</span>';
 }
 
+function bucketPill(bucket) {
+  var cls = { retested: 'good', recent: 'info', watch: 'warn', overdue: 'bad' }[bucket] || 'muted';
+  return '<span class="pill ' + cls + '">' + esc(TLi18n.t('rtl.bucket_' + bucket)) + '</span>';
+}
+
 function renderBanner(s, verdict) {
   var html = '';
   if (verdict === 'no_failures') {
@@ -387,12 +393,13 @@ function renderTable(data) {
       + '<td>' + esc(r.retested_ts || '-') + '</td>'
       + '<td class="num">' + lag + '</td>'
       + '<td class="num">' + age + '</td>'
+      + '<td>' + bucketPill(r.bucket) + '</td>'
       + '<td>' + statePill(r.state) + '</td>'
       + '</tr>';
   });
   if (dt) { dt.destroy(); dt = null; }
   if (rows === '') {
-    $('#tbl tbody').html('<tr><td colspan="14" style="color:#5c6470;text-align:center;">'
+    $('#tbl tbody').html('<tr><td colspan="15" style="color:#5c6470;text-align:center;">'
       + esc(TLi18n.t('rtl.noRows')) + '</td></tr>');
     return;
   }
@@ -507,7 +514,7 @@ function exportCsv() {
   var head = ['rtl.colTestCase', 'rtl.colExternalId', 'rtl.colSuite', 'rtl.colVersion',
     'rtl.colPlatform', 'rtl.colFailedRuns', 'rtl.colPassRuns', 'rtl.colStatus',
     'rtl.colLastFailure', 'rtl.colTester', 'rtl.colRetestedAt', 'rtl.colLag',
-    'rtl.colAwaitingAge', 'rtl.colState'];
+    'rtl.colAwaitingAge', 'rtl.colBucket', 'rtl.colState'];
   lines.push(head.map(function (k) { return csvCell(TLi18n.t(k)); }).join(';'));
   $.each(currentData.rows, function (i, r) {
     lines.push([r.tcase_name, r.external_full, r.suite_path, r.version,
@@ -515,6 +522,7 @@ function exportCsv() {
       r.last_failure_ts, r.last_failure_tester, r.retested_ts,
       (r.retest_lag_days === null ? '' : r.retest_lag_days),
       (r.awaiting_age_days === null ? '' : r.awaiting_age_days),
+      TLi18n.t('rtl.bucket_' + r.bucket),
       TLi18n.t('rtl.state_' + r.state)]
       .map(csvCell).join(';'));
   });

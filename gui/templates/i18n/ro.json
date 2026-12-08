@@ -15435,5 +15435,10 @@
   "rtl.allBuilds": "Toate build-urile",
   "rtl.allPlatforms": "Toate platformele",
   "rtl.csvDone": "CSV exportat",
-  "footers.retestLag": "TestLink 2.0.1 - Defazaj reluare teste eșuate pe plan"
+  "footers.retestLag": "TestLink 2.0.1 - Defazaj reluare teste eșuate pe plan",
+  "rtl.colBucket": "Categorie",
+  "rtl.bucket_recent": "Recentă",
+  "rtl.bucket_watch": "De urmărit",
+  "rtl.bucket_overdue": "Întârziată",
+  "rtl.bucket_retested": "Reluată"
 }

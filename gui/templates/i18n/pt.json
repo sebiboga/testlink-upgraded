@@ -15435,5 +15435,10 @@
   "rtl.allBuilds": "All builds",
   "rtl.allPlatforms": "All platforms",
   "rtl.csvDone": "CSV exported",
-  "footers.retestLag": "TestLink 2.0.1 - Test Plan Failure Retest Lag"
+  "footers.retestLag": "TestLink 2.0.1 - Test Plan Failure Retest Lag",
+  "rtl.colBucket": "Bucket",
+  "rtl.bucket_recent": "Recent",
+  "rtl.bucket_watch": "Watch",
+  "rtl.bucket_overdue": "Overdue",
+  "rtl.bucket_retested": "Retested"
 }

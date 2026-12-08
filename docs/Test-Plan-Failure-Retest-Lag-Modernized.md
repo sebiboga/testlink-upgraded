@@ -31,7 +31,7 @@ the first passing retest, and the age of failures that are still open.
   overdue, retest %, average retest and open age).
 - Searchable/sortable main DataTable of one row per failed unit (test case,
   external id, suite path, version, platform, failed/passed runs, latest status,
-  last failure time and tester, retested at, retest lag, open age, state).
+  last failure time and tester, retested at, retest lag, open age, bucket, state).
 - Localized 400/401/403/404/405 state cards and an EN/RO-aware `TLi18n` locale switcher.
 
 ## Semantics
@@ -39,8 +39,8 @@ the first passing retest, and the age of failures that are still open.
 - The unit is an assigned `(tcversion, platform)` pair of the addressed test
   plan that has at least one failed execution. A `platform_id=0` link applies to
   every platform. Units without a failure are not part of the report.
-- Per unit the report counts failed / passed / blocked runs, takes the latest
-  failure timestamp and tester, and computes:
+- Per unit the report counts failed / passed runs, takes the latest failure
+  timestamp and tester, and computes:
   - `retested` — a passing run exists after the latest failure; lag = days from
     the latest failure to the first later pass.
   - `awaiting` — no pass after the latest failure; open age = days from the
@@ -50,7 +50,7 @@ the first passing retest, and the age of failures that are still open.
 - Open-age buckets: `recent` ≤ 7 days, `watch` 8–30 days, `overdue` > 30 days.
 - Plan verdict: `no_failures` when nothing failed, `at_risk` when at least one
   failure is overdue or half of the failed units still await a retest, `watch`
-  when any failure is in the watch bucket, otherwise `clear`.
+  when any failure still awaits a retest, otherwise `clear`.
 - Build and platform filters narrow both the summary and the rows; the pickers
   only offer values of the owning project.
 - `tproject_id` is asserted against the plan's owning project only after the
@@ -79,7 +79,7 @@ starting with `=`, `+`, `-` or `@` are prefixed with an apostrophe.
 - `api/aside/index.php` — Reports entry for `retestLag.html`
 - `api/resultsnav/index.php` — `retest_lag` map row
 - `lib/functions/common.php` — `$actions->retestLag`
-- `gui/templates/i18n/*.json` — `rtl.*` (71) + `footers.retestLag` in all 10
+- `gui/templates/i18n/*.json` — `rtl.*` (80) + `footers.retestLag` in all 10
   bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS)
 - `locale/*/strings.txt` — `$TLS_link_report_retest_lag` (19 locales)
 
