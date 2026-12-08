@@ -51376,3 +51376,33 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2162-13 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, 10 bundles valid, no syntax/console error, no new Error/Warning | `bash ai/verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK; no console error/warn; `events` only AUDIT denials | PASS |
 
 **Result:** PASS (13/13). Read-only failure-to-retest lag report over the plan's assigned `(tcversion, platform)` units; retested lag resets on every newer failure, awaiting age uses the DB clock, buckets and verdict are computed server-side, while CSV, locale, empty and denial paths behave as specified.
+
+
+## Task — Issue #2163: Test Plan First Execution Latency report (firstExecutionLatency)
+
+**Suite:** Test Plan > Results > First Execution Latency / BFF `api/firstexecutionlatency/index.php`, screen `gui/templates/results/firstExecutionLatency.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_2163.php` creates project `FEL2163` (id 1), plan `FEL Plan` (id 2), platforms `FEL-Chrome`/`FEL-Firefox`, suite `FEL Suite`, 7 cases and 8 assigned `(tcversion, platform)` units (same day / within week / within month / over month / 2 never run / one platform-scoped case).
+- Empty plan `FEL Empty Plan` (id 25, project 1, no assignments) created with `testplan()->create`.
+- No-rights user `felnorights/admin` (role 3 `<no rights>`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2163-01 | `GET ?action=init&tplan_id=2&tproject_id=1` as admin | 200 with context `FEL Plan`/`FEL2163`, builds `FEL-Build-1`, platforms `FEL-Chrome`+`FEL-Firefox` | 200; context and both filter lists correct; toolbar options rendered | PASS |
+| 2163-02 | `GET ?action=report&tplan_id=2&tproject_id=1` | 8 assigned / 5 executed / 3 never / same_day 1 / week 2 / month 1 / over_month 1 / coverage 62.5% / avg 11.4 / max 35 / oldest_never 90 / verdict `at_risk` | exact match; rows sorted never-first then latency desc | PASS |
+| 2163-03 | Browser `firstExecutionLatency.html?tproject_id=1&tplan_id=2` | verdict banner, 12 KPI cards, per-suite roll-up (8/5/3/62.5/11.4), 14-col sortable main table of 8 units | banner `3 assigned link(s) never ran and 1 took over a month...`, all KPIs, suite row 8/5/3/62.5/11.4, 14-col DataTable 8 rows | PASS |
+| 2163-04 | Apply platform `FEL-Firefox` | scope narrows to 7 units / 0 executed / 7 never / coverage 0, verdict `no_executions` | exact match; 7 rows, banner `None of the assigned test cases...`, all Chrome-only rows excluded | PASS |
+| 2163-05 | Apply platform `FEL-Chrome` | 7 units / 5 executed / 2 never / coverage 71.4%, CSV enabled | exact match; 7 rows, Export CSV enabled | PASS |
+| 2163-06 | Export CSV (EN) | UTF-8 BOM, `;` separator, 14 localized headers, 8 data rows, formula-guarded cells | captured blob BOM `\ufeff`, `;`, 14 headers, 8 data lines, all values quoted | PASS |
+| 2163-07 | Switch locale to Română | all labels localized, no raw `fel.*` key | `Latența primei execuții pe plan de test`, `Toate platformele`, `Stare`, banner RO, footer RO | PASS |
+| 2163-08 | Plan with no assignments (`FEL Empty Plan` id 25) | verdict `no_assignments`, zero KPIs, empty-state rows, CSV disabled | `no_assignments`, all summary counters 0, 0 rows, Export CSV disabled | PASS |
+| 2163-09 | `Close` button | returns to dashboard | navigated to `/index.php` | PASS |
+| 2163-10 | Anonymous `GET ?action=init&tplan_id=2` | 401 `not_authenticated` | 401 `not_authenticated` | PASS |
+| 2163-11 | No-rights user `felnorights` | 403 `no_right`; UI shows localized Access denied card | 403 `no_right` (`testplan_metrics right required`) | PASS |
+| 2163-12 | Unknown plan / foreign project / bad platform / missing tplan | 404 `tplan_not_found` / 404 `project_mismatch` / 400 `invalid_request` / 400 client state | exact codes; browser shows localized "Report not available"/"Invalid request" cards | PASS |
+| 2163-13 | `POST` same-origin; missing action | 405 with `Allow: GET, HEAD`; 400 `invalid_request` | 405; 400 `invalid_request` | PASS |
+| 2163-14 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, bundles valid, no syntax/console error, no new Error/Warning | `verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK; no console messages; `events` only AUDIT (level 16) | PASS |
+
+**Result:** PASS (14/14). Read-only first-execution latency report over the plan's assigned `(tcversion, platform)` units; assignment time is `testplan_tcversions.creation_ts`, first execution is the earliest matching execution (`platform_id=0` matches any), latency/buckets and verdict are computed server-side, while CSV, locale, empty and denial paths behave as specified.
