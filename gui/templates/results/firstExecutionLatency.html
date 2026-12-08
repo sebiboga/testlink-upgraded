@@ -270,13 +270,18 @@ function dtLang(emptyKey) {
   };
 }
 
+function statusLabel(status) {
+  if (!status) { return ''; }
+  var s = String(status).toLowerCase();
+  var key = { p: 'fel.statusP', f: 'fel.statusF', b: 'fel.statusB', n: 'fel.statusN' }[s];
+  return key ? TLi18n.t(key) : String(status);
+}
+
 function statusPill(status) {
   if (!status) { return '<span class="pill muted">&mdash;</span>'; }
   var s = String(status).toLowerCase();
   var cls = { p: 'good', f: 'bad', b: 'warn', n: 'info' }[s] || 'muted';
-  var key = { p: 'fel.statusP', f: 'fel.statusF', b: 'fel.statusB', n: 'fel.statusN' }[s];
-  var label = key ? TLi18n.t(key) : status;
-  return '<span class="pill ' + cls + '">' + esc(label) + '</span>';
+  return '<span class="pill ' + cls + '">' + esc(statusLabel(status)) + '</span>';
 }
 
 function statePill(state) {
@@ -529,7 +534,7 @@ function exportCsv() {
     lines.push([r.tcase_name, r.external_full, r.suite_path, r.version,
       r.platform_id === 0 ? TLi18n.t('fel.anyPlatform') : r.platform_name,
       r.assigned_ts, r.first_exec_ts, r.first_tester, r.first_build_name,
-      r.first_status ? TLi18n.t('fel.status' + r.first_status.toUpperCase()) : '',
+      r.first_status ? statusLabel(r.first_status) : '',
       (r.latency_days === null ? '' : r.latency_days),
       TLi18n.t('fel.bucket_' + r.bucket),
       (r.never_age_days === null ? '' : r.never_age_days),
