@@ -51349,3 +51349,30 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 1170-07 | `node --check` extracted script + browser console + Event Viewer | no syntax/console error, no new Error/Warning | `node --check` OK; 0 console messages; `events` only AUDIT (log_level 16) rows | PASS |
 
 **Result:** PASS (7/7). The modern screen now exposes the legacy `planUpdateTC` Purpose/Get-Started instructions through a non-navigating modal, localized in all 10 bundles, with a full-page fallback link.
+
+## Task — Issue #2162: Test Plan Failure Retest Lag report (retestLag)
+
+**Suite:** Test Plan > Results > Failure Retest Lag / BFF `api/retestlag/index.php`, screen `gui/templates/results/retestLag.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_2162.php` creates project `RTL2162` (id 3), plan `RTL Plan` (id 4), platforms `RTL-Web`/`RTL-Mobile`, suite `RTL Suite`, 5 cases and 12 executions (retested / overdue / watch / recent / repeated fail-pass history).
+- No-rights user `rtlnorights2/norights` (role 3).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2162-01 | `GET ?action=init&tplan_id=4&tproject_id=3` as admin | 200 with context `RTL Plan`/`RTL2162`, builds `RTL-Build-1`, platforms `RTL-Web`+`RTL-Mobile` | 200; context and both filter lists correct | PASS |
+| 2162-02 | `GET ?action=report&tplan_id=4&tproject_id=3` | 7 failed units / 3 retested / 4 awaiting / 1 overdue / 42.9% / avg lag 22.3 / avg open 16.5 / max 45 / verdict `at_risk` | exact match; case1 Web lag 35, case1 Mobile 14, case5 Web 18, open ages 45/10/8/3 | PASS |
+| 2162-03 | Browser `retestLag.html?tproject_id=3&tplan_id=4` | verdict banner, 10 KPI cards, per-suite roll-up tab and sortable main table of 7 links | banner `1 failure(s) are overdue...`, all 10 KPIs, suite tab 5+3+4+1, DataTables sort/filter active | PASS |
+| 2162-04 | Apply platform `RTL-Web` | scope narrows to 5 units / 2 retested / 3 awaiting / 1 overdue / 40% | exact match; 5 rows, Mobile rows excluded | PASS |
+| 2162-05 | Export CSV (EN and RO) | UTF-8 BOM, `;` separator, localized headers, formula guard | captured blob starts `\ufeff` with 14 localized headers and 7 rows | PASS |
+| 2162-06 | Switch locale to Română | all labels localized, no raw `rtl.*` key | `Defazaj reluare teste eșuate pe plan`, `Reîmprospătează`, `În așteptare`, etc. | PASS |
+| 2162-07 | Plan with no executions (`RTL Empty Plan` id 21) | verdict `no_failures`, zero KPIs, empty-state rows, CSV disabled | banner `Nicio execuție eșuată...`, all KPIs 0, empty state, Export CSV disabled | PASS |
+| 2162-08 | `Close` button | returns to dashboard/frame | navigated to `/index.php` | PASS |
+| 2162-09 | Anonymous `GET ?action=init&tplan_id=4` | 401 `not_authenticated` | 401 `not_authenticated` | PASS |
+| 2162-10 | No-rights user `rtlnorights2` | 403 `no_right`; UI shows localized Access denied card | 403 `no_right`; UI heading `Access denied` + `testplan_metrics` body | PASS |
+| 2162-11 | Unknown plan / foreign project / bad platform | 404 `tplan_not_found` / 404 `project_mismatch` / 400 `invalid_request` | exact codes returned | PASS |
+| 2162-12 | `POST` with same-origin `Origin`; missing action | 405 with `Allow: GET, HEAD`; 400 `invalid_request` | 405 `method_not_allowed`; 400 `invalid_request` | PASS |
+| 2162-13 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, 10 bundles valid, no syntax/console error, no new Error/Warning | `bash ai/verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK; no console error/warn; `events` only AUDIT denials | PASS |
+
+**Result:** PASS (13/13). Read-only failure-to-retest lag report over the plan's assigned `(tcversion, platform)` units; retested lag resets on every newer failure, awaiting age uses the DB clock, buckets and verdict are computed server-side, while CSV, locale, empty and denial paths behave as specified.
