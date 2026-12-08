@@ -347,6 +347,11 @@ if ($tplan_id > 0) {
                 // assigned units wait for a passing retest).
                 $hrefR = '/gui/templates/results/retestLag.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_first_execution_latency') {
+                // Refs #2163: Test Plan First Execution Latency (how long
+                // assigned units wait for their first execution).
+                $hrefR = '/gui/templates/results/firstExecutionLatency.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_execution_timeline') {
                 // Refs #2005: Test Plan Execution Timeline (daily activity,
                 // result split and cumulative coverage of the whole plan).

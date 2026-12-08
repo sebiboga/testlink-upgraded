@@ -642,6 +642,19 @@ $tlCfg->reports_list['retest_lag'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2163: Test Plan First Execution Latency (net-new report). 1.9.20
+// shows only a case's latest result; this report measures how long every
+// assigned (tcversion, platform) unit waits for its first execution, buckets
+// it (same day / within a week / within a month / over a month / never) and
+// rolls the buckets up per suite. BFF 'report' enforces testplan_metrics on
+// the owning project.
+$tlCfg->reports_list['first_execution_latency'] = array(
+	'title' => 'link_report_first_execution_latency',
+	'url' => 'gui/templates/results/firstExecutionLatency.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2005: Test Plan Execution Timeline (net-new report). 1.9.20 exposes
 // only one test case's execution history; this report shows the whole plan's
 // daily activity, result split, testers and cumulative coverage. Backed by

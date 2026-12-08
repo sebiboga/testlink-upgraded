@@ -376,6 +376,18 @@ function renderSuites(rows) {
     order: [[3, 'desc']],
     columnDefs: [{ targets: [1, 2, 3, 4, 5], className: 'num' }]
   });
+  labelTableSearch('#tblSuites', 'firstExecLatencySuiteSearch');
+}
+
+function labelTableSearch(sel, id) {
+  setTimeout(function () {
+    var $inp = $(sel).closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', id); }
+      if (!$inp.attr('name')) { $inp.attr('name', id); }
+      $inp.closest('label').length || $inp.attr('aria-label', TLi18n.t('common.filter', 'Filter'));
+    }
+  }, 0);
 }
 
 function renderTable(data) {
@@ -413,13 +425,7 @@ function renderTable(data) {
     order: [],
     columnDefs: [{ targets: [3, 10, 12], className: 'num' }]
   });
-  setTimeout(function () {
-    var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
-    if ($inp.length) {
-      if (!$inp.attr('id')) { $inp.attr('id', 'firstExecLatencyTableSearch'); }
-      if (!$inp.attr('name')) { $inp.attr('name', 'firstExecLatencyTableSearch'); }
-    }
-  }, 0);
+  labelTableSearch('#tbl', 'firstExecLatencyTableSearch');
 }
 
 function fillFilters(filters, filter) {

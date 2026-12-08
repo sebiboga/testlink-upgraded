@@ -2756,6 +2756,15 @@ function getActions(&$gui,$baseURL) {
   $actions->retestLag =
     "/gui/templates/results/retestLag.html?{$ctx}";
 
+  // Refs #2163: Test Plan First Execution Latency report (net-new screen).
+  // Measures how long each assigned (tcversion, platform) unit waits for its
+  // first execution, bucketed same day / within a week / within a month /
+  // over a month / never, with a per-suite roll-up. Backed by the
+  // api/firstexecutionlatency BFF (init/report), reachable from the Reports
+  // menu and this action.
+  $actions->firstExecutionLatency =
+    "/gui/templates/results/firstExecutionLatency.html?{$ctx}";
+
   // Refs #2005: Test Plan Execution Timeline report (net-new screen).
   // Chronological plan-wide activity: daily executions and results, testers,
   // first runs and cumulative coverage. Backed by api/executiontimeline.

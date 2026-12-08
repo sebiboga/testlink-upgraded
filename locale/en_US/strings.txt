@@ -4006,3 +4006,4 @@ $TLS_link_report_duration_distribution = "Execution Duration Distribution"; // D
 $TLS_link_report_execution_data_quality = "Execution Data Quality"; // Integrity audit of plan execution history (Refs #2161)
 
 $TLS_link_report_retest_lag = "Test Plan Failure Retest Lag"; // Test Plan Failure Retest Lag report (Refs #2162)
+$TLS_link_report_first_execution_latency = "Test Plan First Execution Latency"; // Test Plan First Execution Latency report (Refs #2163)
