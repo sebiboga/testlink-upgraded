@@ -911,6 +911,10 @@ if ($show('tests_design')) {
         // Refs #2092: design-complexity profile of the test specification.
         $items[] = array('label' => lang_get('href_spec_complexity'),
                          'href' => (string)$u('specComplexity'));
+        // Refs #2164: Test Suite Structure Profile - depth, size and shape of
+        // the project's suite tree (read-only project report).
+        $items[] = array('label' => lang_get('href_suite_structure'),
+                         'href' => (string)$u('suiteStructure'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

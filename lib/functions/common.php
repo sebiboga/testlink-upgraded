@@ -3049,6 +3049,12 @@ function getActions(&$gui,$baseURL) {
   $actions->specComplexity =
     "/gui/templates/testcases/specComplexity.html?{$ctx}";
 
+  // Refs #2164: Test Suite Structure Profile (net-new read-only project
+  // report). Backed by api/suitestructure, which enforces mgt_view_tc on the
+  // addressed project before resolving it.
+  $actions->suiteStructure =
+    "/gui/templates/testcases/suiteStructure.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 
