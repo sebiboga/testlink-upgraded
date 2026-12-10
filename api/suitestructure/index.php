@@ -108,8 +108,13 @@ if (!in_array($action, array('init', 'report'), true)) {
     sstFail(400, 'invalid_request');
 }
 
-$tprojectId = sstPositiveInt($_GET['tproject_id'] ?? null);
-if ($tprojectId <= 0) {
+$rawTproject = $_GET['tproject_id'] ?? null;
+if ($rawTproject !== null && $rawTproject !== '') {
+    $tprojectId = sstPositiveInt($rawTproject);
+    if ($tprojectId <= 0) {
+        sstFail(400, 'invalid_request');
+    }
+} else {
     $tprojectId = sstPositiveInt($_SESSION['testprojectID'] ?? null);
 }
 if ($tprojectId <= 0) {
@@ -138,6 +143,20 @@ $context = array(
     'tproject_name' => sstDecode($project['project_name']),
     'prefix' => (string)$project['prefix'],
 );
+
+$filters = array(
+    'bands' => array('empty', 'tiny', 'small', 'medium', 'large'),
+);
+
+if ($action === 'init') {
+    sstOut(array(
+        'status' => 'ok',
+        'code' => 200,
+        'context' => $context,
+        'filters' => $filters,
+        'limits' => array('min_cases' => 0),
+    ));
+}
 
 $treeSql =
     "WITH RECURSIVE tree AS (" .
