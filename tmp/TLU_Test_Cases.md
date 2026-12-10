@@ -51406,3 +51406,34 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2163-14 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, bundles valid, no syntax/console error, no new Error/Warning | `verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK; no console messages; `events` only AUDIT (level 16) | PASS |
 
 **Result:** PASS (14/14). Read-only first-execution latency report over the plan's assigned `(tcversion, platform)` units; assignment time is `testplan_tcversions.creation_ts`, first execution is the earliest matching execution (`platform_id=0` matches any), latency/buckets and verdict are computed server-side, while CSV, locale, empty and denial paths behave as specified.
+
+
+## Task — Issue #2164: Test Suite Structure Profile (suiteStructure)
+
+**Suite:** Test Specification > Test Suite Structure Profile / BFF `api/suitestructure/index.php`, screen `gui/templates/testcases/suiteStructure.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture (SQL) creates project `SST Demo Project` (id 9201, prefix `SST`) with 16 suites (4 root: Core, Regression, Legacy, Deep) and 23 cases: Core subtree 12 (direct 1 + Login 3 + Checkout 8), Checkout 8 (direct 2 + Payments 6), Payments 6 (direct 5 + Refunds 1), Regression 4 (direct 0 + Smoke 4), Deep chain depth 6 ending `Deep L6` with 7 cases; three empty suites (Empty Branch A, Empty Branch B, Legacy).
+- Empty project `SSTE Empty Project` (id 9301, prefix `SSTE`, no suites/cases).
+- No-rights user `sstnorights/norights` (role 3 `<no rights>`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2164-01 | `GET ?action=init&tproject_id=9201` as admin | 200 with context `SST Demo Project`/`SST`, 5 size bands, `min_cases` limit | 200; context and 5 bands (`empty,tiny,small,medium,large`) correct | PASS |
+| 2164-02 | `GET ?action=report&tproject_id=9201` | 16 suites / 23 cases / 4 root / max depth 6 / 3 empty / 13 non-empty / avg 1.4 / empty 18.8% / largest 12 (Core) / verdict `attention` / 6-bin histogram (4/5/2/2/1/2) | exact match; deepest path `Deep / Deep L2 / Deep L3 / Deep L4 / Deep L5 / Deep L6` | PASS |
+| 2164-03 | Browser `suiteStructure.html?tproject_id=9201` | attention banner, 10 KPI cards, depth histogram, 16-row sortable table ordered by cases-in-subtree desc | banner `3 of 16 suites are empty and the tree is 6 levels deep...`, all KPIs, 6 bars, 16 rows (Core 12 first) | PASS |
+| 2164-04 | Apply band `Empty` | table narrows to 3 empty suites; project KPIs unchanged (whole-project scope) | 3 rows (Empty Branch A/B, Legacy), summary still 16/23/verdict attention | PASS |
+| 2164-05 | Reset band, set `min_cases=7`, Apply | 8 rows with subtree ≥ 7 (Core, Checkout, Deep, Deep L2-L6) | 8 rows; band `All size bands`, min 7 | PASS |
+| 2164-06 | Export CSV | UTF-8 BOM, `;` separator, 7 localized headers, 16 data rows, formula-guarded cells | raw bytes `EF BB BF`; header `Suite;Path;Depth;Child suites;Direct cases;Cases in subtree;Band`; 17 lines; guard prefixes `=+-@` | PASS |
+| 2164-07 | Switch locale to Română | all labels, band options, banner and footer localized, no raw `sst.*` key | `Profilul structurii suitelor de test`, `Interval`, `Necesită atenție`, bands `Gol/Foarte mic/Mic/Mediu/Mare`, banner RO | PASS |
+| 2164-08 | Empty project `tproject_id=9301` | verdict `no_data`, no-data banner, zero KPIs, empty histogram text, 1 empty-state row, CSV disabled | banner `This test project has no test suites or test cases yet.`, `No data`, hist `No suites to chart.`, CSV disabled | PASS |
+| 2164-09 | `Close` button | returns to dashboard/frame | navigated to `/index.php` | PASS |
+| 2164-10 | Anonymous `GET ?action=report&tproject_id=9201` | 401 `not_authenticated` | 401 `not_authenticated` | PASS |
+| 2164-11 | No-rights user `sstnorights` on 9201 | 403 `no_right`; localized Access denied card, report hidden | 403 `no_right`; heading `Access denied` + right body, `#report` hidden | PASS |
+| 2164-12 | Unknown project / bad band / bad min / missing tproject | 404 `tproject_not_found` / 400 `invalid_request` / 400 `invalid_request` / client-side "Invalid request" card | exact codes; missing param shows `A test project id (tproject_id) is required...` | PASS |
+| 2164-13 | `POST` same-origin; `action=init` | 405 with `Allow: GET, HEAD`; init 200 | 405 `method_not_allowed`; init 200 `ok` | PASS |
+| 2164-14 | ASIDE Test Specification entry | item `Test Suite Structure Profile` → `suiteStructure` action with `tproject_id` context | `GET /api/aside/index.php?action=init&tproject_id=9201` returns label + `/gui/templates/testcases/suiteStructure.html?tproject_id=9201` | PASS |
+| 2164-15 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, 10 bundles valid, no syntax/console error, no new Error/Warning | `verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK (BFF + common + aside); 0 console messages; `events` only AUDIT (level 16) denials | PASS |
+
+**Result:** PASS (15/15). Net-new read-only Test Suite Structure Profile over `nodes_hierarchy`: depth, direct child suites, direct cases and whole-subtree cases per suite, size bands and 10 project KPIs / verdict for project 9201 (attention) and empty project 9301 (no_data). BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; CSV, locale, empty, denial and error paths behave as specified.
