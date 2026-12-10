@@ -259,7 +259,7 @@ function renderHist(data) {
   var max = 1;
   $.each(hist, function (i, h) { if (h.suites > max) { max = h.suites; } });
   var html = '';
-  if (!hist.length) {
+  if (!hist.length || !data.summary || (parseInt(data.summary.total_suites, 10) || 0) === 0) {
     html = '<div style="color:#5c6470;font-size:12px;">' + esc(TLi18n.t('sst.histEmpty')) + '</div>';
   } else {
     $.each(hist, function (i, h) {
@@ -340,7 +340,7 @@ function load() {
       return;
     }
     currentData = data;
-    $('#btnCsv').prop('disabled', false);
+    $('#btnCsv').prop('disabled', !(data.rows && data.rows.length));
     fillFilters(data.filters, data.filter);
     renderSummary(data);
     renderBanner(data.summary);
