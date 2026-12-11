@@ -51437,3 +51437,33 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2164-15 | i18n gate + JSON validity + `php -l` + console + Event Viewer | gate 9/9, 10 bundles valid, no syntax/console error, no new Error/Warning | `verify_i18n_coverage.sh` 9/9, 0 missing; JSON OK ×10; `php -l` OK (BFF + common + aside); 0 console messages; `events` only AUDIT (level 16) denials | PASS |
 
 **Result:** PASS (15/15). Net-new read-only Test Suite Structure Profile over `nodes_hierarchy`: depth, direct child suites, direct cases and whole-subtree cases per suite, size bands and 10 project KPIs / verdict for project 9201 (attention) and empty project 9301 (no_data). BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; CSV, locale, empty, denial and error paths behave as specified.
+
+## Task — Issue #2165: Test Specification Design Churn (specChurn)
+
+**Suite:** Test Specification > Test Specification Design Churn / BFF `api/specchurn/index.php`, screen `gui/templates/testcases/specChurn.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_2165.php` creates project `SCH2165` (id 8, prefix `SCH`) with two test plans and suites `Auth` (nested `Login`) and `Payments`, and six cases: `Login accepts valid credentials` (1 v, 400d), `Logout clears session` (4 v, last 300d), `Password reset email` (6 v: 200/60/40/30/20/10d), `Refund amount` (2 v: 120/15d), `Card expiry validation` (1 v, 500d), `Session timeout` (3 v: 300/80/45d); plan links make plans = 1/0/1/1/0/2.
+- No-rights user `schnorights/norights` (role 3 `<no rights>`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2165-01 | `GET ?action=init&tproject_id=8` as admin | 200 with context `SCH2165`/`SCH`, 4 bands, window limits 1..3650 | 200; context correct; bands `stable,watch,churning,volatile`; limits 1/3650 | PASS |
+| 2165-02 | `GET ?action=report&tproject_id=8` | 6 cases / 17 versions / avg 2.8 / max 6 / reworked 4 (66.7%) / recent 3 / in-window 8 / stale 2 / stable 2, watch 1, churning 2, volatile 1 / verdict `volatile`; 6 rows; 3 suite rows | exact match; rows sorted volatile→churning→watch→stable | PASS |
+| 2165-03 | Browser `specChurn.html?tproject_id=8` | volatile banner, 13 KPI cards, 6-row sortable table, 3-row suite roll-up, ASIDE/footer localized | banner `1 of 6 test cases are volatile and keep changing`; KPIs 6/17/2.8/6/4/66.7%/3/8/2/2/1/2/1; tables correct | PASS |
+| 2165-04 | Apply band `Volatile` | main table narrows to 1 row; project KPIs/verdict unchanged; context band `Volatile` | 1 row `Password reset email`; summary still 6/17/verdict volatile | PASS |
+| 2165-05 | Reset band, apply suite `Login` | 2 rows (Logout, Login accepts); context scope `Login`; suite roll-up narrowed to Login | 2 rows; scope `Login`; roll-up 1 row | PASS |
+| 2165-06 | Reset suite, set window `60`, Apply | window context `60 days`; versions-in-window 6, changed-in-window 3 | `60 days`; in-window 6; recent 3 | PASS |
+| 2165-07 | Open `History` on `Password reset email` | modal lists 6 versions (v6..v1) with created/modified/importance/active/summary; focus on dialog; background `inert` | 6 rows; focused `.modalwin`; `#report` inert | PASS |
+| 2165-08 | Version modal honours selected window | `IN WINDOW` = 4 for the case at window 60 (not the default 90) | `IN WINDOW 4` | PASS |
+| 2165-09 | `Escape` over the modal | modal closes, background `inert` removed, trigger refocused | modal hidden; `inert=false` | PASS |
+| 2165-10 | Export CSV | localized header row, `;` separator, UTF-8 BOM, formula guard, 6 data rows, success toast | toast `CSV export started.`; source emits `\ufeff` + `;` + `'` guard | PASS |
+| 2165-11 | Open screen without `tproject_id` | client-side Invalid request card naming `tproject_id`, report hidden | `Invalid request ... tproject_id`; `#report` hidden | PASS |
+| 2165-12 | Unknown project `tproject_id=999999` | 404 `tproject_not_found`; Not found card | 404; heading `Not found`, code `tproject_not_found` | PASS |
+| 2165-13 | No-rights `schnorights` on project 8 | 403 `no_right`; localized Access denied card; report hidden | 403 `no_right`; `Access denied ... no_right` | PASS |
+| 2165-14 | Anonymous request | 401 `not_authenticated`; redirect to login with `destination` | 401; redirected `/login.php?note=expired&destination=...specChurn.html?...` | PASS |
+| 2165-15 | ASIDE Test Specification entry | item `Test Specification Design Churn` → `specChurn` action with `tproject_id` context | aside init returns label + `/gui/templates/testcases/specChurn.html?tproject_id=8&tplan_id=52` | PASS |
+| 2165-16 | Locale RO, error codes, quality gates | RO labels/banner/footer; `POST`+Origin 405; `HEAD` 200; bad window/band 400; gate 9/9; JSON ×10; `php -l`; console clean; no new Error/Warning | RO `Rotație...`, `Caz de test`, banner RO; POST 405 `method_not_allowed`, HEAD 200; 400 `invalid_request`; gate 9/9, JSON OK, `php -l` OK; 0 console errors; `events` only AUDIT (level 16) denial | PASS |
+
+**Result:** PASS (16/16). Net-new read-only Test Specification Design Churn over `tcversions`: per-case versions/rework/in-window/newest/last-change/days-since/plans/stale, 4 churn bands, 13 project KPIs + verdict and a per-suite roll-up for project 8 (volatile) with a per-case accessible version-history modal. BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; window, band, suite, CSV, locale, denial and error paths behave as specified.
