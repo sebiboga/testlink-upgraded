@@ -215,7 +215,7 @@ function q(name) { return new URLSearchParams(window.location.search).get(name);
 function issueKey(code) {
   return { dup_external: 'spi.issueDupExternal', duplicate_name: 'spi.issueDuplicateName',
     missing_external: 'spi.issueMissingExternal', empty_case: 'spi.issueEmptyCase',
-    no_steps: 'spi.issueNoSteps' }[code] || code;
+    no_steps: 'spi.issueNoSteps', ok: 'spi.sevOk' }[code] || code;
 }
 function severityKey(v) {
   return { high: 'spi.sevHigh', medium: 'spi.sevMedium', low: 'spi.sevLow', ok: 'spi.sevOk' }[v] || 'spi.sevOk';
