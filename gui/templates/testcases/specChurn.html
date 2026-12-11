@@ -460,6 +460,9 @@ function openDetailModal(tcaseId, name, trigger) {
   $('#detailModalBody').html('<div class="detail-empty"><span class="spinner"></span>'
     + esc(TLi18n.t('sch.loading')) + '</div>');
   var params = new URLSearchParams({ action: 'detail', tproject_id: q('tproject_id'), tcase_id: tcaseId });
+  if (currentData && currentData.filter && currentData.filter.window_days) {
+    params.set('window_days', String(currentData.filter.window_days));
+  }
   $.ajax({
     url: API, method: 'GET', data: params.toString(), dataType: 'json',
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
