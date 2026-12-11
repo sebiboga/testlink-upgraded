@@ -310,6 +310,7 @@ $TLS_link_report_milestone_delivery = "Livrarea pe repere a planului de testare"
 $TLS_link_report_build_release_readiness = "Pregătirea lansării pe builduri"; // Build release readiness report (Refs #2087)
 $TLS_href_spec_complexity = "Profilul de complexitate al specificației de test"; // Test Specification Complexity Profile (Refs #2092)
 $TLS_href_suite_structure = "Profilul structurii suitelor de test"; // Test Suite Structure Profile (Refs #2164)
+$TLS_href_spec_churn = "Rotație de proiectare a specificației de testare"; // Test Specification Design Churn (Refs #2165)
 $TLS_link_report_assignment_ageing = "Îmbătrânirea atribuțiilor planului de testare";
 $TLS_link_report_platform_divergence = "Divergența Rezultatelor între Platforme"; // Cross-platform result divergence report (Refs #2097)
 $TLS_link_report_tc_keyword_coverage = "Acoperirea cu cuvinte cheie a cazurilor de test"; // Test case keyword coverage report (Refs #2099)

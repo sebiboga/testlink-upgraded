@@ -915,6 +915,10 @@ if ($show('tests_design')) {
         // the project's suite tree (read-only project report).
         $items[] = array('label' => lang_get('href_suite_structure'),
                          'href' => (string)$u('suiteStructure'));
+        // Refs #2165: Test Specification Design Churn - how often each test
+        // case is reworked (version churn), rolled up by suite.
+        $items[] = array('label' => lang_get('href_spec_churn'),
+                         'href' => (string)$u('specChurn'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

@@ -3055,6 +3055,12 @@ function getActions(&$gui,$baseURL) {
   $actions->suiteStructure =
     "/gui/templates/testcases/suiteStructure.html?{$ctx}";
 
+  // Refs #2165: Test Specification Design Churn (net-new read-only project
+  // report). Backed by api/specchurn, which enforces mgt_view_tc on the
+  // addressed project before resolving it.
+  $actions->specChurn =
+    "/gui/templates/testcases/specChurn.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 
