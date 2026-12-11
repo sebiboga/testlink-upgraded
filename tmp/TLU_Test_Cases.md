@@ -51467,3 +51467,33 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2165-16 | Locale RO, error codes, quality gates | RO labels/banner/footer; `POST`+Origin 405; `HEAD` 200; bad window/band 400; gate 9/9; JSON ×10; `php -l`; console clean; no new Error/Warning | RO `Rotație...`, `Caz de test`, banner RO; POST 405 `method_not_allowed`, HEAD 200; 400 `invalid_request`; gate 9/9, JSON OK, `php -l` OK; 0 console errors; `events` only AUDIT (level 16) denial | PASS |
 
 **Result:** PASS (16/16). Net-new read-only Test Specification Design Churn over `tcversions`: per-case versions/rework/in-window/newest/last-change/days-since/plans/stale, 4 churn bands, 13 project KPIs + verdict and a per-suite roll-up for project 8 (volatile) with a per-case accessible version-history modal. BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; window, band, suite, CSV, locale, denial and error paths behave as specified.
+
+## Task — Issue #2166: Test Specification Integrity Audit (specIntegrity)
+
+**Suite:** Test Specification > Test Specification Integrity Audit / BFF `api/specintegrity/index.php`, screen `gui/templates/testcases/specIntegrity.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_2166.php` creates project `SPI2166` (id 1, prefix `SPI`) with suites `Core` (id 2) and nested `Core / Nested` (id 3) and eight cases: `Login` ext 101 + 1 step; `Login` ext 102 + 1 step; `Payments` ext 101 + 1 step; `No Ext` ext 0 + 1 step; `Empty Case` ext 105, empty summary, 0 steps; `No Steps` ext 106, summary, 0 steps; `Login` ext 107 + 1 step (different suite); `Unique` ext 108 + 1 step.
+- No-rights user `spi_norights/norights` (role 3 `<no rights>`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2166-01 | `GET ?action=init&tproject_id=1` as admin | 200 with context `SPI2166`/`SPI`, suites `Core` + `Core / Nested`, 5 issue codes | 200; context correct; suite paths `Core`, `Core / Nested`; codes `dup_external,duplicate_name,missing_external,empty_case,no_steps` | PASS |
+| 2166-02 | `GET ?action=report&tproject_id=1` | 8 cases / 6 flagged / 2 clean / 75% / high 3 / medium 2 / low 1 / dup-ext groups 1 & cases 2 / dup-name groups 1 & cases 2 / missing-ext 1 / empty 1 / no-steps 2 / verdict `at_risk`; 8 rows; 2 suite rows | exact match; rows sorted high→medium→low→ok; nested suite 2 cases / 0 flagged | PASS |
+| 2166-03 | Browser `specIntegrity.html?tproject_id=1` | at-risk banner, 13 KPI cards, 8-row sortable table, 2-row suite roll-up, footer localized | banner `6 of 8 test cases (75%)...`; KPIs 8/6/2/75/3/2/1/1/2/1/1/1/2; tables correct | PASS |
+| 2166-04 | Open `Details` on first `Login` (SPI-101) | modal: issues Duplicate external ID + Duplicate name; conflict lists `Payments` (same ext) and `Login` (same name); summary/preconditions | dialog focused; both issue chips; conflicts correct; summary `Login summary A`, `No preconditions.` | PASS |
+| 2166-05 | Apply issue filter `Duplicate external ID` | main table narrows to 2 rows (Login SPI-101, Payments SPI-101); context issue filter updated | 2 rows; context `Duplicate external ID` | PASS |
+| 2166-06 | Apply suite filter `Core / Nested` (regression: scoped KPIs) | table 2 rows; context scope `Core / Nested`; KPIs 2 cases / 0 flagged / 0% / verdict `clean` | rows 2; scope `Core / Nested`; KPIs 2/0/0; banner `Toate cele 2 cazuri...` (clean) | PASS |
+| 2166-07 | Clean cases (`Login` SPI-107, `Unique` SPI-108) issues/severity cells | localized `OK` chip, not raw `ok`/key | issues `OK`, severity `OK` (RO) | PASS |
+| 2166-08 | `Export CSV` | localized header row, `;` separator, formula guard, 8 data rows, success toast | 9 lines (header + 8); RO header `Caz de test;ID;Suită;...`; toast shown | PASS |
+| 2166-09 | Locale switch to `Română` | RO title/subtitle/banner/KPIs/footer; no raw `spi.*` keys | title `Audit de integritate...`; banner `6 din 8 cazuri...`; 0 raw keys | PASS |
+| 2166-10 | Open screen without `tproject_id` | client-side localized Invalid request card naming `tproject_id`, report hidden | `Cerere invalidă ... tproject_id`; `#report` hidden | PASS |
+| 2166-11 | Unknown project `tproject_id=999` | 404 `tproject_not_found`; Not found card | 404; code `tproject_not_found` | PASS |
+| 2166-12 | No-rights `spi_norights` on project 1 | 403 `no_right`; localized Access denied card; report hidden | 403 `no_right`; `Access denied ... no_right`; report not rendered | PASS |
+| 2166-13 | Anonymous `GET ?action=report&tproject_id=1` | 401 `not_authenticated` | 401 `not_authenticated` | PASS |
+| 2166-14 | `POST` same-origin; `HEAD`; bad action; bad tcase | 405 `method_not_allowed` (`Allow: GET, HEAD`); HEAD 200; 400 `invalid_request`; 404 `tcase_not_found` | 405; HEAD 200; bad action 400; bad tcase 404 | PASS |
+| 2166-15 | ASIDE Test Specification entry + footer | item `Test Specification Integrity Audit` → `specIntegrity` action with `tproject_id`; footer i18n on all bundles | aside init returns localized label + `/gui/templates/testcases/specIntegrity.html?tproject_id=1`; `footers.specIntegrity` present ×10 | PASS |
+| 2166-16 | Quality gates | i18n coverage 9/9; JSON valid ×10; `php -l` (BFF + common + aside); console clean; no new Error/Warning in `events` | gate 9/9, 15761 keys; JSON OK; `php -l` OK; 0 console errors; `events` only AUDIT (level 16) denials | PASS |
+
+**Result:** PASS (16/16). Net-new read-only Test Specification Integrity Audit over `nodes_hierarchy`/`tcversions`: per-case external ID, sibling duplicate name, missing external ID, empty summary, step count, issue codes/severity, 13 project KPIs + verdict and a per-suite roll-up for project 1 (at_risk). BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; suite/issue filters, CSV, locale, denial and error paths behave as specified. Two defects found while testing were fixed: clean rows displayed the raw `ok` label (commit `6e3c7e3e7`), and suite filtering left KPIs/verdict project-wide instead of scoped (commit `4b554f8fd`).
