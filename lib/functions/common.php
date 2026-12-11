@@ -3061,6 +3061,15 @@ function getActions(&$gui,$baseURL) {
   $actions->specChurn =
     "/gui/templates/testcases/specChurn.html?{$ctx}";
 
+  // Refs #2166: Test Specification Integrity Audit (net-new read-only project
+  // report). Surfaces duplicate external ids, duplicate sibling names, missing
+  // external ids, empty cases and cases without steps - an integrity check the
+  // legacy Duplicate Name Check (lib/testcases/nameCheck.php) only answered for
+  // a single case at creation time. Backed by api/specintegrity, which enforces
+  // mgt_view_tc on the addressed project before resolving it.
+  $actions->specIntegrity =
+    "/gui/templates/testcases/specIntegrity.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 

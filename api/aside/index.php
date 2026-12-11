@@ -919,6 +919,10 @@ if ($show('tests_design')) {
         // case is reworked (version churn), rolled up by suite.
         $items[] = array('label' => lang_get('href_spec_churn'),
                          'href' => (string)$u('specChurn'));
+        // Refs #2166: Test Specification Integrity Audit - duplicate/empty-ID
+        // and duplicate-name findings across the whole specification.
+        $items[] = array('label' => lang_get('href_spec_integrity'),
+                         'href' => (string)$u('specIntegrity'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

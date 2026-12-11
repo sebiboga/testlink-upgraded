@@ -4344,6 +4344,7 @@ $TLS_link_report_build_release_readiness = "Build Release Readiness"; // Build r
 $TLS_href_spec_complexity = "Test Specification Complexity Profile"; // Test Specification Complexity Profile (Refs #2092)
 $TLS_href_suite_structure = "Test Suite Structure Profile"; // Test Suite Structure Profile (Refs #2164)
 $TLS_href_spec_churn = "Rotatividade de design da especificação de testes"; // Test Specification Design Churn (Refs #2165)
+$TLS_href_spec_integrity = "Test Specification Integrity Audit"; // Test Specification Integrity Audit (Refs #2166)
 $TLS_link_report_assignment_ageing = "Envelhecimento das atribuições do plano de testes";
 $TLS_link_report_platform_divergence = "Cross-Platform Result Divergence"; // Cross-platform result divergence report (Refs #2097)
 $TLS_link_report_tc_keyword_coverage = "Test Case Keyword Coverage"; // Test case keyword coverage report (Refs #2099)
