@@ -356,7 +356,7 @@ $spiEval = function ($id) use ($cases, $latestVersion, $versions, $stepCounts,
 
 $evaluated = array();
 $summary = array(
-    'total_cases' => count($cases),
+    'total_cases' => count($scope),
     'clean' => 0,
     'flagged' => 0,
     'issue_rate_pct' => 0.0,
@@ -372,7 +372,7 @@ $summary = array(
     'no_steps_cases' => 0,
     'verdict' => 'no_data',
 );
-foreach ($cases as $id => $c) {
+foreach ($scope as $id => $c) {
     $e = $spiEval($id);
     $evaluated[$id] = $e;
     if ($e['severity'] === 'ok') {
@@ -398,12 +398,24 @@ foreach ($cases as $id => $c) {
     }
 }
 foreach ($extGroups as $ext => $ids) {
-    if (count($ids) > 1) {
+    $inScope = 0;
+    foreach ($ids as $other) {
+        if (isset($scope[$other])) {
+            $inScope++;
+        }
+    }
+    if ($inScope > 1) {
         $summary['dup_external_groups']++;
     }
 }
 foreach ($nameGroups as $key => $ids) {
-    if (count($ids) > 1) {
+    $inScope = 0;
+    foreach ($ids as $other) {
+        if (isset($scope[$other])) {
+            $inScope++;
+        }
+    }
+    if ($inScope > 1) {
         $summary['duplicate_name_groups']++;
     }
 }
