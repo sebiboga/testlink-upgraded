@@ -80,7 +80,11 @@ if (is_null($user)) {
     tcrFail(401, 'not_authenticated');
 }
 
-$action = strtolower(trim((string)($_GET['action'] ?? 'init')));
+$rawAction = $_GET['action'] ?? 'init';
+if (is_array($rawAction)) {
+    tcrFail(400, 'invalid_request');
+}
+$action = strtolower(trim((string)$rawAction));
 if (!in_array($action, array('init', 'report', 'detail'), true)) {
     tcrFail(400, 'invalid_request');
 }
@@ -326,7 +330,7 @@ $tcrEval = function ($id) use ($cases, $latestVersion, $versions, $versionCount,
         'tcase_id' => $id,
         'tcase_name' => $cases[$id]['name'],
         'external_raw' => $ext,
-        'external_id' => ($projectPrefix !== '' && $ext > 0) ? $projectPrefix . '-' . $ext : (string)$ext,
+        'external_id' => ($ext > 0) ? (($projectPrefix !== '' ? $projectPrefix . '-' : '') . $ext) : '',
         'suite_id' => intval($cases[$id]['suite']),
         'suite_path' => $tcrWalk($cases[$id]['suite']),
         'version' => $v ? intval($v['version']) : 0,

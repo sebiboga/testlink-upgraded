@@ -489,6 +489,14 @@ function openDetailModal(tcaseId, trigger) {
   }).fail(function (xhr) {
     var body = null;
     try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+    if (xhr.status === 401) {
+      var code = (body && body.code) || 'not_authenticated';
+      if (code === 'session_expired' || code === 'not_authenticated') {
+        window.location.href = '/login.php?note=expired&destination='
+          + encodeURIComponent(window.location.pathname + window.location.search);
+        return;
+      }
+    }
     $('#detailModalBody').html('<div class="detail-empty">' + esc(TLi18n.t('tcr.detailsError'))
       + ' <span class="code">' + esc((body && body.code) || ('http_' + xhr.status)) + '</span></div>');
   });
