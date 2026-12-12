@@ -169,7 +169,7 @@ table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: m
             <th scope="col" data-i18n="tcr.bandUnused">Unused</th>
             <th scope="col" data-i18n="tcr.bandSingle">Single-plan</th>
             <th scope="col" data-i18n="tcr.bandReused">Reused</th>
-            <th scope="col" data-i18n="tcr.colPlans">Plans</th>
+            <th scope="col" data-i18n="tcr.colLinks">Assignments</th>
             <th scope="col" data-i18n="tcr.colExecutions">Executions</th>
           </tr>
         </thead>
@@ -341,7 +341,7 @@ function renderSuites(data) {
       + '<td>' + (parseInt(s.unused, 10) || 0) + '</td>'
       + '<td>' + (parseInt(s.single, 10) || 0) + '</td>'
       + '<td>' + (parseInt(s.reused, 10) || 0) + '</td>'
-      + '<td>' + (parseInt(s.plans, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(s.links, 10) || 0) + '</td>'
       + '<td>' + (parseInt(s.executions, 10) || 0) + '</td>'
       + '</tr>';
   });

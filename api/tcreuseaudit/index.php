@@ -375,7 +375,8 @@ if ($action === 'detail') {
         if (count($planMeta) > 0) {
             $pin = implode(',', array_map('intval', array_keys($planMeta)));
             $nameRs = $db->get_recordset(
-                "SELECT id, name, active FROM {$tbl['testplans']} WHERE id IN (" . $pin . ")");
+                "SELECT tp.id, n.name, tp.active FROM {$tbl['testplans']} tp " .
+                "JOIN {$tbl['nodes_hierarchy']} n ON n.id = tp.id WHERE tp.id IN (" . $pin . ")");
             if (is_array($nameRs)) {
                 foreach ($nameRs as $r) {
                     $pid = intval($r['id']);
@@ -525,13 +526,13 @@ foreach ($scope as $id => $c) {
             'unused' => 0,
             'single' => 0,
             'reused' => 0,
-            'plans' => 0,
+            'links' => 0,
             'executions' => 0,
         );
     }
     $rollup[$sid]['cases']++;
     $rollup[$sid][$e['band']]++;
-    $rollup[$sid]['plans'] += $e['plans'];
+    $rollup[$sid]['links'] += $e['links'];
     $rollup[$sid]['executions'] += $e['executions'];
 }
 $rollupRows = array_values($rollup);
