@@ -51497,3 +51497,31 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2166-16 | Quality gates | i18n coverage 9/9; JSON valid ×10; `php -l` (BFF + common + aside); console clean; no new Error/Warning in `events` | gate 9/9, 15761 keys; JSON OK; `php -l` OK; 0 console errors; `events` only AUDIT (level 16) denials | PASS |
 
 **Result:** PASS (16/16). Net-new read-only Test Specification Integrity Audit over `nodes_hierarchy`/`tcversions`: per-case external ID, sibling duplicate name, missing external ID, empty summary, step count, issue codes/severity, 13 project KPIs + verdict and a per-suite roll-up for project 1 (at_risk). BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; suite/issue filters, CSV, locale, denial and error paths behave as specified. Two defects found while testing were fixed: clean rows displayed the raw `ok` label (commit `6e3c7e3e7`), and suite filtering left KPIs/verdict project-wide instead of scoped (commit `4b554f8fd`).
+
+## Task — Issue #2167: Test Case Reuse Inventory (tcReuseAudit)
+
+**Suite:** Test Specification > Test Case Reuse Inventory / BFF `api/tcreuseaudit/index.php`, screen `gui/templates/testcases/tcReuseAudit.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `php tmp/fixtures_2167.php` creates project `TCR Demo` (id 1, prefix `TCR`), suite `TCR Core Suite` (id 5), plans `TCR Plan A/B/C` (ids 2/3/4) with builds 1-3 and four cases: `TCR Reused TC` (linked + executed in A and B), `TCR Single TC` (linked + executed in A only), `TCR Dead TC` (never linked), `TCR LinkedNoRun TC` (linked to C, never executed) — expected 4 cases / 4 versions / 3 plans / 3 linked / 1 unused / 2 single / 1 reused / 4 assignments / 3 executions / 2 executed / 1 linked-never-run.
+- No-rights user `tcr_norights/norights` (role 3 `<no rights>`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2167-01 | `GET ?action=init&tproject_id=1` as admin | 200 with context `TCR Demo`/`TCR`, suite `TCR Core Suite`, bands `unused,single,reused` | 200; context correct; one suite; three bands | PASS |
+| 2167-02 | `GET ?action=report&tproject_id=1` | summary 4 cases / 4 versions / 3 plans / 3 linked / 1 unused / 2 single / 1 reused / 25% reuse / 25% unused / 4 assignments / 3 executions / 2 executed / 1 never run / verdict `watch`; 4 rows; suite roll-up `4/1/2/1/4/3` | exact match; rows sorted unused→single→reused; roll-up matches | PASS |
+| 2167-03 | Browser `tcReuseAudit.html?tproject_id=1` | watch banner, 13 KPI cards, 4-row sortable table, per-suite roll-up, localized footer | banner `Watch: 1 unused and 2 single-plan test cases found.`; KPIs 4/4/3/3/1/2/1/25/25/4/3/2/1; tables correct | PASS |
+| 2167-04 | Open `Details` on `TCR Reused TC` | modal: reuse `Reused`, plans 2 / assignments 2 / executions 2; table lists `TCR Plan A` and `TCR Plan B` (active, 1/1 each) with planView links | dialog focused; values exact; both plans listed with working links | PASS |
+| 2167-05 | `Escape` over the modal | modal closes, background `inert` removed, trigger refocused | modal removed from DOM; focus back on `Details` | PASS |
+| 2167-06 | Apply reuse filter `Unused` | main table narrows to `TCR Dead TC`; KPIs/roll-up stay project-scoped (table-only filter) | 1 row; KPIs still 4/1/2/1; banner unchanged | PASS |
+| 2167-07 | Apply suite filter `TCR Core Suite` | context scope updates; KPIs scoped to suite; table intact | scope `TCR Core Suite`; KPIs 4 cases; 4 rows | PASS |
+| 2167-08 | `Export CSV` | guarded UTF-8 CSV (`;` separator, BOM, formula guard), success toast, no console error | export triggered; 0 console errors | PASS |
+| 2167-09 | Locale switch to `Română` | RO title/subtitle/banner/KPI labels/columns/footer; no raw `tcr.*` keys | title `Inventarul reutilizarii cazurilor de test`; banner `Atentie: 1 cazuri nefolosite...`; columns RO; 0 raw keys | PASS |
+| 2167-10 | Open screen without `tproject_id` | localized Invalid request card naming the missing project, report hidden | `Cerere invalida ...` card visible, report body suppressed | PASS |
+| 2167-11 | Unknown project `tproject_id=99999` | 404 `tproject_not_found` | 404 `tproject_not_found` | PASS |
+| 2167-12 | No-rights `tcr_norights` on project 1 | 403 `no_right` for both `init` and `report` | 403 `no_right` (no project name leaked) | PASS |
+| 2167-13 | Anonymous; `POST`; `HEAD`; bad action/band/suite; missing/bad tcase | 401; 403/405; HEAD 200; 400 invalid; 404 tcase/project | 401; 403 (same-origin guard); HEAD 200; bad band/suite/action 400; unknown tcase 404; missing tcase 400 (fixed) | PASS |
+| 2167-14 | ASIDE Test Specification entry + footer + quality gates | localized item → `tcReuseAudit` with `tproject_id`; `footers.tcReuseAudit` ×10; i18n gate 9/9; JSON valid ×10; `php -l`; console clean; no new Error/Warning | aside wiring committed; footer present ×10; gate 9/9 (15842 keys); JSON OK; `php -l` OK; 0 console errors; new `events` only AUDIT login | PASS |
+
+**Result:** PASS (14/14). Net-new read-only Test Case Reuse Inventory over latest-design cases: per-case design versions, distinct plans pinning it, assignment links, executions and last execution, an unused/single-plan/reused band, 13 project KPIs + verdict and a per-suite roll-up for project 1 (`watch`). BFF enforces `mgt_view_tc` with the #1697 no-oracle ordering; suite/band filters, CSV, locale, denial and error paths behave as specified. Defects found while testing were fixed: plan names were read from `testplans.name` (does not exist; names live in `nodes_hierarchy`), the per-suite roll-up summed plan-case memberships under a misleading "Plans" header (now "Assignments"), and a missing `tcase_id` returned 404 instead of 400. Two `DATABASE` Error entries generated by the first defect were fixed before the final run (no new Error/Warning afterwards).

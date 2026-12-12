@@ -204,7 +204,10 @@ if ($bandFilter !== '' && !in_array($bandFilter, $bandCatalogue, true)) {
 $tcaseId = 0;
 if ($action === 'detail') {
     $tcaseId = tcrPositiveInt($_GET['tcase_id'] ?? null);
-    if ($tcaseId <= 0 || !isset($cases[$tcaseId])) {
+    if ($tcaseId <= 0) {
+        tcrFail(400, 'invalid_request');
+    }
+    if (!isset($cases[$tcaseId])) {
         tcrFail(404, 'tcase_not_found');
     }
 }
