@@ -3070,6 +3070,13 @@ function getActions(&$gui,$baseURL) {
   $actions->specIntegrity =
     "/gui/templates/testcases/specIntegrity.html?{$ctx}";
 
+  // Refs #2167: Test Case Reuse Inventory (net-new read-only project report).
+  // Answers which test cases are actually reused across test plans and which
+  // are dead design. Backed by api/tcreuseaudit, which enforces mgt_view_tc on
+  // the addressed project before resolving it.
+  $actions->tcReuseAudit =
+    "/gui/templates/testcases/tcReuseAudit.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 

@@ -331,3 +331,4 @@ $TLS_link_report_execution_data_quality = "Calitatea datelor de execuție"; // I
 
 $TLS_link_report_retest_lag = "Defazaj reluare teste eșuate pe plan"; // Test Plan Failure Retest Lag report (Refs #2162)
 $TLS_link_report_first_execution_latency = "Latența primei execuții pe plan de test"; // Test Plan First Execution Latency report (Refs #2163)
+$TLS_href_tc_reuse_audit = "Test Case Reuse Inventory"; // Test Case Reuse Inventory (Refs #2167)

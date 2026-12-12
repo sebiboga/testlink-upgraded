@@ -923,6 +923,10 @@ if ($show('tests_design')) {
         // and duplicate-name findings across the whole specification.
         $items[] = array('label' => lang_get('href_spec_integrity'),
                          'href' => (string)$u('specIntegrity'));
+        // Refs #2167: Test Case Reuse Inventory - which test cases are reused
+        // across test plans and which are dead design (read-only report).
+        $items[] = array('label' => lang_get('href_tc_reuse_audit'),
+                         'href' => (string)$u('tcReuseAudit'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),
