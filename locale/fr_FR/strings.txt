@@ -4338,3 +4338,4 @@ $TLS_link_report_retest_lag = "Test Plan Failure Retest Lag"; // Test Plan Failu
 $TLS_link_report_first_execution_latency = "Test Plan First Execution Latency"; // Test Plan First Execution Latency report (Refs #2163)
 $TLS_href_tc_reuse_audit = "Test Case Reuse Inventory"; // Test Case Reuse Inventory (Refs #2167)
 $TLS_href_tc_req_coverage = "Test Case Requirement Coverage"; // Test Case Requirement Coverage (Refs #2168)
+$TLS_href_tc_design_profile = "Test Case Design Profile"; // Test Case Design Profile (Refs #2169)

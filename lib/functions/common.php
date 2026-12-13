@@ -3085,6 +3085,15 @@ function getActions(&$gui,$baseURL) {
   $actions->tcReqCoverage =
     "/gui/templates/testcases/tcReqCoverage.html?{$ctx}";
 
+  // Refs #2169: Test Case Design Profile (net-new read-only project report).
+  // Summarizes the priority, automation (manual vs automated) and
+  // execution-time (estimate) shape of the specification, per case and rolled
+  // up by suite, with a per-case version drill-down. Backed by
+  // api/tcdesignprofile, which enforces mgt_view_tc on the addressed project
+  // before resolving it.
+  $actions->tcDesignProfile =
+    "/gui/templates/testcases/tcDesignProfile.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 

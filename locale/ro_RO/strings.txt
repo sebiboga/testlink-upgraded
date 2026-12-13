@@ -333,3 +333,4 @@ $TLS_link_report_retest_lag = "Defazaj reluare teste eșuate pe plan"; // Test P
 $TLS_link_report_first_execution_latency = "Latența primei execuții pe plan de test"; // Test Plan First Execution Latency report (Refs #2163)
 $TLS_href_tc_reuse_audit = "Test Case Reuse Inventory"; // Test Case Reuse Inventory (Refs #2167)
 $TLS_href_tc_req_coverage = "Test Case Requirement Coverage"; // Test Case Requirement Coverage (Refs #2168)
+$TLS_href_tc_design_profile = "Profil de proiectare al cazurilor de test"; // Test Case Design Profile (Refs #2169)

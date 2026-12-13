@@ -932,6 +932,10 @@ if ($show('tests_design')) {
         // stale links, and which are uncovered (read-only report).
         $items[] = array('label' => lang_get('href_tc_req_coverage'),
                          'href' => (string)$u('tcReqCoverage'));
+        // Refs #2169: Test Case Design Profile - priority, automation and
+        // execution-time shape of the whole specification (read-only report).
+        $items[] = array('label' => lang_get('href_tc_design_profile'),
+                         'href' => (string)$u('tcDesignProfile'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),
