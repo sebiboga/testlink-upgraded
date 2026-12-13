@@ -927,6 +927,11 @@ if ($show('tests_design')) {
         // across test plans and which are dead design (read-only report).
         $items[] = array('label' => lang_get('href_tc_reuse_audit'),
                          'href' => (string)$u('tcReuseAudit'));
+        // Refs #2168: Test Case Requirement Coverage - which test cases are
+        // traced to requirements on their latest version, which keep only
+        // stale links, and which are uncovered (read-only report).
+        $items[] = array('label' => lang_get('href_tc_req_coverage'),
+                         'href' => (string)$u('tcReqCoverage'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

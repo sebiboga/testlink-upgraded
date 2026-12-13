@@ -3077,6 +3077,14 @@ function getActions(&$gui,$baseURL) {
   $actions->tcReuseAudit =
     "/gui/templates/testcases/tcReuseAudit.html?{$ctx}";
 
+  // Refs #2168: Test Case Requirement Coverage (net-new read-only project
+  // report). Shows which test cases are traced to requirements on their latest
+  // design version, which only keep stale links on older versions, and which
+  // are entirely uncovered. Backed by api/tcreqcoverage, which enforces
+  // mgt_view_tc on the addressed project before resolving it.
+  $actions->tcReqCoverage =
+    "/gui/templates/testcases/tcReqCoverage.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 
