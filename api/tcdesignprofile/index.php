@@ -14,7 +14,7 @@
  *   - importance     1 = low, 2 = medium, 3 = high (TestLink default 2)
  *   - execution_type 1 = manual, 2 = automated
  *   - estimated_exec_duration  minutes (decimal), NULL/<=0 = no estimate
- *   - steps          active step nodes (nodes_hierarchy node_type_id = 5)
+ *   - steps          active step nodes (node_type_id = 9, joined to tcsteps)
  *   - active / is_open / status   design state of the latest version
  *
  * Actions
@@ -160,7 +160,7 @@ if (!$user->hasRight($db, 'mgt_view_tc', $tprojectId, 0, true)) {
 }
 
 $tbl = tlObjectWithDB::getDBTables(array(
-    'testprojects', 'nodes_hierarchy', 'tcversions',
+    'testprojects', 'nodes_hierarchy', 'tcversions', 'tcsteps',
 ));
 
 $projRs = $db->get_recordset(
@@ -356,7 +356,7 @@ if (count($scopeIds) > 0) {
     }
 }
 
-// Active step count of each latest version (step nodes: node_type_id = 5).
+// Active step count of each latest version (testcase_step nodes: type 9).
 $stepCount = array();
 $latestVersionIds = array();
 foreach ($latest as $cid => $m) {
@@ -368,7 +368,8 @@ if (count($latestVersionIds) > 0) {
         $stepRs = $db->get_recordset(
             "SELECT n.parent_id AS tcversion_id, COUNT(*) AS steps " .
             "FROM {$tbl['nodes_hierarchy']} n " .
-            "WHERE n.node_type_id = 5 AND n.parent_id IN (" . $in . ") " .
+            "JOIN {$tbl['tcsteps']} ts ON ts.id = n.id " .
+            "WHERE n.node_type_id = 9 AND n.parent_id IN (" . $in . ") AND ts.active = 1 " .
             "GROUP BY n.parent_id");
         if (is_array($stepRs)) {
             foreach ($stepRs as $r) {
