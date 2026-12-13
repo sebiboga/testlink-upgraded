@@ -15925,5 +15925,7 @@
   "trq.serverErrorTitle": "Eroare neașteptată",
   "trq.serverErrorBody": "Raportul nu a putut fi generat (HTTP {status}).",
   "trq.missingContext": "Deschideți acest raport din meniul Rapoarte pentru a selecta un proiect de test.",
-  "footers.tcReqCoverage": "Acoperire cerințe a cazurilor de test (Refs #2168)"
+  "footers.tcReqCoverage": "Acoperire cerințe a cazurilor de test (Refs #2168)",
+  "trq.searchTable": "Caută cazuri de test",
+  "trq.searchSuite": "Caută suite"
 }

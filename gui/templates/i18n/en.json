@@ -15925,5 +15925,7 @@
   "trq.serverErrorTitle": "Unexpected error",
   "trq.serverErrorBody": "The report could not be generated (HTTP {status}).",
   "trq.missingContext": "Open this report from the Reports menu so a test project is selected.",
-  "footers.tcReqCoverage": "Test Case Requirement Coverage (Refs #2168)"
+  "footers.tcReqCoverage": "Test Case Requirement Coverage (Refs #2168)",
+  "trq.searchTable": "Search test cases",
+  "trq.searchSuite": "Search suites"
 }

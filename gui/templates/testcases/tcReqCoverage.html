@@ -328,6 +328,7 @@ function renderTable(data) {
     if ($inp.length) {
       if (!$inp.attr('id')) { $inp.attr('id', 'tcReqCoverageTableSearch'); }
       if (!$inp.attr('name')) { $inp.attr('name', 'tcReqCoverageTableSearch'); }
+      $inp.attr('aria-label', TLi18n.t('trq.searchTable'));
     }
   }, 0);
 }
@@ -353,6 +354,14 @@ function renderSuites(data) {
   dtSuites = $('#tblSuites').DataTable({
     paging: false, searching: true, info: false, order: [[4, 'desc']]
   });
+  setTimeout(function () {
+    var $inp = $('#tblSuites').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'tcReqCoverageSuiteSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'tcReqCoverageSuiteSearch'); }
+      $inp.attr('aria-label', TLi18n.t('trq.searchSuite'));
+    }
+  }, 0);
 }
 function fillFilters(filters, filter) {
   var suite = '<option value="0">' + esc(TLi18n.t('trq.allSuites')) + '</option>';
