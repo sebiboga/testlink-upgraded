@@ -7,12 +7,29 @@ if ($pathInfo === '') {
 $segments = array_values(array_filter(explode('/', trim($pathInfo, '/')), 'strlen'));
 $route = implode('/', $segments);
 
-if (!in_array($route, ['urgency', 'urgency/suite', 'urgency/tcases'], true)) {
+$methods = [
+    'urgency' => ['GET'],
+    'urgency/suite' => ['GET', 'POST'],
+    'urgency/tcases' => ['POST'],
+];
+$method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+
+if (!isset($methods[$route])) {
     if (!headers_sent()) {
         header('Content-Type: application/json; charset=utf-8');
     }
     http_response_code(404);
     echo json_encode(['status' => 'error', 'message' => 'Unknown route']);
+    exit;
+}
+if (!in_array($method, $methods[$route], true)) {
+    if (!headers_sent()) {
+        header('Allow: ' . implode(', ', $methods[$route]));
+        header('Content-Type: application/json; charset=utf-8');
+        header('X-Content-Type-Options: nosniff');
+    }
+    http_response_code(405);
+    echo json_encode(['status' => 'error', 'message' => 'Method not allowed']);
     exit;
 }
 

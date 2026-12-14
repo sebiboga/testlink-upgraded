@@ -2,6 +2,8 @@
 require_once(dirname(__FILE__) . '/../../config.inc.php');
 require_once('common.php');
 
+doSessionStart();
+setPaths();
 $db = new database(DB_TYPE);
 doDBConnect($db);
 
@@ -21,7 +23,8 @@ if ($method !== 'GET' && $method !== 'HEAD') {
 }
 
 $allowed = array('tproject_id', 'tplan_id', 'id', 'node_id', 'level', 'build_id',
-    'platform_id', 'form_token', 'testcases', 'testcases_to_show');
+    'platform_id', 'form_token', 'testcases', 'testcases_to_show',
+    'high_urgency', 'medium_urgency', 'low_urgency');
 $qs = array();
 foreach ((array)($_GET ?? array()) as $key => $value) {
     if (!in_array($key, $allowed, true) && strpos($key, 'filter_') !== 0) {

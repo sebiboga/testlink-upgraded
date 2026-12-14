@@ -2243,24 +2243,68 @@ function urgencyRights($user, $db, $tproject_id) {
     return (bool)$user->hasRight($db, 'testplan_planning', $tproject_id);
 }
 
-function urgencyNeedCtx($body, $tplanMgr) {
+function urgencyNeedCtx($body, $tplanMgr, $user, $db) {
+    bffEnforceSession($db);
     $tplan_id = intval($body['tplan_id'] ?? ($_GET['tplan_id'] ?? 0));
-    $tproject_id = intval($body['tproject_id'] ?? ($_GET['tproject_id'] ?? 0));
     if ($tplan_id <= 0) {
         http_response_code(400);
         out(['status' => 'error', 'message' => 'Invalid test plan id',
              'error_code' => 'NO_TPLAN']);
     }
-    if ($tproject_id <= 0) {
-        $info = $tplanMgr->get_by_id($tplan_id);
-        $tproject_id = intval($info['testproject_id'] ?? 0);
+    $info = $tplanMgr->get_by_id($tplan_id);
+    $tproject_id = intval($info['testproject_id'] ?? $info['parent_id'] ?? 0);
+    $supplied = intval($body['tproject_id'] ?? ($_GET['tproject_id'] ?? 0));
+    if ($supplied > 0 && $supplied !== $tproject_id) {
+        http_response_code(403);
+        out(['status' => 'error', 'message' => 'No permission']);
     }
     if ($tproject_id <= 0) {
         http_response_code(400);
         out(['status' => 'error', 'message' => 'Invalid test project id',
              'error_code' => 'NO_TPROJECT']);
     }
+    $accessible = $user->getAccessibleTestPlans($db, $tproject_id, null,
+        ['output' => 'mapfull', 'active' => null]);
+    $allowed = [];
+    foreach ((array)$accessible as $row) {
+        $allowed[intval($row['id'] ?? 0)] = true;
+    }
+    if (!isset($allowed[$tplan_id])) {
+        http_response_code(403);
+        out(['status' => 'error', 'message' => 'No permission']);
+    }
     return [$tproject_id, $tplan_id];
+}
+
+function urgencyPlanOwnsSuite($db, $tplan_id, $tsuite_id) {
+    $tbl = tlObjectWithDB::getDBTables(['testplan_tcversions', 'nodes_hierarchy']);
+    $sql = "SELECT COUNT(DISTINCT NSU.id) AS qty FROM {$tbl['testplan_tcversions']} TPTCV " .
+           "JOIN {$tbl['nodes_hierarchy']} NHV ON NHV.id = TPTCV.tcversion_id " .
+           "JOIN {$tbl['nodes_hierarchy']} NTC ON NTC.id = NHV.parent_id " .
+           "JOIN {$tbl['nodes_hierarchy']} NSU ON NSU.id = NTC.parent_id " .
+           "WHERE TPTCV.testplan_id = " . intval($tplan_id) .
+           " AND NSU.id = " . intval($tsuite_id);
+    foreach ((array)$db->get_recordset($sql) as $row) {
+        return intval($row['qty'] ?? 0) > 0;
+    }
+    return false;
+}
+
+function urgencyPlanOwnsTcases($db, $tplan_id, $tcversionIds) {
+    $ids = array_values(array_filter(array_map('intval', $tcversionIds)));
+    if (count($ids) === 0) { return false; }
+    $tbl = tlObjectWithDB::getDBTables(['testplan_tcversions']);
+    $sql = "SELECT tcversion_id FROM {$tbl['testplan_tcversions']} " .
+           "WHERE testplan_id = " . intval($tplan_id) .
+           " AND tcversion_id IN (" . implode(',', $ids) . ")";
+    $owned = [];
+    foreach ((array)$db->get_recordset($sql) as $row) {
+        $owned[intval($row['tcversion_id'] ?? 0)] = true;
+    }
+    foreach ($ids as $id) {
+        if (!isset($owned[$id])) { return false; }
+    }
+    return true;
 }
 
 /**
@@ -2376,6 +2420,7 @@ function urgencyPlatforms(&$db, $tplan_id, $requested = null) {
 // plan that have directly-linked test cases (setSuiteUrgency scope), with
 // their current linked-tcversion urgency summary.
 if ($method === 'GET' && count($segments) === 1 && $segments[0] === 'urgency') {
+    bffEnforceSession($db);
     $tproject_id = intval($_GET['tproject_id'] ?? 0);
     if ($tproject_id <= 0) {
         $tproject_id = needTprojectId();
@@ -2531,7 +2576,7 @@ if ($method === 'GET' && count($segments) === 1 && $segments[0] === 'urgency') {
 if ($method === 'GET' && count($segments) === 2 &&
     $segments[0] === 'urgency' && $segments[1] === 'suite') {
     list($tproject_id, $tplan_id) =
-        urgencyNeedCtx($_GET, new testplan($db));
+        urgencyNeedCtx($_GET, new testplan($db), $user, $db);
     if (!urgencyRights($user, $db, $tproject_id)) {
         http_response_code(403);
         out(['status' => 'error', 'message' => 'No permission']);
@@ -2540,6 +2585,11 @@ if ($method === 'GET' && count($segments) === 2 &&
     if ($tsuite_id <= 0) {
         http_response_code(400);
         out(['status' => 'error', 'message' => 'Invalid suite id',
+             'error_code' => 'NO_SUITE']);
+    }
+    if (!urgencyPlanOwnsSuite($db, $tplan_id, $tsuite_id)) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Suite is not linked to this test plan',
              'error_code' => 'NO_SUITE']);
     }
 
@@ -2655,7 +2705,7 @@ if ($method === 'GET' && count($segments) === 2 &&
 if ($method === 'POST' && count($segments) === 2 &&
     $segments[0] === 'urgency' && $segments[1] === 'suite') {
     $body = getBody();
-    list($tproject_id, $tplan_id) = urgencyNeedCtx($body, new testplan($db));
+    list($tproject_id, $tplan_id) = urgencyNeedCtx($body, new testplan($db), $user, $db);
     if (!urgencyRights($user, $db, $tproject_id)) {
         http_response_code(403);
         out(['status' => 'error', 'message' => 'No permission']);
@@ -2672,6 +2722,11 @@ if ($method === 'POST' && count($segments) === 2 &&
         out(['status' => 'error', 'message' => 'Invalid urgency value',
              'error_code' => 'BAD_URGENCY']);
     }
+    if (!urgencyPlanOwnsSuite($db, $tplan_id, $tsuite_id)) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Suite is not linked to this test plan',
+             'error_code' => 'NO_SUITE']);
+    }
     $tplanMgr = new testPlanUrgency($db);
     $ret = $tplanMgr->setSuiteUrgency($tplan_id, $tsuite_id, $urgency);
     out([
@@ -2685,7 +2740,7 @@ if ($method === 'POST' && count($segments) === 2 &&
 if ($method === 'POST' && count($segments) === 2 &&
     $segments[0] === 'urgency' && $segments[1] === 'tcases') {
     $body = getBody();
-    list($tproject_id, $tplan_id) = urgencyNeedCtx($body, new testplan($db));
+    list($tproject_id, $tplan_id) = urgencyNeedCtx($body, new testplan($db), $user, $db);
     if (!urgencyRights($user, $db, $tproject_id)) {
         http_response_code(403);
         out(['status' => 'error', 'message' => 'No permission']);
@@ -2702,6 +2757,11 @@ if ($method === 'POST' && count($segments) === 2 &&
         http_response_code(422);
         out(['status' => 'error', 'message' => 'No urgency changes provided',
              'error_code' => 'NO_SELECTION']);
+    }
+    if (!urgencyPlanOwnsTcases($db, $tplan_id, array_keys($items))) {
+        http_response_code(400);
+        out(['status' => 'error', 'message' => 'Test cases are not linked to this test plan',
+             'error_code' => 'NO_TESTCASE']);
     }
     $tplanMgr = new testPlanUrgency($db);
     $failed = 0;

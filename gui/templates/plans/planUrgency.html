@@ -81,6 +81,7 @@ table.tcs tr:hover td { background: #f7fdfd; }
   <button class="btn-dark" id="btnReload" data-i18n-title="purg.reload"><i class="fa fa-rotate-right"></i></button>
 </div>
 <div class="empty" id="noTplan" style="display:none;" data-i18n="purg.noTestplan">Please select a test plan</div>
+<div class="empty" id="noPermission" style="display:none;" data-i18n="assign.noRights">You do not have enough rights to access this feature.</div>
 <div id="workArea" style="display:none;">
   <div class="layout">
     <div class="suitePane">
@@ -119,12 +120,12 @@ table.tcs tr:hover td { background: #f7fdfd; }
 </div>
 <div class="footer" id="footerInfo"></div>
 <div class="footer"><span data-i18n="footers.planUrgency">TestLink 2.0.1 - Set Test Plan Urgency</span></div>
-<div class="toast" id="toast"></div>
-<div class="modal fade" id="helpModal" tabindex="-1" role="dialog">
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal fade" id="helpModal" tabindex="-1" role="dialog" aria-labelledby="helpTitle">
   <div class="modal-dialog modal-lg" role="document"><div class="modal-content">
     <div class="modal-header">
       <h5 class="modal-title" id="helpTitle">-</h5>
-      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      <button type="button" class="close" data-dismiss="modal" data-i18n-title="common.close"><span aria-hidden="true">&times;</span></button>
     </div>
     <div class="modal-body"><div class="help-body" id="helpBody"></div></div>
     <div class="modal-footer">
@@ -140,6 +141,7 @@ table.tcs tr:hover td { background: #f7fdfd; }
 var API = '/api/planurgency/index.php';
 var tplanId = 0, tprojectId = 0, buildId = 0, platformId = 0, suiteId = 0;
 var suites = [], items = [], busy = false, autoHelp = false, pendingSuiteUrgency = 0;
+var requestedSuiteId = 0;
 var filterKeys = ['form_token','testcases','testcases_to_show','filter_tc_id','filter_testcase_name','filter_toplevel_testsuite','filter_keywords','filter_workflow_status','filter_importance','filter_priority','filter_execution_type','filter_assigned_user','filter_custom_fields','filter_platforms','filter_result','filter_keywords_filter_type'];
 
 $(function () {
@@ -149,10 +151,17 @@ $(function () {
   buildId = parseInt(p.get('build_id') || '0', 10);
   platformId = parseInt(p.get('platform_id') || '0', 10);
   suiteId = parseInt(p.get('id') || p.get('node_id') || '0', 10);
+  requestedSuiteId = suiteId;
   autoHelp = p.get('level') === 'testproject';
   if (p.has('high_urgency')) pendingSuiteUrgency = 3;
   if (p.has('medium_urgency')) pendingSuiteUrgency = 2;
   if (p.has('low_urgency')) pendingSuiteUrgency = 1;
+  if (pendingSuiteUrgency > 0) {
+    ['high_urgency', 'medium_urgency', 'low_urgency'].forEach(function (k) {
+      p.delete(k);
+    });
+    history.replaceState({}, '', location.pathname + '?' + p.toString() + location.hash);
+  }
 
   TLi18n.load(function () {
     TLi18n.apply();
@@ -163,7 +172,7 @@ $(function () {
 
   $('#tplanSel').on('change', function () {
     tplanId = parseInt($(this).val() || '0', 10);
-    buildId = 0; platformId = 0; suiteId = 0;
+    buildId = 0; platformId = 0; suiteId = 0; requestedSuiteId = 0;
     syncUrl(); load();
   });
   $('#buildSel').on('change', function () {
@@ -178,6 +187,12 @@ $(function () {
   $('#btnHelp').on('click', openHelp);
   $('#suiteList').on('click', 'li[data-id]', function () {
     selectSuite(parseInt($(this).attr('data-id'), 10));
+  });
+  $('#suiteList').on('keydown', 'li[data-id]', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      selectSuite(parseInt($(this).attr('data-id'), 10));
+    }
   });
   $('.suiteBtns button').on('click', function () {
     doSetSuiteUrgency(parseInt($(this).attr('data-urgency'), 10));
@@ -196,11 +211,15 @@ function toast(msg, isErr) {
   $t.data('tm', setTimeout(function () { $t.hide(); }, 3500));
 }
 function filterQs() {
-  var p = new URLSearchParams(window.location.search), parts = [];
-  filterKeys.forEach(function (k) {
-    if (p.has(k)) { parts.push(k + '=' + encodeURIComponent(p.get(k))); }
+  var p = new URLSearchParams(window.location.search), out = new URLSearchParams();
+  p.forEach(function (v, k) {
+    var base = k.replace(/\[[^\]]*\]$/, '');
+    if (filterKeys.indexOf(base) >= 0 || filterKeys.indexOf(k) >= 0) {
+      out.append(k, v);
+    }
   });
-  return parts.length ? '&' + parts.join('&') : '';
+  var s = out.toString();
+  return s ? '&' + s : '';
 }
 function syncUrl() {
   var url = new URL(window.location.href);
@@ -212,6 +231,14 @@ function syncUrl() {
   window.history.replaceState({}, '', url);
 }
 function apiFail(xhr) {
+  if (xhr.status === 401) {
+    window.location.href = '/login.php?note=expired';
+    return;
+  }
+  if (xhr.status === 403) {
+    $('#workArea').hide(); $('#noTplan').hide(); $('#noPermission').show();
+    return;
+  }
   var msg = TLi18n.t('common.error');
   try { msg = JSON.parse(xhr.responseText).message || msg; } catch (e) {}
   toast(msg, true);
@@ -277,18 +304,20 @@ function renderSuites() {
   var $ul = $('#suiteList').empty();
   $('#suiteCount').text('(' + suites.length + ')');
   if (!suites.length) {
+    pendingSuiteUrgency = 0;
     $ul.append('<li class="empty-li">' + esc(TLi18n.t('purg.noSuites')) + '</li>');
     $('#selSuiteName').text('-'); items = []; renderRows([]); return;
   }
   var valid = false;
   suites.forEach(function (s) {
-    if (s.id === suiteId) { valid = true; }
-    $ul.append('<li data-id="' + s.id + '"' + (s.id === suiteId ? ' class="sel"' : '') + '>'
+    if (s.id === requestedSuiteId) { valid = true; }
+    $ul.append('<li data-id="' + s.id + '" tabindex="0" role="button"' + (s.id === suiteId ? ' class="sel"' : '') + '>'
       + '<span>' + esc(s.name) + '</span><span><span style="color:#b58900;font-size:12px;margin-right:6px;">'
       + s.tc_qty + '</span><span class="urg-badge ' + badgeClass(s.urgency) + '">'
       + esc(badgeLabel(s.urgency)) + '</span></span></li>');
   });
-  if (!valid) { suiteId = parseInt(suites[0].id, 10); }
+  if (!valid) { pendingSuiteUrgency = 0; }
+  if (!requestedSuiteId || !valid) { suiteId = parseInt(suites[0].id, 10); }
   selectSuite(suiteId);
 }
 function selectSuite(id) {
