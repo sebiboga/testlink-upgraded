@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title data-i18n="purg.title">Set Test Plan Urgency</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #f2f2f2; font-family: 'Ruda', sans-serif; color: #333; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.toolbar select { font-size: 13px; padding: 5px 8px; border-radius: 4px; border: 0; background: #fff; min-width: 210px; }
+.btn-teal { background: #4ECDC4; color: #fff; border: 0; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #353b48; color: #fff; border: 0; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-dark:hover { background: #2c313a; }
+.btn-high { background: #e6605e; } .btn-high:hover { background: #d54f4d; }
+.btn-med { background: #f0ad4e; } .btn-med:hover { background: #df9d3e; }
+.btn-low { background: #6c9bd1; } .btn-low:hover { background: #5b8ac0; }
+.layout { display: flex; gap: 18px; padding: 18px 24px 8px; align-items: stretch; flex-wrap: wrap; }
+.suitePane { flex: 0 0 320px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; display: flex; flex-direction: column; min-height: 360px; max-height: 70vh; }
+.suitePane h3 { margin: 0; padding: 11px 14px; background: #22242a; color: #fff; font-size: 13px; letter-spacing: .5px; }
+.suitePane h3 .cnt { float: right; opacity: .75; font-weight: 400; }
+.suitePane ul { list-style: none; margin: 0; padding: 6px 0; overflow-y: auto; flex: 1; }
+.suitePane ul li { padding: 8px 14px; font-size: 13px; cursor: pointer; border-left: 3px solid transparent; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.suitePane ul li:hover { background: #f4fbfb; }
+.suitePane ul li.sel { background: #e0f5f4; border-left-color: #4ECDC4; font-weight: 700; }
+.suitePane ul li.empty-li { cursor: default; color: #aaa; font-style: italic; }
+.urg-badge { font-size: 11px; font-weight: 700; border-radius: 10px; padding: 2px 9px; color: #fff; white-space: nowrap; }
+.urg-badge.u-h { background: #e6605e; } .urg-badge.u-m { background: #f0ad4e; } .urg-badge.u-l { background: #6c9bd1; } .urg-badge.u-x { background: #95a5a6; }
+.mainPane { flex: 1 1 520px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); overflow: hidden; display: flex; flex-direction: column; }
+.paneHead { background: #22242a; color: #fff; font-size: 13px; padding: 11px 14px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+.paneHead .suiteBtns { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.paneHead .lbl { opacity: .8; font-weight: 400; font-size: 12px; }
+.tableWrap { overflow: auto; flex: 1; }
+table.tcs { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.tcs th { background: #fafafa; text-align: left; padding: 9px 12px; border-bottom: 2px solid #eee; font-size: 12px; color: #555; white-space: nowrap; }
+table.tcs th.c, table.tcs td.c { text-align: center; }
+table.tcs td { padding: 8px 12px; border-bottom: 1px solid #f0f0f0; vertical-align: middle; }
+table.tcs tr:hover td { background: #f7fdfd; }
+.tcname { font-weight: 600; }
+.tclinks a { color: #4ECDC4; margin-right: 6px; text-decoration: none; }
+.radioOpt { white-space: nowrap; margin-right: 10px; cursor: pointer; font-size: 12.5px; }
+.prio-tag { font-weight: 700; border-radius: 10px; padding: 2px 10px; font-size: 11.5px; color: #fff; display: inline-block; }
+.prio-tag.p-h { background: #e6605e; } .prio-tag.p-m { background: #f0ad4e; } .prio-tag.p-l { background: #6c9bd1; }
+.actions { display: flex; gap: 12px; padding: 12px 14px; align-items: center; border-top: 1px solid #eee; flex-wrap: wrap; }
+.hintline { font-size: 12px; color: #888; }
+.desc { padding: 10px 14px 16px; font-size: 12px; color: #777; }
+.empty { background: #fff; border-radius: 8px; padding: 26px; text-align: center; color: #888; font-size: 13px; margin: 18px 24px; }
+.footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; }
+.toast.err { background: #e6605e; }
+.help-body { font-size: 13.5px; line-height: 1.65; }
+.help-warn { background: #fff3cd; border: 1px solid #f0d68a; color: #856404; border-radius: 6px; padding: 8px 12px; margin-bottom: 10px; }
+#helpModal .modal-header { background: #22242a; color: #fff; }
+#helpModal .close { color: #fff; }
+</style>
+</head>
+<body>
+<div class="header">
+  <span data-i18n="purg.title">Set Test Plan Urgency</span>
+  <span class="sub" data-i18n="purg.headerSub">assign urgency to the test cases of this test plan</span>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+<div class="toolbar">
+  <span class="ctx"><span data-i18n="purg.testProject">Test Project</span>: <b id="tprojectName">-</b></span>
+  <span class="ctx"><label for="tplanSel" data-i18n="purg.testPlan">Test Plan</label>:</span>
+  <select id="tplanSel"></select>
+  <span class="ctx"><label for="buildSel" data-i18n="purg.build">Build</label>:</span>
+  <select id="buildSel" data-i18n-title="purg.buildTitle"></select>
+  <span class="ctx" id="platformCtx" style="display:none;"><label for="platformSel" data-i18n="purg.platform">Platform</label>:
+    <select id="platformSel" data-i18n-title="purg.platformTitle"></select></span>
+  <span style="flex:1"></span>
+  <button class="btn-dark" id="btnHelp" data-i18n-title="purg.helpTooltip"><i class="fa fa-circle-question"></i> <span data-i18n="purg.help">Help</span></button>
+  <button class="btn-dark" id="btnReload" data-i18n-title="purg.reload"><i class="fa fa-rotate-right"></i></button>
+</div>
+<div class="empty" id="noTplan" style="display:none;" data-i18n="purg.noTestplan">Please select a test plan</div>
+<div id="workArea" style="display:none;">
+  <div class="layout">
+    <div class="suitePane">
+      <h3><span data-i18n="purg.suites">Test Suites</span><span class="cnt" id="suiteCount"></span></h3>
+      <ul id="suiteList"></ul>
+    </div>
+    <div class="mainPane">
+      <div class="paneHead">
+        <span id="selSuiteName" class="tcname">-</span>
+        <span class="suiteBtns">
+          <span class="lbl" data-i18n="purg.setSuiteUrgency">Set urgency for test suite:</span>
+          <button class="btn-teal btn-high" data-urgency="3" data-i18n="purg.high">High</button>
+          <button class="btn-teal btn-med" data-urgency="2" data-i18n="purg.medium">Medium</button>
+          <button class="btn-teal btn-low" data-urgency="1" data-i18n="purg.low">Low</button>
+        </span>
+      </div>
+      <div class="tableWrap">
+        <table class="tcs">
+          <thead><tr>
+            <th data-i18n="purg.colTestcase">Test Case</th>
+            <th data-i18n="purg.colAssignedTo">Assigned To</th>
+            <th class="c" data-i18n="purg.colImportance">Importance</th>
+            <th class="c" colspan="3" data-i18n="purg.colUrgency">Urgency</th>
+            <th class="c" data-i18n="purg.colPriority">Priority</th>
+          </tr></thead>
+          <tbody id="tcRows"></tbody>
+        </table>
+      </div>
+      <div class="actions">
+        <button class="btn-teal" id="btnSaveTcs"><i class="fa fa-floppy-disk"></i> <span data-i18n="purg.saveTcs">Set Urgency for Test Cases</span></button>
+        <span class="hintline" id="dirtyHint" style="display:none;" data-i18n="purg.unsaved">unsaved changes</span>
+      </div>
+      <div class="desc" data-i18n="purg.description">Urgency multiplies with importance to compute execution priority.</div>
+    </div>
+  </div>
+</div>
+<div class="footer" id="footerInfo"></div>
+<div class="footer"><span data-i18n="footers.planUrgency">TestLink 2.0.1 - Set Test Plan Urgency</span></div>
+<div class="toast" id="toast"></div>
+<div class="modal fade" id="helpModal" tabindex="-1" role="dialog">
+  <div class="modal-dialog modal-lg" role="document"><div class="modal-content">
+    <div class="modal-header">
+      <h5 class="modal-title" id="helpTitle">-</h5>
+      <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="modal-body"><div class="help-body" id="helpBody"></div></div>
+    <div class="modal-footer">
+      <a class="btn-teal" href="/gui/templates/documentation/staticPage.html?key=test_urgency" target="_blank" rel="noopener"><span data-i18n="purg.openFull">Open full page</span></a>
+      <button type="button" class="btn-dark" data-dismiss="modal" data-i18n="common.close">Close</button>
+    </div>
+  </div></div>
+</div>
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/planurgency/index.php';
+var tplanId = 0, tprojectId = 0, buildId = 0, platformId = 0, suiteId = 0;
+var suites = [], items = [], busy = false, autoHelp = false, pendingSuiteUrgency = 0;
+var filterKeys = ['form_token','testcases','testcases_to_show','filter_tc_id','filter_testcase_name','filter_toplevel_testsuite','filter_keywords','filter_workflow_status','filter_importance','filter_priority','filter_execution_type','filter_assigned_user','filter_custom_fields','filter_platforms','filter_result','filter_keywords_filter_type'];
+
+$(function () {
+  var p = new URLSearchParams(window.location.search);
+  tplanId = parseInt(p.get('tplan_id') || '0', 10);
+  tprojectId = parseInt(p.get('tproject_id') || '0', 10);
+  buildId = parseInt(p.get('build_id') || '0', 10);
+  platformId = parseInt(p.get('platform_id') || '0', 10);
+  suiteId = parseInt(p.get('id') || p.get('node_id') || '0', 10);
+  autoHelp = p.get('level') === 'testproject';
+  if (p.has('high_urgency')) pendingSuiteUrgency = 3;
+  if (p.has('medium_urgency')) pendingSuiteUrgency = 2;
+  if (p.has('low_urgency')) pendingSuiteUrgency = 1;
+
+  TLi18n.load(function () {
+    TLi18n.apply();
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    load();
+    if (autoHelp) { openHelp(); }
+  });
+
+  $('#tplanSel').on('change', function () {
+    tplanId = parseInt($(this).val() || '0', 10);
+    buildId = 0; platformId = 0; suiteId = 0;
+    syncUrl(); load();
+  });
+  $('#buildSel').on('change', function () {
+    buildId = parseInt($(this).val() || '0', 10);
+    syncUrl(); load();
+  });
+  $('#platformSel').on('change', function () {
+    platformId = parseInt($(this).val() || '0', 10);
+    syncUrl(); load();
+  });
+  $('#btnReload').on('click', load);
+  $('#btnHelp').on('click', openHelp);
+  $('#suiteList').on('click', 'li[data-id]', function () {
+    selectSuite(parseInt($(this).attr('data-id'), 10));
+  });
+  $('.suiteBtns button').on('click', function () {
+    doSetSuiteUrgency(parseInt($(this).attr('data-urgency'), 10));
+  });
+  $(document).on('change', 'input[type=radio]', function () { $('#dirtyHint').show(); });
+  $('#btnSaveTcs').on('click', doSaveTcs);
+});
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(msg, isErr) {
+  var $t = $('#toast').text(msg).toggleClass('err', !!isErr).show();
+  clearTimeout($t.data('tm'));
+  $t.data('tm', setTimeout(function () { $t.hide(); }, 3500));
+}
+function filterQs() {
+  var p = new URLSearchParams(window.location.search), parts = [];
+  filterKeys.forEach(function (k) {
+    if (p.has(k)) { parts.push(k + '=' + encodeURIComponent(p.get(k))); }
+  });
+  return parts.length ? '&' + parts.join('&') : '';
+}
+function syncUrl() {
+  var url = new URL(window.location.href);
+  url.searchParams.set('tproject_id', String(tprojectId || ''));
+  url.searchParams.set('tplan_id', String(tplanId || ''));
+  url.searchParams.set('build_id', String(buildId || ''));
+  url.searchParams.set('platform_id', String(platformId || ''));
+  url.searchParams.set('id', String(suiteId || ''));
+  window.history.replaceState({}, '', url);
+}
+function apiFail(xhr) {
+  var msg = TLi18n.t('common.error');
+  try { msg = JSON.parse(xhr.responseText).message || msg; } catch (e) {}
+  toast(msg, true);
+}
+function load() {
+  if (tplanId <= 0 && tprojectId <= 0) {
+    $.getJSON('/api/projects/index.php').done(function (r) {
+      var list = (r && (r.data || r.items)) || [];
+      if (list.length) { tprojectId = parseInt(list[0].id, 10); load(); }
+      else { $('#noTplan').show(); $('#workArea').hide(); }
+    }).fail(apiFail);
+    return;
+  }
+  $.get(API + '/urgency?tproject_id=' + tprojectId + '&tplan_id=' + tplanId
+      + '&build_id=' + buildId + '&platform_id=' + platformId + filterQs())
+    .done(render).fail(apiFail);
+}
+function render(r) {
+  if (r.status !== 'ok') { toast(TLi18n.t('common.error'), true); return; }
+  tprojectId = parseInt(r.tproject.id, 10);
+  $('#tprojectName').text(r.tproject.name);
+  var $sel = $('#tplanSel').empty();
+  ((r.tplans || []).length ? r.tplans : [{id:0,name:'-'}]).forEach(function (tp) {
+    $sel.append('<option value="' + tp.id + '">' + esc(tp.name) + '</option>');
+  });
+  if (r.tplan && r.tplan.id > 0) { tplanId = parseInt(r.tplan.id, 10); $sel.val(String(tplanId)); }
+  else { tplanId = parseInt($sel.val() || '0', 10); }
+
+  var builds = r.builds || [];
+  $sel = $('#buildSel').empty();
+  (builds.length ? builds : [{id:0,name:'-'}]).forEach(function (b) {
+    var label = b.name + (b.closed ? ' (' + TLi18n.t('purg.closed') + ')' : '');
+    $sel.append('<option value="' + b.id + '">' + esc(label) + '</option>');
+  });
+  buildId = parseInt(r.build_id || 0, 10);
+  $sel.val(String(buildId));
+
+  var platforms = r.platforms || [];
+  $('#platformSel').empty().append('<option value="0">' + esc(TLi18n.t('purg.allPlatforms')) + '</option>');
+  platforms.forEach(function (p2) {
+    $('#platformSel').append('<option value="' + p2.id + '">' + esc(p2.name) + '</option>');
+  });
+  platformId = parseInt(r.platform_id || 0, 10);
+  $('#platformSel').val(String(platformId));
+  $('#platformCtx').toggle(platforms.length > 0);
+
+  var hasPlan = !!(r.tplan && r.tplan.id > 0);
+  $('#noTplan').toggle(!hasPlan);
+  $('#workArea').toggle(hasPlan);
+  document.title = hasPlan ? r.tplan.name + ' - ' + TLi18n.t('purg.title') : TLi18n.t('purg.title');
+  syncUrl();
+  if (!hasPlan) { $('#footerInfo').text(''); return; }
+
+  suites = r.suites || [];
+  renderSuites();
+}
+function badgeClass(u) { return u === 3 ? 'u-h' : u === 2 ? 'u-m' : u === 1 ? 'u-l' : 'u-x'; }
+function badgeLabel(u) {
+  return u === 3 ? TLi18n.t('purg.high') : u === 2 ? TLi18n.t('purg.medium')
+    : u === 1 ? TLi18n.t('purg.low') : TLi18n.t('purg.mixed');
+}
+function renderSuites() {
+  var $ul = $('#suiteList').empty();
+  $('#suiteCount').text('(' + suites.length + ')');
+  if (!suites.length) {
+    $ul.append('<li class="empty-li">' + esc(TLi18n.t('purg.noSuites')) + '</li>');
+    $('#selSuiteName').text('-'); items = []; renderRows([]); return;
+  }
+  var valid = false;
+  suites.forEach(function (s) {
+    if (s.id === suiteId) { valid = true; }
+    $ul.append('<li data-id="' + s.id + '"' + (s.id === suiteId ? ' class="sel"' : '') + '>'
+      + '<span>' + esc(s.name) + '</span><span><span style="color:#b58900;font-size:12px;margin-right:6px;">'
+      + s.tc_qty + '</span><span class="urg-badge ' + badgeClass(s.urgency) + '">'
+      + esc(badgeLabel(s.urgency)) + '</span></span></li>');
+  });
+  if (!valid) { suiteId = parseInt(suites[0].id, 10); }
+  selectSuite(suiteId);
+}
+function selectSuite(id) {
+  suiteId = id;
+  $('#suiteList li').removeClass('sel');
+  $('#suiteList li[data-id=' + id + ']').addClass('sel');
+  var name = $('#suiteList li[data-id=' + id + '] span:first').text();
+  $('#selSuiteName').text(name || '-');
+  syncUrl();
+  $.get(API + '/urgency/suite?tplan_id=' + tplanId + '&tproject_id=' + tprojectId
+      + '&tsuite_id=' + id + '&build_id=' + buildId + '&platform_id=' + platformId + filterQs())
+    .done(function (r) {
+      if (r.status !== 'ok') { toast(TLi18n.t('common.error'), true); return; }
+      items = r.items || [];
+      renderRows(items);
+      $('#dirtyHint').hide();
+      if (pendingSuiteUrgency > 0) {
+        var u = pendingSuiteUrgency; pendingSuiteUrgency = 0; saveSuiteUrgency(u);
+      }
+    }).fail(apiFail);
+}
+function levelClass(v) { return v === 3 ? 'p-h' : v === 2 ? 'p-m' : 'p-l'; }
+function levelLabel(v) {
+  return v === 3 ? TLi18n.t('purg.levelHigh') : v === 2 ? TLi18n.t('purg.levelMedium') : TLi18n.t('purg.levelLow');
+}
+function renderRows(list) {
+  var $tb = $('#tcRows').empty();
+  if (!list.length) {
+    $tb.append('<tr><td colspan="7" style="text-align:center;color:#aaa;padding:22px;">'
+      + esc(TLi18n.t('purg.suiteEmpty')) + '</td></tr>');
+    $('#footerInfo').text(''); return;
+  }
+  list.forEach(function (it) {
+    var radio = function (v) {
+      return '<label class="radioOpt"><input type="radio" name="urg_' + it.tcversion_id
+        + '" value="' + v + '"' + (it.urgency === v ? ' checked="checked"' : '') + '> '
+        + esc(levelLabel(v)) + '</label>';
+    };
+    $tb.append('<tr>'
+      + '<td><span class="tclinks">'
+      + '<a href="/gui/templates/testcases/tcView.html?tcase_id=' + it.testcase_id + '&tproject_id=' + tprojectId
+      + '" target="_blank" title="' + esc(TLi18n.t('purg.design')) + '"><i class="fas fa-pen-to-square"></i></a>'
+      + '<a href="/gui/templates/execute/execHistory.html?tcase_id=' + it.testcase_id + '&tproject_id=' + tprojectId
+      + '" target="_blank" title="' + esc(TLi18n.t('purg.execHistory')) + '"><i class="fas fa-clock-rotate-left"></i></a>'
+      + '</span><span class="tcname">' + esc(it.fullExternalId) + '</span>: ' + esc(it.name) + '</td>'
+      + '<td>' + esc(it.assigned_to || '') + '</td>'
+      + '<td class="c">' + esc(levelLabel(it.importance)) + '</td>'
+      + '<td colspan="3" class="c">' + radio(3) + radio(2) + radio(1) + '</td>'
+      + '<td class="c"><span class="prio-tag ' + levelClass(it.priority_level) + '">'
+      + esc(levelLabel(it.priority_level)) + ' (' + it.priority_value + ')</span></td></tr>');
+  });
+  $('#footerInfo').text(list.length + ' ' + TLi18n.t('purg.footerTcases'));
+}
+function saveSuiteUrgency(urgency) {
+  if (busy || suiteId <= 0 || tplanId <= 0) { return; }
+  busy = true;
+  $.ajax({
+    url: API + '/urgency/suite', method: 'POST', contentType: 'application/json',
+    headers: {'X-Requested-With': 'XMLHttpRequest'},
+    data: JSON.stringify({tplan_id: tplanId, tproject_id: tprojectId, tsuite_id: suiteId, urgency: urgency})
+  }).done(function (r) {
+    toast(r.status === 'ok' ? TLi18n.t('purg.feedbackOk') : TLi18n.t('purg.feedbackFail'), r.status !== 'ok');
+    load();
+  }).fail(apiFail).always(function () { busy = false; });
+}
+function doSetSuiteUrgency(urgency) { saveSuiteUrgency(urgency); }
+function doSaveTcs() {
+  if (busy || tplanId <= 0 || !items.length) { return; }
+  busy = true;
+  var changes = {};
+  items.forEach(function (it) {
+    var v = parseInt($('input[name=urg_' + it.tcversion_id + ']:checked').val() || '0', 10);
+    if (v > 0) { changes[it.tcversion_id] = v; }
+  });
+  $.ajax({
+    url: API + '/urgency/tcases', method: 'POST', contentType: 'application/json',
+    headers: {'X-Requested-With': 'XMLHttpRequest'},
+    data: JSON.stringify({tplan_id: tplanId, tproject_id: tprojectId, items: changes})
+  }).done(function (r) {
+    toast(r.status === 'ok' ? TLi18n.t('purg.feedbackOk') : TLi18n.t('purg.feedbackFail'), r.status !== 'ok');
+    if (r.status === 'ok') { $('#dirtyHint').hide(); }
+    selectSuite(suiteId);
+  }).fail(apiFail).always(function () { busy = false; });
+}
+function openHelp() {
+  var locale = (typeof TLi18n.getLocale === 'function') ? (TLi18n.getLocale() || 'en') : 'en';
+  $('#helpTitle').text(TLi18n.t('purg.help'));
+  $('#helpBody').html('<p style="color:#888">' + esc(TLi18n.t('common.loading')) + '</p>');
+  $('#helpModal').modal('show');
+  $.getJSON('/api/staticpage/index.php', {action: 'show', key: 'test_urgency', locale: locale})
+    .done(function (r) {
+      if (!r || r.status !== 'ok') {
+        $('#helpBody').empty(); toast((r && r.message) || TLi18n.t('common.error'), true); return;
+      }
+      $('#helpTitle').text(r.title || TLi18n.t('purg.help'));
+      $('#helpBody').html((r.notFound ? '<div class="help-warn">' + esc(TLi18n.t('stp.notFound')) + '</div>' : '')
+        + (r.content_html || ''));
+    }).fail(function (xhr) {
+      $('#helpBody').empty(); var msg = TLi18n.t('stp.loadError');
+      try { msg = JSON.parse(xhr.responseText).message || msg; } catch (e) {}
+      toast(msg, true);
+    });
+}
+</script>
+</body>
+</html>
