@@ -25,7 +25,7 @@
  * flags mirror the plan screens' own gates
  *   planAddTC      -> testplan_planning                       (legacy planAddTC.php)
  *   planUpdateTC   -> testplan_planning                       (legacy planUpdateTC.php)
- *   test_urgency   -> testplan_planning                       (legacy planUrgency.php)
+ *   test_urgency   -> testplan_planning                       (modern planUrgency.html)
  *   tc_exec_assignment -> exec_assign_testcases               (legacy tc_exec_assignment.php)
  *
  * Hardening (Refs #1573): all routes are wrapped in try/catch -> 500 JSON
@@ -221,7 +221,7 @@ if ($method === 'GET' && count($segments) === 1 &&
         'updateTC' => $rights['canUpdateTC'] ?
             ['url' => $base . 'plans/planUpdateTC.html', 'params' => $q] : null,
         'urgency' => $rights['canUrgency'] ?
-            ['url' => $base . 'plans/testUrgency.html', 'params' => $q] : null,
+            ['url' => $base . 'plans/planUrgency.html', 'params' => $q] : null,
         'assignment' => $rights['canAssign'] ?
             ['url' => $base . 'execute/tcExecAssignment.html', 'params' => $q] : null,
         'eventviewer' => $rights['canViewEvents'] ?

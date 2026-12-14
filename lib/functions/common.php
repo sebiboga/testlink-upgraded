@@ -3359,7 +3359,7 @@ function getActions(&$gui,$baseURL) {
     // (testplan_set_urgent_testcases); the BFF enforces the legacy controller
     // right (testplan_planning) server-side on every route.
     $actions->setTestUrgency =
-      "/gui/templates/plans/testUrgency.html?{$ctx}";
+      "/gui/templates/plans/planUrgency.html?{$ctx}";
     // Metrics & Reports (legacy workArea feature 'showMetrics') - Refs #1575
     // Now points straight at the modernized results launcher (Refs #1568),
     // replacing the legacy frmWorkArea.php?feature=showMetrics frameset route.

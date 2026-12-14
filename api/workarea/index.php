@@ -128,7 +128,7 @@ function waFeatureMap()
         'planUpdateTC'       => array('area' => 'execute', 'href' => 'gui/templates/plans/planUpdateTC.html'),
         'show_ve'            => array('area' => 'execute', 'href' => 'gui/templates/plans/planNav.html'),
         'newest_tcversions'  => array('area' => 'execute', 'href' => 'gui/templates/plans/showNewestTcVersions.html'),
-        'test_urgency'       => array('area' => 'execute', 'href' => 'gui/templates/plans/testUrgency.html'),
+        'test_urgency'       => array('area' => 'execute', 'href' => 'gui/templates/plans/planUrgency.html'),
         'tc_exec_assignment' => array('area' => 'execute', 'href' => 'gui/templates/execute/tcExecAssignment.html'),
         // --- Results --------------------------------------------------------
         'showMetrics'        => array('area' => 'results', 'href' => 'gui/templates/results/resultsNavigator.html'),
