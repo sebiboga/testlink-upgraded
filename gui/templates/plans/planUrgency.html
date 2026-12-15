@@ -322,6 +322,7 @@ function renderSuites() {
 }
 function selectSuite(id) {
   suiteId = id;
+  requestedSuiteId = id;
   $('#suiteList li').removeClass('sel');
   $('#suiteList li[data-id=' + id + ']').addClass('sel');
   var name = $('#suiteList li[data-id=' + id + '] span:first').text();
