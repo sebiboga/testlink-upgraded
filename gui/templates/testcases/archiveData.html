@@ -303,6 +303,10 @@ function renderTable(data) {
       if (!$inp.attr('name')) { $inp.attr('name', 'archiveTableSearch'); }
     }
   }, 0);
+  if (q('tcase_id')) {
+    var $btn = $('#tbl tbody .btn-detail[data-tc="' + parseInt(q('tcase_id'), 10) + '"]').first();
+    if ($btn.length) { $btn.trigger('click'); }
+  }
 }
 function fillFilters(data, filter) {
   var suite = '<option value="0">' + esc(TLi18n.t('adt.allSuites')) + '</option>';
@@ -331,7 +335,7 @@ function load() {
   params.set('status', $('#selStatus').val() || 'all');
   var search = $('#inpSearch').val().trim();
   if (search) { params.set('q', search); }
-  params.set('locale', TLi18n.locale || 'en');
+  params.set('locale', TLi18n.getLocale());
   $.ajax({
     url: API, method: 'GET', data: params.toString(), dataType: 'json',
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -389,7 +393,7 @@ function openDetailModal(tcaseId, name, trigger) {
   $('#detailModalBody').html('<div class="detail-empty"><span class="spinner"></span>'
     + esc(TLi18n.t('adt.loading')) + '</div>');
   var params = new URLSearchParams({ action: 'detail', tproject_id: q('tproject_id') || q('tprojectID'), tcase_id: tcaseId });
-  params.set('locale', TLi18n.locale || 'en');
+  params.set('locale', TLi18n.getLocale());
   $.ajax({
     url: API, method: 'GET', data: params.toString(), dataType: 'json',
     headers: { 'X-Requested-With': 'XMLHttpRequest' }
@@ -442,7 +446,7 @@ function exportCsv() {
   params.set('status', $('#selStatus').val() || 'all');
   var search = $('#inpSearch').val().trim();
   if (search) { params.set('q', search); }
-  params.set('locale', TLi18n.locale || 'en');
+  params.set('locale', TLi18n.getLocale());
   window.location.href = API + '?' + params.toString();
   toast(TLi18n.t('adt.csvDone'));
 }

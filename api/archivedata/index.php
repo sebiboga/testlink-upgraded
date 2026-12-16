@@ -1,23 +1,4 @@
 <?php
-/**
- * Test Case Archive Data BFF (Refs #2172).
- *
- * Read-only project archive of the design history TestLink keeps in
- * `tcversions`: every authored version of every test case of one project,
- * active or retired, with its summary, importance, execution type, author,
- * timestamps, step count and requirement links. The retired
- * `lib/testcases/archiveData.php` renderer used to expose a single test case at
- * a time; this screen answers the archive question for the whole specification.
- *
- * Actions
- *   GET|HEAD ?action=projects
- *   GET|HEAD ?action=report&tproject_id=P[&suite_id=S][&status=all|active|retired][&q=Q]
- *   GET|HEAD ?action=detail&tproject_id=P&tcase_id=C
- *   GET|HEAD ?action=csv&tproject_id=P[...]
- *
- * Security: session auth, shared same-origin guard and `mgt_view_tc` on the
- * ADDRESSED project checked BEFORE the project is resolved (no #1697 oracle).
- */
 require_once(__DIR__ . '/../../config.inc.php');
 require_once('common.php');
 require_once('testproject.class.php');

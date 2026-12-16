@@ -3060,6 +3060,8 @@ function getActions(&$gui,$baseURL) {
   // addressed project before resolving it.
   $actions->specChurn =
     "/gui/templates/testcases/specChurn.html?{$ctx}";
+  $actions->archiveData =
+    "/gui/templates/testcases/archiveData.html?{$ctx}";
 
   // Refs #2166: Test Specification Integrity Audit (net-new read-only project
   // report). Surfaces duplicate external ids, duplicate sibling names, missing
