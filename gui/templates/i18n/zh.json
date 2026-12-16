@@ -16148,5 +16148,15 @@
   "adt.nothingToExport": "No rows to export.",
   "adt.csvDone": "CSV export started.",
   "adt.missingContext": "Open this screen from a test project context (tproject_id is required).",
-  "footers.archiveData": "Archive Data — read-only, project-scoped, localized via TLi18n."
+  "footers.archiveData": "Archive Data — read-only, project-scoped, localized via TLi18n.",
+  "adt.dtSearch": "Search:",
+  "adt.dtLengthMenu": "Show _MENU_ entries",
+  "adt.dtInfo": "Showing _START_ to _END_ of _TOTAL_ entries",
+  "adt.dtInfoEmpty": "Showing 0 to 0 of 0 entries",
+  "adt.dtInfoFiltered": "(filtered from _MAX_ total entries)",
+  "adt.dtZeroRecords": "No matching archived versions",
+  "adt.dtFirst": "First",
+  "adt.dtLast": "Last",
+  "adt.dtNext": "Next",
+  "adt.dtPrevious": "Previous"
 }

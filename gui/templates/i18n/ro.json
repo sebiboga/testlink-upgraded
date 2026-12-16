@@ -16148,5 +16148,15 @@
   "adt.nothingToExport": "Nu există rânduri de exportat.",
   "adt.csvDone": "Exportul CSV a început.",
   "adt.missingContext": "Deschideți ecranul din contextul unui proiect de test (tproject_id este obligatoriu).",
-  "footers.archiveData": "Arhiva datelor — doar citire, limitată la proiect, localizată prin TLi18n."
+  "footers.archiveData": "Arhiva datelor — doar citire, limitată la proiect, localizată prin TLi18n.",
+  "adt.dtSearch": "Caută:",
+  "adt.dtLengthMenu": "Afișează _MENU_ înregistrări",
+  "adt.dtInfo": "Afișează _START_ până la _END_ din _TOTAL_ înregistrări",
+  "adt.dtInfoEmpty": "Afișează 0 până la 0 din 0 înregistrări",
+  "adt.dtInfoFiltered": "(filtrat din _MAX_ înregistrări)",
+  "adt.dtZeroRecords": "Nicio versiune arhivată corespunzătoare",
+  "adt.dtFirst": "Prima",
+  "adt.dtLast": "Ultima",
+  "adt.dtNext": "Următoarea",
+  "adt.dtPrevious": "Anterioara"
 }

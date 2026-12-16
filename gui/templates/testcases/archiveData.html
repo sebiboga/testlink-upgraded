@@ -99,7 +99,7 @@ table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: m
   <select id="selSuite"></select>
   <label for="selStatus" data-i18n="adt.statusLabel">Version status</label>
   <select id="selStatus"></select>
-  <input type="search" id="inpSearch" data-i18n="[placeholder]adt.searchPlaceholder" placeholder="Search case or summary">
+  <input type="search" id="inpSearch" data-i18n-placeholder="adt.searchPlaceholder" placeholder="Search case or summary">
   <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="adt.apply">Apply</span></button>
   <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="adt.close">Close</span></button>
 </div>
@@ -294,7 +294,20 @@ function renderTable(data) {
   $('#tbl tbody').html(rows);
   dt = $('#tbl').DataTable({
     paging: true, pageLength: 25, searching: true, info: true,
-    order: [[0, 'asc'], [3, 'desc']], columnDefs: [{ targets: [12], orderable: false }]
+    order: [[0, 'asc'], [3, 'desc']], columnDefs: [{ targets: [12], orderable: false }],
+    language: {
+      search: TLi18n.t('adt.dtSearch'),
+      lengthMenu: TLi18n.t('adt.dtLengthMenu'),
+      info: TLi18n.t('adt.dtInfo'),
+      infoEmpty: TLi18n.t('adt.dtInfoEmpty'),
+      infoFiltered: TLi18n.t('adt.dtInfoFiltered'),
+      emptyTable: TLi18n.t('adt.noRows'),
+      zeroRecords: TLi18n.t('adt.dtZeroRecords'),
+      paginate: {
+        first: TLi18n.t('adt.dtFirst'), last: TLi18n.t('adt.dtLast'),
+        next: TLi18n.t('adt.dtNext'), previous: TLi18n.t('adt.dtPrevious')
+      }
+    }
   });
   setTimeout(function () {
     var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
