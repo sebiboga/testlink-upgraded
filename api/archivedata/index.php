@@ -213,15 +213,17 @@ if (count($caseIds) > 0) {
     $chunks = array_chunk($caseIds, 500);
     foreach ($chunks as $chunk) {
         $ids = implode(',', array_map('intval', $chunk));
-        $sql = "SELECT v.id AS version_id, v.tcase_id, v.version, v.tc_external_id, " .
-               "v.summary, v.preconditions, v.importance, v.execution_type, " .
-               "v.estimated_exec_duration, v.author_id, v.creation_ts, v.updater_id, " .
-               "v.modification_ts, v.active, v.status, " .
+        $sql = "SELECT vn.id AS version_id, vn.parent_id AS tcase_id, tv.version, tv.tc_external_id, " .
+               "tv.summary, tv.preconditions, tv.importance, tv.execution_type, " .
+               "tv.estimated_exec_duration, tv.author_id, tv.creation_ts, tv.updater_id, " .
+               "tv.modification_ts, tv.active, tv.status, " .
                "u.login AS author_login, up.login AS updater_login " .
-               "FROM {$tbl['tcversions']} v " .
-               "LEFT JOIN {$tbl['users']} u ON u.id = v.author_id " .
-               "LEFT JOIN {$tbl['users']} up ON up.id = v.updater_id " .
-               "WHERE v.tcase_id IN ({$ids}) ORDER BY v.tcase_id, v.version";
+               "FROM {$tbl['nodes_hierarchy']} vn " .
+               "JOIN {$tbl['tcversions']} tv ON tv.id = vn.id " .
+               "LEFT JOIN {$tbl['users']} u ON u.id = tv.author_id " .
+               "LEFT JOIN {$tbl['users']} up ON up.id = tv.updater_id " .
+               "WHERE vn.node_type_id = 4 AND vn.parent_id IN ({$ids}) " .
+               "ORDER BY vn.parent_id, tv.version";
         $rs = $db->get_recordset($sql);
         if (is_array($rs)) {
             foreach ($rs as $r) {
@@ -238,8 +240,10 @@ foreach ($versions as $v) { $versionIds[] = intval($v['version_id']); }
 foreach (array_chunk($versionIds, 500) as $chunk) {
     $ids = implode(',', array_map('intval', $chunk));
     $rs = $db->get_recordset(
-        "SELECT parent_id, COUNT(*) AS n FROM {$tbl['tcsteps']} " .
-        "WHERE parent_id IN ({$ids}) AND active = 1 GROUP BY parent_id");
+        "SELECT n.parent_id, COUNT(*) AS n FROM {$tbl['nodes_hierarchy']} n " .
+        "JOIN {$tbl['tcsteps']} ts ON ts.id = n.id " .
+        "WHERE n.node_type_id = 9 AND n.parent_id IN ({$ids}) AND ts.active = 1 " .
+        "GROUP BY n.parent_id");
     if (is_array($rs)) {
         foreach ($rs as $r) { $stepCounts[intval($r['parent_id'])] = intval($r['n']); }
     }
