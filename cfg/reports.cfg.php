@@ -1082,6 +1082,15 @@ $tlCfg->reports_list['tester_throughput'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2174: Test Plan Tester Diversity (net-new). How many distinct testers
+// executed every assigned test of the addressed plan.
+$tlCfg->reports_list['tester_diversity'] = array(
+	'title' => 'link_report_tester_diversity',
+	'url' => 'gui/templates/results/testerDiversity.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2159: Test Plan Execution Result Transition Matrix (net-new). Which
 // previous result leads to which next result across consecutive executions.
 $tlCfg->reports_list['result_transitions'] = array(
