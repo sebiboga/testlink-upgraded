@@ -51612,3 +51612,31 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2170-15 | i18n + syntax + Event Viewer gates | `bash ai/verify_i18n_coverage.sh` 9/9 PASS; `php -l` clean for BFF/common/plannav; no new Error/Warning rows in `events` | gate PASS (16069 keys); syntax OK; `events` contains only the AUDIT login row (level 16); console clean after final navigation | PASS |
 
 **Result:** PASS (15/15 after the #2171 fix; one FAIL recorded and repaired during the first run). The dedicated BFF preserves the shared urgency contract (`testplan_planning`, plan ownership proof, same-origin guard + session timeout) while giving the screen its own route namespace; all legacy write semantics (suite-wide and per-testcase urgency, importance x urgency priority, build-scoped `Assigned To`) are reproduced. Bug #2171 was filed with the `bug` label and fixed in a separate commit before final verification. Screenshots: `docs/screenshots/issue-2170-planurgency-{normal,updated,help,ro,no-right}.png`.
+
+## Suite — Issue #2172: Archive Data (archiveData)
+
+**Suite:** Test Specification > Archive Data / BFF `api/archivedata/index.php`, screen `gui/templates/testcases/archiveData.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, freshly imported `testlink` DB, logged in `admin/admin`.
+- Fixture `mysql -h 127.0.0.1 -utestlink -ptestlink testlink < /tmp/archive_fixture.sql` creates project id 9001 / prefix `AD` (Archive Demo), suite 9002 `Suite A`, cases 9003/9004 with four versions (9005-9008, 2 active / 2 retired), 2 steps on v2 of case 9003.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2172-01 | `GET /api/archivedata/index.php?action=projects` as admin | 200 `status=ok`; projects include `Archive Demo` (id 9001, prefix AD) | project present; JSON OK | PASS |
+| 2172-02 | `GET /api/archivedata/index.php?action=report&tproject_id=9001` | 200; summary cases=2, versions=4, active=2, retired=2, retired_rate=50, steps=2; 4 rows | exact counts; rows include both cases/versions | PASS |
+| 2172-03 | Browser `archiveData.html?tproject_id=9001` | teal header, KPIs (2/4/2/2/50%/2/2/0/1/1), banner "50% of archived versions are retired", table 4 rows with History buttons | rendered as specified; 0 console errors | PASS |
+| 2172-04 | Search `Login`, Apply | table filtered to 2 rows (AD-1 v1/v2); KPIs reflect filter (cases 1, versions 2) | 2 rows shown; banner `1 copies` | PASS |
+| 2172-05 | Click `History` on Login v2 row | modal opens with case/suite/versions; v2 Active + v1 Retired blocks with summary text; Escape closes and focus returns | modal content correct; Escape closes | PASS |
+| 2172-06 | Set status filter to `Retired` via API (`status=retired`) | summary versions=2, retired=2, active=0, verdict `at_risk`; 2 rows | matches expected | PASS |
+| 2172-07 | Search `zzznomatch`, Apply | no-row state rendered; table empty; KPIs/filters remain consistent | "No rows match the current filters." shown | PASS |
+| 2172-08 | Export CSV (`?action=csv&tproject_id=9001`) | CSV download/attachment with BOM/`;` separator and formula guard; filename includes project id | browser triggered `testlink-archive-1001.csv`; headers/cells present | PASS |
+| 2172-09 | Switch locale to `ro` (`?tproject_id=9001&locale=ro`) | title/KPIs/badges/DataTables labels/search placeholder in Romanian; no raw `adt.*` keys | Romanian labels rendered (Arhiva datelor testului, Cazuri de test, Retras, Activează, Afișare, Căutare) | PASS |
+| 2172-10 | `GET action=report&tproject_id=999999` | 404 JSON `tproject_not_found` | 404 + `tproject_not_found` | PASS |
+| 2172-11 | Anonymous `GET action=report&tproject_id=9001` (no session cookie) | 401 JSON `not_authenticated` | 401 + `not_authenticated` | PASS |
+| 2172-12 | `POST action=report&tproject_id=9001` as admin | 403/405 rejection (same-origin/method guard) | 403 Forbidden (same-origin guard) | PASS |
+| 2172-13 | No-right user (`noright1`, role 3) API + browser screen | API 403 `no_right`; screen shows Access denied card with `mgt_view_tc` message and code `no_right` | API 403; UI access-denied card shown | PASS |
+| 2172-14 | Legacy shim `lib/testcases/archiveData.php?edit=testcase&id=9003&tproject_id=9001` | 302 redirect to `gui/templates/testcases/archiveData.html?tproject_id=9001&tcase_id=9003` | 302 Location to modern screen with tcase_id forwarded | PASS |
+| 2172-15 | Event Viewer / logs after negative paths | only expected AUDIT no-right row; no new PHP Error/Warning rows attributable to archiveData | events show AUDIT `BFF archivedata: user 2 has no mgt_view_tc...` only; no Error/Warning | PASS |
+
+**Result:** PASS (15/15). Read-only Archive Data screen shows per-version test case archive with filters, detail modal, CSV export, RO locale, and hardened BFF/shim. Bugs found/fixed during run: #2173 version resolution through nodes_hierarchy (fixed), DataTables/placeholder localization (fixed).
