@@ -217,7 +217,15 @@ if (!is_array($assignRows)) { $assignRows = array(); }
 $execSql = "SELECT e.id, e.tcversion_id, e.platform_id, e.build_id, e.tester_id," .
     " e.status, e.execution_ts, e.notes FROM {$tbl['executions']} e" .
     " WHERE e.testplan_id = " . $tplanId;
-if ($buildId > 0) { $execSql .= " AND e.build_id = " . $buildId; }
+if ($buildId > 0) {
+    $execSql .= " AND e.build_id = " . $buildId;
+} else {
+    $activeBuildIds = array();
+    foreach ($builds as $b) { $activeBuildIds[] = $b['id']; }
+    $execSql .= count($activeBuildIds) > 0
+        ? " AND e.build_id IN (" . implode(',', $activeBuildIds) . ")"
+        : " AND 1 = 0";
+}
 if ($platformId > 0) { $execSql .= " AND (e.platform_id = 0 OR e.platform_id = " . $platformId . ")"; }
 $execSql .= " ORDER BY e.execution_ts, e.id";
 $execRows = $db->get_recordset($execSql);
@@ -264,6 +272,8 @@ $summary = array(
 );
 $caseIds = array();
 $allTesters = array();
+$summaryExecIds = array();
+$summaryStatuses = array('passed' => 0, 'failed' => 0, 'blocked' => 0, 'not_run' => 0);
 foreach ($assignRows as $a) {
     $vid = intval($a['tcversion_id']);
     $ap = intval($a['platform_id']);
@@ -285,6 +295,11 @@ foreach ($assignRows as $a) {
         if ($uid > 0) { $testerCounts[$uid] = ($testerCounts[$uid] ?? 0) + 1; }
         $st = tdvStatus($e['status']);
         $statuses[$st]++;
+        $eid = intval($e['id']);
+        if (!isset($summaryExecIds[$eid])) {
+            $summaryExecIds[$eid] = true;
+            $summaryStatuses[$st]++;
+        }
         $ts = (string)$e['execution_ts'];
         if ($ts >= $lastTs) { $lastTs = $ts; $lastStatus = $st; }
         $history[] = array(
@@ -333,16 +348,16 @@ foreach ($assignRows as $a) {
     $rows[] = $row;
     $details[intval($a['link_id'])] = array('row' => $row, 'testers' => $testers, 'history' => $history);
     $summary['assignments']++;
-    $summary['executions'] += $execCount;
     $summary[$row['verdict']]++;
-    $summary['passed'] += $statuses['passed'];
-    $summary['failed'] += $statuses['failed'];
-    $summary['blocked'] += $statuses['blocked'];
-    $summary['not_run'] += $statuses['not_run'];
     foreach ($testerCounts as $uid => $c) { $allTesters[intval($uid)] = true; }
 }
 $summary['cases'] = count($caseIds);
 $summary['testers'] = count($allTesters);
+$summary['executions'] = count($summaryExecIds);
+$summary['passed'] = $summaryStatuses['passed'];
+$summary['failed'] = $summaryStatuses['failed'];
+$summary['blocked'] = $summaryStatuses['blocked'];
+$summary['not_run'] = $summaryStatuses['not_run'];
 $summary['pass_rate'] = tdvPct($summary['passed'], $summary['executions']);
 $summary['avg_testers'] = tdvRound($summary['testers'] > 0
     ? $summary['executions'] / $summary['testers'] : 0.0, 1);
