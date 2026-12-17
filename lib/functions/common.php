@@ -2879,6 +2879,11 @@ function getActions(&$gui,$baseURL) {
   $actions->testerDiversity =
     "/gui/templates/results/testerDiversity.html?{$ctx}";
 
+  // Refs #2177: Test Plan Design Version Drift (net-new report).
+  // Assigned design version vs the latest version of each test case.
+  $actions->versionDrift =
+    "/gui/templates/results/versionDrift.html?{$ctx}";
+
   // Refs #2159: Test Plan Execution Result Transition Matrix (net-new).
   // Which previous result leads to which next result across the consecutive
   // executions of each assigned test-case version.

@@ -1091,6 +1091,15 @@ $tlCfg->reports_list['tester_diversity'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2177: Test Plan Design Version Drift (net-new). Compares the pinned
+// design version of every assigned test with the latest version of that case.
+$tlCfg->reports_list['version_drift'] = array(
+	'title' => 'link_report_version_drift',
+	'url' => 'gui/templates/results/versionDrift.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2159: Test Plan Execution Result Transition Matrix (net-new). Which
 // previous result leads to which next result across consecutive executions.
 $tlCfg->reports_list['result_transitions'] = array(

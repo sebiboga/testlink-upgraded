@@ -249,6 +249,7 @@ $bff = function ($action) use ($db, $user) {
             'tester_throughput' => 'gui/templates/results/testerThroughput.html',
             // Refs #2174: Test Plan Tester Diversity.
             'tester_diversity' => 'gui/templates/results/testerDiversity.html',
+            'version_drift' => 'gui/templates/results/versionDrift.html',
             // Refs #2159: Test Plan Execution Result Transition Matrix.
             'result_transitions' => 'gui/templates/results/resultTransitions.html',
             // Refs #2160: Test Plan Execution Duration Distribution.
