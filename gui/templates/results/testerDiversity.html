@@ -173,7 +173,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   </div>
 </div>
 
-<div class="footer" data-i18n="tdv.footer">Refs #2174 - read-only report, no data is modified.</div>
+<div class="footer"><span data-i18n="tdv.footer">Refs #2174 - read-only report, no data is modified.</span><span id="localeSwitcher"></span></div>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 </main>
 
@@ -436,19 +436,19 @@ function load() {
 }
 
 function openDetail(linkId) {
-  showLoading();
+  if (!linkId) { return; }
+  $('#detailTitle').text(TLi18n.t('tdv.detailTitle'));
+  $('#detailBody').html('<div class="state"><div class="spinner"></div>'
+    + esc(TLi18n.t('tdv.loading')) + '</div>');
+  $('#detailModal').modal('show');
   var seq = ++detailSeq;
   $.ajax({ url: API, data: paramsFor('detail', { link_id: linkId }), dataType: 'json', cache: false,
     headers: { 'X-Requested-With': 'XMLHttpRequest' } })
     .done(function (data) {
       if (seq !== detailSeq) { return; }
       if (!data || data.status !== 'ok') {
-        toast(TLi18n.t('tdv.detailFailed'), 'err');
+        $('#detailBody').html(stateFor(data && data.code, 200, data && data.message));
         return;
-      }
-      if (!currentData) {
-        currentData = { filters: data.filters || { builds: [], platforms: [] },
-                        filter: data.filter || { build_id: 0, platform_id: 0 } };
       }
       var r = data.detail.row;
       var html = '<div class="kpi-row">'
@@ -489,18 +489,14 @@ function openDetail(linkId) {
     })
     .fail(function (xhr) {
       if (seq !== detailSeq) { return; }
-      toast(TLi18n.t('tdv.detailFailed'), 'err');
-    })
-    .always(function () {
-      if (seq === detailSeq && currentData) {
-        $('#report').show();
-        $('#stateBox').html('');
-      }
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      $('#detailBody').html(stateFor(payload && payload.code, xhr.status,
+        payload && payload.message));
     });
 }
 
 $(function () {
-  TLi18n.apply ? TLi18n.apply(document) : null;
   $('#btnRefresh').on('click', load);
   $('#btnApply').on('click', load);
   $('#btnCsv').on('click', function (e) { e.preventDefault(); window.location.href = csvUrl(); });
@@ -511,7 +507,12 @@ $(function () {
   $('#detailModal').on('hidden.bs.modal', function () {
     if (currentData) { $('#stateBox').html(''); }
   });
-  load();
+  TLi18n.load(function () {
+    TLi18n.apply(document);
+    document.title = TLi18n.t('tdv.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    load();
+  });
 });
 </script>
 </body>
