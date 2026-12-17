@@ -51640,3 +51640,33 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2172-15 | Event Viewer / logs after negative paths | only expected AUDIT no-right row; no new PHP Error/Warning rows attributable to archiveData | events show AUDIT `BFF archivedata: user 2 has no mgt_view_tc...` only; no Error/Warning | PASS |
 
 **Result:** PASS (15/15). Read-only Archive Data screen shows per-version test case archive with filters, detail modal, CSV export, RO locale, and hardened BFF/shim. Bugs found/fixed during run: #2173 version resolution through nodes_hierarchy (fixed), DataTables/placeholder localization (fixed).
+
+
+## Suite — Issue #2174: Test Plan Tester Diversity (testerDiversity)
+
+**Suite:** Reports > Tester Diversity / BFF `api/testerdiversity/index.php`, screen `gui/templates/results/testerDiversity.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, logged in `admin/admin`; DB fixture `php tmp/fixtures_2174.php` (project id 1 `TDV2174`, plan id 2 `TDV Plan`, builds 1/2 active + 3 inactive, platforms 1 Web / 2 Mobile, testers `tdvalice`/`tdvbob`/`tdvcarol`, no-right user `tdvnorights`).
+- Fixture deliberately seeds diverse, single, limited and never-run assignments plus build-2-only and retired-build executions.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2174-01 | ASIDE Reports > **Tester Diversity** | Modern Dashio report opens with `tproject_id=1&tplan_id=2` and no legacy `.php` navigation | link present and clicked; screen loaded in `mainframe` | PASS |
+| 2174-02 | Initial EN report load | Header/KPIs/banner/table translated; 8 assignments, 6 cases, 18 executions, 3 testers, 1 never-run, 1 single, 3 limited, 3 diverse, 85.7% diversity, 77.8% pass rate; 8 table rows | exact values; no raw `tdv.*`/`common.*` keys after fix #2175; screenshot `issue-2174-testerdiversity-normal.png` | PASS |
+| 2174-03 | API `action=init/report` as admin with `tplan_id=2&tproject_id=1` | 200 JSON with project/plan context, active builds, platforms and the same summary/verdict `healthy` | exact context; 2 active builds only; retired build absent | PASS |
+| 2174-04 | Click row **Details** for `Diverse coverage` | Accessible modal shows 3 testers and 3-run history with build names and notes; CSV stays enabled when modal closes | modal exact; `csvDisabled=false`, `reportVisible=true`, `stateBox` empty after fix #2176; screenshot `issue-2174-testerdiversity-detail.png` | PASS |
+| 2174-05 | Select build `TDV Build 2`, press **Apply** | KPIs update to 4 executions, 6 never-run, 1 single, 1 diverse, 50% diversity; `Diverse coverage` becomes single because only Carol ran on build 2 | exact; screenshot `issue-2174-testerdiversity-build-filter.png` | PASS |
+| 2174-06 | Select platform `TDV Web`, press **Apply** | 7 assignments, 15 executions, 3 testers, 2 diverse/3 limited; all-platform assignments remain included and TDV Mobile-only rows are excluded | exact; 7 rows; no console errors | PASS |
+| 2174-07 | Press **Refresh** | Current build/platform filters are preserved and report is re-fetched | filters unchanged; report reloaded with same KPIs | PASS |
+| 2174-08 | Press **Export CSV** (EN and RO) | 200 CSV with BOM, `;` separator, formula guard and localized headers; filename `tester-diversity-2.csv` | network shows 200 for `action=csv`; RO header `Caz de test`; no download error | PASS |
+| 2174-09 | Footer language switch to `Română` | All labels, badges, DataTable controls and footer translate; no raw keys | title `Diversitatea testerilor în planul de testare`, buttons `Reîmprospătează`/`Exportă CSV`/`Aplică`; screenshot `issue-2174-testerdiversity-ro.png` | PASS |
+| 2174-10 | Login `tdvnorights` and open screen directly | BFF 403 `no_right`, localized Access denied card, CSV disabled, no data exposed | card `You need testplan_metrics rights...` with code `no_right`; AUDIT `tLog` row written | PASS |
+| 2174-11 | Logout and open screen directly | BFF 401 and browser redirect to `login.php?note=expired&destination=...testerDiversity...` | redirect exact; no report data rendered | PASS |
+| 2174-12 | Admin opens `?tplan_id=999` | 404 `tplan_not_found` and localized `Report unavailable` card | exact; no stack trace | PASS |
+| 2174-13 | Admin opens `?tplan_id=2&tproject_id=999` | 404 `project_mismatch` (ownership proof before client assertion) | exact JSON; UI mismatch state | PASS |
+| 2174-14 | API invalid filters `build_id=999`, `platform_id=999`, `action=bogus` | 400 `invalid_parameter` / `invalid_parameter` / `invalid_request` | all exact | PASS |
+| 2174-15 | `POST /api/testerdiversity/index.php?action=report` with admin cookie | 405 `method_not_allowed` with `Allow: GET, HEAD` | 405 exact; no state mutated | PASS |
+| 2174-16 | Gates: `php -l`, `python3 -m json.tool` × locales, i18n coverage, Event Viewer | All lint/gates pass; no new Error/Warning events; only expected AUDIT rows | i18n 9/9, 16235 keys; PHP lint clean; Event Viewer checked after run | PASS |
+
+**Result:** PASS (16/16). Two bugs were found during the first browser pass and fixed in `49a9daac3`: #2175 (raw i18n keys: `TLi18n.load()` was missing) and #2176 (CSV disabled after details modal). The read-only report reproduces distinct-tester coverage across assigned test-case versions/platforms, build/platform scoping, guarded CSV, EN/RO locale switching, strict session/right/ownership checks and localized error states. Screenshots: `docs/screenshots/issue-2174-testerdiversity-{normal,detail,build-filter,ro}.png`.
