@@ -453,14 +453,14 @@ if ($action === 'csv') {
         vdfLabel($labels, 'vdf.colLatestRuns', 'Latest-version runs'),
         vdfLabel($labels, 'vdf.colPassRate', 'Pass rate (%)'),
         vdfLabel($labels, 'vdf.colVerdict', 'Verdict'),
-        vdfLabel($labels, 'vdf.colLast', 'Last execution'),
+        vdfLabel($labels, 'vdf.colLastRun', 'Last execution'),
     ), ';');
     foreach ($rows as $r) {
         fputcsv($out, array(
             vdfCsv($r['tcase_name']), vdfCsv($r['suite_path']), vdfCsv($r['external_id']),
             $r['pinned_version'], $r['latest_version'], $r['version_gap'],
             $r['pinned_runs'], $r['latest_runs'], $r['pass_rate'],
-            vdfLabel($labels['vdf'] ?? array(), 'verdict_' . $r['verdict'], $r['verdict']),
+            vdfLabel($labels, 'vdf.verdict.' . $r['verdict'], $r['verdict']),
             vdfCsv($r['last_ts']),
         ), ';');
     }
