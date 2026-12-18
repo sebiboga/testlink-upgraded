@@ -51710,3 +51710,34 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2178.8 | Modern assets present | Check files exist | `gui/templates/execute/tcUnassignAll.html` and `api/tcunassignall/index.php` present; `tua.*` keys in all 10 bundles | PASS |
 
 **Result:** 8/8 PASS (automated/code checks; no browser MCP screenshot due to MCP timeout policy).
+
+## Suite — Issue #2179: Test Plan Defect Linkage Gap (defectLinkageGap)
+
+**Suite:** Reports > Defect Linkage Gap / BFF `api/defectlinkagegap/index.php`, screen `gui/templates/results/defectLinkageGap.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, logged in `admin/admin`; DB fixture `php tmp/fixtures_2179.php` (final run project 22 `DLG2179`, plan 23 `DLG Plan`, builds 3/4, platforms 3 Web / 4 Mobile, user `dlgnorights` role 3; 6 cases, 7 executions).
+- Fixture seeds 5 in-scope failed/blocked runs: 4 unlinked (one with `bug_id='0'`) and 1 linked (`BUG-42`); one passing run excluded.
+- Wiring present: `cfg/reports.cfg.php` `defect_linkage_gap`, `api/aside/index.php`, `api/resultsnav/index.php`, `$actions->defectLinkageGap`, `dlg.*` keys in 10 bundles and `$TLS_link_report_defect_linkage_gap` in 19 locales.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2179-01 | Open `/gui/templates/results/defectLinkageGap.html?tproject_id=22&tplan_id=23&locale=en` as admin | Read-only Dashio report loads; context DLG2179 / DLG Plan; banner `4 failed or blocked executions (80%)... at risk`; KPIs runs=5 failed=4 blocked=1 without=4 with=1 gap=80 cases=4 builds=2 testers=1; 5 table rows | exact; screenshot `docs/screenshots/issue-2179-dlg-normal.png` | PASS |
+| 2179-02 | Click Details on `Retest fails then passes` | Accessible modal shows case/external id/result/linkage and 2-row history (Failed then Passed) with build/platform/tester and localized verdicts; Close works | exact; screenshot `docs/screenshots/issue-2179-dlg-detail-modal.png`; modal shown once after review fix `7deb1e1ce` | PASS |
+| 2179-03 | Set Build=DLG-Build-2, Platform=DLG-Mobile, Result=Blocked, Linkage=No linked defect, press Apply | Empty state, all KPIs 0, CSV disabled, no table rows | exact | PASS |
+| 2179-04 | Reset Build=All, Result=Failed, keep Platform=DLG-Mobile + Linkage=No linked defect, press Apply | Only `Dashboard fails on mobile` row; runs=1 gap=100%; context echoes filters | exact; no raw i18n keys | PASS |
+| 2179-05 | Press Apply twice on the unfiltered report | Table headers keep a single sort label; no duplicated `aria-label`/sort text; rows=5 | exact after fix `c564100d3` / issue #2180 | PASS |
+| 2179-06 | Press Refresh with filters set | Current filters preserved and report reloaded; CSV re-enabled only when rows exist | exact | PASS |
+| 2179-07 | Press Export CSV in EN | 200 CSV with BOM, `;` separator, localized headers, formula guard; linked defect `BUG-42` and unlinked rows present | verified via `action=csv&locale=en`; browser click triggered download | PASS |
+| 2179-08 | Switch footer language to `Română` (and `&locale=ro`) | Title, banner, KPIs, filters, table badges, DataTables controls and footer translate; no raw `dlg.*` keys | exact; screenshot `docs/screenshots/issue-2179-dlg-romanian.png`; CSV headers localized in RO via API | PASS |
+| 2179-09 | API `action=init&tplan_id=23&tproject_id=22` as admin | 200 JSON context + active builds/platforms + filter echo | exact | PASS |
+| 2179-10 | API `action=report&tplan_id=23&tproject_id=22` as admin | 200 JSON summary above; `bug_id='0'` row counted as unlinked; passing run excluded; `verdict=at_risk` | exact | PASS |
+| 2179-11 | API detail with a row execution id | 200 JSON execution + history scoped to plan/version and filtered view; unknown id 404 `execution_not_found` | exact | PASS |
+| 2179-12 | API filters `status=blocked`, `platform_id=4`, `build_id=4`, `q=export`, `verdict=linked` | Correct subsets; summary computed over filtered view; invalid `verdict=bogus` 400 `invalid_parameter` | exact | PASS |
+| 2179-13 | Negative contracts: missing/unknown `tplan_id`, `tproject_id=999`, unknown action, POST with admin cookie, anonymous GET | 400 `invalid_parameter`, 404 `tplan_not_found`, 404 `project_mismatch`, 400/405 method guard (403 same-origin without XHR), 401 `not_authenticated` | all exact (401/403/404/405 verified via curl) | PASS |
+| 2179-14 | Login `dlgnorights` (role 3), open API/screen | 403 `no_right` with `testplan_metrics` requirement; no data exposed; screen shows localized access-denied card | API 403 exact; AUDIT row written | PASS |
+| 2179-15 | Guards/gates: `php -l` on touched PHP, `python3 -m json.tool` on bundles, `bash ai/verify_i18n_coverage.sh` | All lint/gates pass; 9 bundles PASS with 16387 keys | exact | PASS |
+| 2179-16 | Browser console + Event Viewer after whole run | No Error/Warning console messages; `events` has only `log_level=16` audit rows, zero ERROR/WARNING | console clean; 9 rows all log_level 16 | PASS |
+
+**Result:** PASS (16/16). Read-only plan report surfaces failed/blocked executions without linked defects, build/platform/status/verdict/text filters, KPI/banner verdicts, detail modal with execution history, guarded localized CSV, strict session/right/ownership checks and EN/RO i18n. One bug found and fixed during review: #2180 (duplicate DataTables sort aria-labels after repeated Apply). Code review (`7deb1e1ce`) also removed a duplicate modal show call.
+
