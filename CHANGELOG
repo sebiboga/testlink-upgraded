@@ -6165,7 +6165,7 @@ Plans:
 Execution:
 - Execution Dashboard (execDashboard.html) - BFF api/execdashboard (#1496/#1499);
   Execute menu link switch + ASIDE entry restored after the #1487 guts (#1511).
-- Copy & Execute Task Assignment (execTaskCopy.html) - BFF api/execassignmentcopy
+- Copy & Execute Task Assignment (execTaskCopy.html) - BFF api/execassignmentcopy; legacy buildCopyExecTaskAssignment.php retired to 302 shim, filter-panel links switched (Refs #2181)
   (#1522): copies tester assignments from a source build to the target build of
   the same test project, replacing the target's current assignments. Modernizes
   lib/plan/buildCopyExecTaskAssignment.php, which was broken on the upgraded
