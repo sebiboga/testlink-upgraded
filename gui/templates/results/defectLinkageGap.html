@@ -326,6 +326,7 @@ function renderTable(data) {
       + '</tr>';
   });
   if (dt) { dt.destroy(); dt = null; }
+  $('#tbl thead th').removeAttr('aria-label aria-sort');
   if (rows === '') {
     $('#tbl tbody').html('<tr><td colspan="12" style="color:#5c6470;text-align:center;">'
       + esc(t('dlg.noRows')) + '</td></tr>');
