@@ -101,13 +101,13 @@
 
 {if $control->draw_tc_unassign_button}
 /**
- * Open the tc_exec_assignment page in workframe to delete
- * all tester assignments for a build. 
+ * Open the modern tcUnassignAll screen to remove all tester assignments
+ * for a build (Refs #2178, replaces legacy tc_exec_unassign_all.php).
  */
 function delete_testers_from_build(id) 
 {
-  var action_url = fRoot + 'lib/plan/tc_exec_unassign_all.php' + 
-                   '?confirmed=no&build_id=' + id;
+  var action_url = fRoot + 'gui/templates/execute/tcUnassignAll.html' + 
+                   '?build_id=' + id;
   parent.workframe.location = action_url;
 }
 {/if}
