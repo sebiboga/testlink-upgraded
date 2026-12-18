@@ -51670,3 +51670,26 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2174-16 | Gates: `php -l`, `python3 -m json.tool` × locales, i18n coverage, Event Viewer | All lint/gates pass; no new Error/Warning events; only expected AUDIT rows | i18n 9/9, 16235 keys; PHP lint clean; Event Viewer checked after run | PASS |
 
 **Result:** PASS (16/16). Two bugs were found during the first browser pass and fixed in `49a9daac3`: #2175 (raw i18n keys: `TLi18n.load()` was missing) and #2176 (CSV disabled after details modal). The read-only report reproduces distinct-tester coverage across assigned test-case versions/platforms, build/platform scoping, guarded CSV, EN/RO locale switching, strict session/right/ownership checks and localized error states. Screenshots: `docs/screenshots/issue-2174-testerdiversity-{normal,detail,build-filter,ro}.png`.
+
+## Suite — Issue #2177: Test Plan Design Version Drift (versionDrift)
+
+**Suite:** Reports > Design Version Drift / BFF `api/versiondrift/index.php`, screen `gui/templates/results/versionDrift.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, logged in `admin/admin`; fresh DB fixture applied (project 9001 "VersionDrift Demo" prefix VDF, plan 9002 "VD Plan", builds 90030/90031, platform 90040 Web, 4 assignments: Login v1 pinned drifted+executed, Search v1 current+executed, Export v1 pinned drifted+never run on Web platform, Help v1 current+never run).
+- Wiring present: `cfg/reports.cfg.php` `version_drift`, `api/aside/index.php` + `api/resultsnav/index.php` + `$actions->versionDrift`, i18n `vdf.*` in 10 bundles and `$TLS_link_report_version_drift` in 19 locales.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2177-01 | Open `/gui/templates/results/versionDrift.html?tproject_id=9001&tplan_id=9002` as admin | Report loads; context shows VersionDrift Demo / VD Plan; 4 rows, 2 drifting, verdict at_risk banner; KPIs show assignments=4 cases=4 drifting=2 drift%=50 drift_untested=1 drift_tested=0 current=1 never_run=2 pinned_runs=2 latest_runs=0 pass_rate=50% | exact; screenshot `issue-2177-versiondrift-normal.png` | PASS |
+| 2177-02 | Click Details on Export case | Accessible modal opens with pinned=1 latest=2 verdict Never run, version list (v1/v2) and "No test assignments match..." execution evidence; Close works | modal exact; screenshot `issue-2177-versiondrift-modal.png` | PASS |
+| 2177-03 | Set Verdict filter to "Drift, never retested" and Apply | Table shows only Login case (1 row); summary/banner remain plan-scoped (4 assignments, 2 drifting) | exact; screenshot `issue-2177-versiondrift-filter.png` | PASS |
+| 2177-04 | Switch footer language to Română | All labels/KPIs/banner/table/footer translate; no raw `vdf.*` keys | Romanian title "Derivă de versiune de design pentru plan de test", buttons/columns translated; screenshot `issue-2177-versiondrift-ro.png` | PASS |
+| 2177-05 | API `action=init&tplan_id=9002&tproject_id=9001` admin cookie | 200 JSON context+filters+filter echo; builds include Build A/B, platform Web | exact 200 | PASS |
+| 2177-06 | API `action=report&tplan_id=9002&tproject_id=9001` | 200 JSON; 4 rows with verdicts drift_untested/current/never_run; summary drifting=2 pass_rate=50 | exact 200 | PASS |
+| 2177-07 | API `action=detail&tplan_id=9002&link_id=90050` | 200 JSON; row Login case v1->v2 drift_untested, versions+history returned | exact 200 | PASS |
+| 2177-08 | API `action=csv&tplan_id=9002&tproject_id=9001&locale=en` | 200 CSV with BOM, localized header row, 4 data rows, formula-safe values | 200 CSV; header `Test case;Suite;...` | PASS |
+| 2177-09 | Negative contracts: missing tplan_id, unknown tplan, project_mismatch, unknown action, POST method, anonymous | 400 invalid_parameter, 404 tplan_not_found, 404 project_mismatch, 400 invalid_request, 405 method_not_allowed, 401 not_authenticated | all exact | PASS |
+| 2177-10 | Guards/gates | `bffSameOriginGuard`+`bffEnforceSession`+`testplan_metrics` on owning project before asserted project; i18n coverage 9/9 PASS (16313 keys); php -l clean; no console errors | verified; console clean | PASS |
+
+**Result:** PASS (10/10). Read-only report compares assigned pinned design version vs latest design version per test-case assignment, surfaces drift evidence and guarded CSV/export/UI states. Event Viewer: no new Error/Warning rows attributable to versionDrift during this run.
