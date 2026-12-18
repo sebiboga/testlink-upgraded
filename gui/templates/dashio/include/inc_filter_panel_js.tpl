@@ -120,8 +120,8 @@ function delete_testers_from_build(id)
  */
 function copy_tester_assignments_from_build(destination) 
 {
-  var action_url = fRoot + 'lib/plan/buildCopyExecTaskAssignment.php' + 
-                   '?confirmed=no&build_id=' + destination;
+  var action_url = fRoot + 'gui/templates/plans/execTaskCopy.html' + 
+                   '?build_id=' + destination;
   parent.workframe.location = action_url;
 }
 {/if}
