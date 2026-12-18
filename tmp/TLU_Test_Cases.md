@@ -51693,3 +51693,20 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2177-10 | Guards/gates | `bffSameOriginGuard`+`bffEnforceSession`+`testplan_metrics` on owning project before asserted project; i18n coverage 9/9 PASS (16313 keys); php -l clean; no console errors | verified; console clean | PASS |
 
 **Result:** PASS (10/10). Read-only report compares assigned pinned design version vs latest design version per test-case assignment, surfaces drift evidence and guarded CSV/export/UI states. Event Viewer: no new Error/Warning rows attributable to versionDrift during this run.
+
+## Issue #2178 — tc_exec_unassign_all legacy shim (Refs #1434)
+
+**Context:** `lib/plan/tc_exec_unassign_all.php` was a legacy Smarty renderer even though the modern Dashio screen (`gui/templates/execute/tcUnassignAll.html`) and BFF (`api/tcunassignall/index.php`) already existed (#1434). The filter-panel JS still linked to the legacy `.php`.
+
+| # | Case | Steps | Expected | Result |
+|---|---|---|---|---|
+| 2178.1 | Legacy PHP is redirect shim | `php -l lib/plan/tc_exec_unassign_all.php`; inspect file | No Smarty render; issues 302 to `/gui/templates/execute/tcUnassignAll.html?build_id=&tproject_id=&tplan_id=` | PASS (code) |
+| 2178.2 | Authenticated redirect | Login as admin; GET `/lib/plan/tc_exec_unassign_all.php?build_id=1` (no follow) | HTTP 302 Location to modern tcUnassignAll.html with build_id/tproject_id/tplan_id | PASS |
+| 2178.3 | Authenticated follow lands on modern screen | Follow redirect from 2178.2 | Final URL is `/gui/templates/execute/tcUnassignAll.html?...` | PASS |
+| 2178.4 | Anonymous API denied | GET `/api/tcunassignall/index.php?action=info&build_id=1` without session | HTTP 401 JSON `Not authenticated` | PASS |
+| 2178.5 | BFF unknown build | Authenticated GET `?action=info&build_id=999999` | HTTP 404 JSON `Build not found` | PASS |
+| 2178.6 | BFF unknown route | Authenticated GET `?action=nope&build_id=1` | HTTP 404 JSON `Unknown route` | PASS |
+| 2178.7 | Filter panel links switched | Inspect `gui/templates/dashio/include/inc_filter_panel_js.tpl` and `tl-classic` variant | `delete_testers_from_build()` points to `gui/templates/execute/tcUnassignAll.html?build_id=` (no legacy .php) | PASS (code) |
+| 2178.8 | Modern assets present | Check files exist | `gui/templates/execute/tcUnassignAll.html` and `api/tcunassignall/index.php` present; `tua.*` keys in all 10 bundles | PASS |
+
+**Result:** 8/8 PASS (automated/code checks; no browser MCP screenshot due to MCP timeout policy).
