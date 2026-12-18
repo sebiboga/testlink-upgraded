@@ -6175,6 +6175,7 @@ Execution:
 - Execution History (execHistory.html) - BFF api/execute.
 - TC Exec Assignment (tcExecAssignment.html) - BFF api/execassignment.
 - Remove all tester assignments (tcUnassignAll.html) - BFF api/tcunassignall (#1434).
+- tc_exec_unassign_all.php retired to session-guarded redirect shim to modern tcUnassignAll; filter-panel links switched to modern screen (#2178, Refs #1434).
 - Bug Add/Link popup (bugAdd.html) - BFF api/bugadd (#1560): modernizes the last
   standalone legacy screen lib/execute/bugAdd.php (kept as a session-guarded 302
   shim). Three modes in one Dashio popup — Link, Create Issue and Add Note — with
