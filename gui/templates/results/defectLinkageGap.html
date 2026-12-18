@@ -461,7 +461,6 @@ function openDetail(executionId) {
       }
       html += '</tbody></table>';
       $('#detailBody').html(html);
-      $('#detailModal').modal('show');
       $('#detailModal').find('button.close').focus();
     })
     .fail(function (xhr) {
