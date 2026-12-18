@@ -53,8 +53,10 @@ Keys `tua.*` (15) + `footers.tcUnassignAll` added to **all 10** locale bundles
 - Rights enforced server-side on every route (`testplan_planning`) — the
   modern screen never relies on client-side authorisation for the destructive
   action (same guarantee as the legacy controller's `hasRight` check).
-- Legacy `lib/plan/tc_exec_unassign_all.php` untouched and still served for
-  backward compatibility with bookmarks/older Permissions.
+- Legacy `lib/plan/tc_exec_unassign_all.php` is now a session-guarded, non-mutating
+  302 redirect shim to the modern screen (Refs #2178); stale filter-panel links
+  (`gui/templates/dashio|tl-classic/include/inc_filter_panel_js.tpl`) also point to
+  the modern screen.
 
 ## Link switch (Refs #1434)
 `$actions->tcUnassignAll = "/gui/templates/execute/tcUnassignAll.html?{$ctx}";`
