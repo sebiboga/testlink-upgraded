@@ -337,3 +337,5 @@ $TLS_href_tc_design_profile = "Profil de proiectare al cazurilor de test"; // Te
 $TLS_link_report_tester_diversity = "Diversitatea testerilor"; // Distinct testers per assigned test (Refs #2174)
 
 $TLS_link_report_version_drift = "Derivă de versiune de design"; // Plan report: pinned vs latest design version (Refs #2177)
+
+$TLS_link_report_defect_linkage_gap = "Diferența de legare a defectelor"; // Raport plan: execuții eșuate/blocate fără defect legat (Refs #2179)

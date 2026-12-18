@@ -250,6 +250,8 @@ $bff = function ($action) use ($db, $user) {
             // Refs #2174: Test Plan Tester Diversity.
             'tester_diversity' => 'gui/templates/results/testerDiversity.html',
             'version_drift' => 'gui/templates/results/versionDrift.html',
+            // Refs #2179: Test Plan Defect Linkage Gap.
+            'defect_linkage_gap' => 'gui/templates/results/defectLinkageGap.html',
             // Refs #2159: Test Plan Execution Result Transition Matrix.
             'result_transitions' => 'gui/templates/results/resultTransitions.html',
             // Refs #2160: Test Plan Execution Duration Distribution.

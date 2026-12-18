@@ -160,7 +160,8 @@ if (!in_array($rawStatus, array('all', 'failed', 'blocked'), true)) {
 if (!in_array($rawVerdict, array('all', 'unlinked', 'linked'), true)) {
     dlgFail('invalid_parameter', 'Invalid verdict filter', 400);
 }
-if (strlen($rawQ) > 100) { dlgFail('invalid_parameter', 'Search text too long', 400); }
+$qLen = function_exists('mb_strlen') ? mb_strlen($rawQ, 'UTF-8') : strlen($rawQ);
+if ($qLen > 100) { dlgFail('invalid_parameter', 'Search text too long', 400); }
 $buildId = intval($rawBuild);
 $platformId = intval($rawPlatform);
 if ($tplanId <= 0) { dlgFail('invalid_parameter', 'Missing tplan_id', 400); }
@@ -363,9 +364,15 @@ foreach ($rows as $row) {
     if ($rawQ !== '') {
         $hay = function_exists('mb_strtolower')
             ? mb_strtolower($row['tcase_name'] . ' ' . $row['suite_path'] . ' ' .
-                            $row['external_id'] . ' ' . $row['bug_ids'], 'UTF-8')
+                            $row['external_id'] . ' ' . $row['bug_ids'] . ' ' .
+                            $row['build_name'] . ' ' . $row['platform_name'] . ' ' .
+                            $row['tester_name'] . ' ' . $row['execution_ts'] . ' ' .
+                            $row['notes'], 'UTF-8')
             : strtolower($row['tcase_name'] . ' ' . $row['suite_path'] . ' ' .
-                         $row['external_id'] . ' ' . $row['bug_ids']);
+                         $row['external_id'] . ' ' . $row['bug_ids'] . ' ' .
+                         $row['build_name'] . ' ' . $row['platform_name'] . ' ' .
+                         $row['tester_name'] . ' ' . $row['execution_ts'] . ' ' .
+                         $row['notes']);
         if (strpos($hay, $rawQlower) === false) { continue; }
     }
     $viewRows[] = $row;
@@ -507,7 +514,9 @@ if ($action === 'csv') {
         fputcsv($out, array(
             dlgCsv($row['tcase_name']), dlgCsv($row['suite_path']), dlgCsv($row['external_id']),
             dlgCsv($row['version']), dlgCsv($row['build_name']), dlgCsv($row['platform_name']),
-            dlgCsv($row['tester_name']), dlgCsv($row['status']), dlgCsv($row['verdict']),
+            dlgCsv($row['tester_name']),
+            dlgCsv(dlgLabel($labels, 'dlg.status.' . $row['status'], $row['status'])),
+            dlgCsv(dlgLabel($labels, 'dlg.verdict.' . $row['verdict'], $row['verdict'])),
             dlgCsv($row['bug_ids']), dlgCsv($row['execution_ts']), dlgCsv($row['notes']),
         ), ';');
     }

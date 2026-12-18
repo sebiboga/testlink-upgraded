@@ -4016,3 +4016,5 @@ $TLS_href_tc_design_profile = "Test Case Design Profile"; // Test Case Design Pr
 $TLS_link_report_tester_diversity = "Tester Diversity"; // Distinct testers per assigned test (Refs #2174)
 
 $TLS_link_report_version_drift = "Design Version Drift"; // Plan report: pinned vs latest design version (Refs #2177)
+
+$TLS_link_report_defect_linkage_gap = "Defect Linkage Gap"; // Plan report: failed/blocked runs without linked defects (Refs #2179)

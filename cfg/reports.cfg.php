@@ -1100,6 +1100,15 @@ $tlCfg->reports_list['version_drift'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2179: Test Plan Defect Linkage Gap (net-new). Failed/blocked runs
+// that carry no linked defect, grouped by test case, build and platform.
+$tlCfg->reports_list['defect_linkage_gap'] = array(
+	'title' => 'link_report_defect_linkage_gap',
+	'url' => 'gui/templates/results/defectLinkageGap.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2159: Test Plan Execution Result Transition Matrix (net-new). Which
 // previous result leads to which next result across consecutive executions.
 $tlCfg->reports_list['result_transitions'] = array(

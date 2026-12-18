@@ -452,6 +452,10 @@ if ($tplan_id > 0) {
                 // Refs #2177: assigned version vs latest design version of one plan.
                 $hrefR = '/gui/templates/results/versionDrift.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_defect_linkage_gap') {
+                // Refs #2179: failed/blocked runs without a linked defect.
+                $hrefR = '/gui/templates/results/defectLinkageGap.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_result_transitions') {
                 // Refs #2159: which previous result leads to which next
                 // result across consecutive executions of each version.
