@@ -51741,3 +51741,18 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 
 **Result:** PASS (16/16). Read-only plan report surfaces failed/blocked executions without linked defects, build/platform/status/verdict/text filters, KPI/banner verdicts, detail modal with execution history, guarded localized CSV, strict session/right/ownership checks and EN/RO i18n. One bug found and fixed during review: #2180 (duplicate DataTables sort aria-labels after repeated Apply). Code review (`7deb1e1ce`) also removed a duplicate modal show call.
 
+
+## Issue #2181 — Copy & Execute Task Assignment (buildCopyExecTaskAssignment) legacy shim
+
+| TC | Title | Steps | Expected | Result |
+|---|---|---|---|---|
+| 2181.1 | Legacy PHP entry point is redirect shim | `php -l lib/plan/buildCopyExecTaskAssignment.php`; inspect file | No syntax errors; file contains 302 redirect to `gui/templates/plans/execTaskCopy.html` and no `TLSmarty`/`display()` | PASS |
+| 2181.2 | Anonymous access guarded | GET `/lib/plan/buildCopyExecTaskAssignment.php?build_id=1` without session | Redirected to login (`note=expired`, destination preserved) by `testlinkInitPage` guard | PASS |
+| 2181.3 | Authenticated redirect to modern screen | Login admin/admin; GET `/lib/plan/buildCopyExecTaskAssignment.php?build_id=1` | HTTP 302 Location `http://localhost:8082/gui/templates/plans/execTaskCopy.html?build_id=1&tproject_id=...&tplan_id=...` | PASS |
+| 2181.4 | Modern screen loads | GET `/gui/templates/plans/execTaskCopy.html?build_id=10010` authenticated | HTTP 200; page contains "Copy & Execute Task Assignment" | PASS |
+| 2181.5 | BFF init contract | GET `/api/execassignmentcopy/index.php/init?build_id=10010` authenticated (fixture project/build) | JSON `status=ok`, target/source/project populated, `can_copy` boolean, no PHP warnings | PASS |
+| 2181.6 | BFF invalid build | GET `/api/execassignmentcopy/index.php/init?build_id=1` | JSON error `Invalid Build ID` (404 contract) | PASS |
+| 2181.7 | Filter panel links switched | Inspect `gui/templates/dashio/include/inc_filter_panel_js.tpl` and `gui/templates/tl-classic/inc_filter_panel_js.tpl` | `copy_tester_assignments_from_build()` points to `gui/templates/plans/execTaskCopy.html?build_id=...`; no `buildCopyExecTaskAssignment.php` reference | PASS |
+| 2181.8 | i18n gate | `bash ai/verify_i18n_coverage.sh` | 9/9 bundles PASS, 0 missing keys | PASS |
+
+Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in project 1001 (P2181). No code bugs found.
