@@ -42,7 +42,7 @@ and revisions. No Smarty is used.
 | Has relation type | Matches either side of the equal/non-equal relation pair, so one-sided relations are found from both requirements. |
 | Created / Modified from-to | `YYYY-MM-DD` bounds on version/revision timestamps; the `to` bound includes the end of the day. |
 | Linked test case ID | `PREFIX-<id>` against `req_coverage` / `tcversions`, only when a project prefix exists. |
-| Custom field + value | Only design-time requirement custom fields of the addressed project are offered; values use TestLink's own custom-field SQL helper. |
+| Custom field + value | Only design-time requirement custom fields of the addressed project are offered; values are matched with an escaped `LIKE` against `cfield_design_values`. |
 
 - All criteria are AND-combined. Invalid or non-scalar values return 400, missing
   session 401, missing right 403, missing project 404 and non-GET 405.

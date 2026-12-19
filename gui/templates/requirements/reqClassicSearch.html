@@ -262,6 +262,7 @@ function initQuery() {
 function doSearch() {
   if (!CTX || !DOMAINS) { toast(t('serverTitle'), true); return; }
   var q = criteriaQuery();
+  hideStates();
   $('#resultPanel').hide();
   $('#btnFind').prop('disabled', true);
   $.getJSON(API + '?action=search&' + q.toString())
@@ -279,6 +280,7 @@ function resetForm() {
   $('#reqStatus,#reqType,#relation_type').val('');
   $('#custom_field_id').val('0');
   $('#grpCfValue').hide();
+  hideStates();
   $('#resultPanel').hide();
 }
 

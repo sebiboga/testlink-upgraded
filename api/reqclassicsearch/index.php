@@ -246,7 +246,7 @@ $tables = tlObjectWithDB::getDBTables(array('cfield_design_values', 'nodes_hiera
 function branchSql($db, $tables, $criteria, $tprojectId, $tcPrefix, $revision)
 {
     $alias = $revision ? 'REQR' : 'REQV';
-    $objAlias = $revision ? 'REQR' : 'REQV';
+    $objAlias = $alias;
     $where = array();
     $joins = '';
 
