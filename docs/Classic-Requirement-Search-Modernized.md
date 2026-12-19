@@ -68,5 +68,8 @@ key-set gate (`bash ai/verify_i18n_coverage.sh`) passes 9/9.
   form load, deep links, revision-only match, every criterion via the API,
   reset/empty states, DataTables interactions, locale switching, 400/401/403/404/405
   contracts, role-3 denial and Event Viewer review.
-- Screenshots: normal form, results, and access-denied states were captured in
-  `docs/screenshots/issue-2185-rcs-*.png`.
+- Post-review regression checks: a no-match search no longer leaves the empty
+  banner visible after a later successful search or Reset, and the custom-field
+  filter works after restoring the `$objAlias` SQL alias.
+- Screenshots: normal form, results, custom-field filtered results and
+  access-denied states were captured in `docs/screenshots/issue-2185-rcs-*.png`.
