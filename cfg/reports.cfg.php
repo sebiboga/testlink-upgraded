@@ -1100,6 +1100,15 @@ $tlCfg->reports_list['version_drift'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2182: Test Plan Build Freshness (net-new). Build age vs last
+// execution evidence of the addressed plan.
+$tlCfg->reports_list['build_freshness'] = array(
+	'title' => 'link_report_build_freshness',
+	'url' => 'gui/templates/results/buildFreshness.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Refs #2179: Test Plan Defect Linkage Gap (net-new). Failed/blocked runs
 // that carry no linked defect, grouped by test case, build and platform.
 $tlCfg->reports_list['defect_linkage_gap'] = array(

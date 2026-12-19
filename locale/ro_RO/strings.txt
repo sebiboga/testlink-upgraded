@@ -339,3 +339,4 @@ $TLS_link_report_tester_diversity = "Diversitatea testerilor"; // Distinct teste
 $TLS_link_report_version_drift = "Derivă de versiune de design"; // Plan report: pinned vs latest design version (Refs #2177)
 
 $TLS_link_report_defect_linkage_gap = "Diferența de legare a defectelor"; // Raport plan: execuții eșuate/blocate fără defect legat (Refs #2179)
+$TLS_link_report_build_freshness = "Prospețimea build-urilor"; // Plan report: build age vs last execution evidence (Refs #2182)

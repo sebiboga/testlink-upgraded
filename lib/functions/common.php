@@ -2884,6 +2884,11 @@ function getActions(&$gui,$baseURL) {
   $actions->versionDrift =
     "/gui/templates/results/versionDrift.html?{$ctx}";
 
+  // Refs #2182: Test Plan Build Freshness (net-new report).
+  // Build age vs the last execution evidence recorded for one plan.
+  $actions->buildFreshness =
+    "/gui/templates/results/buildFreshness.html?{$ctx}";
+
   // Refs #2179: Test Plan Defect Linkage Gap (net-new report).
   // Failed and blocked runs that carry no linked defect.
   $actions->defectLinkageGap =
