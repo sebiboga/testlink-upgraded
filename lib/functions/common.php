@@ -3558,6 +3558,11 @@ function getActions(&$gui,$baseURL) {
   // already-modern results screen with auto_search=1.
   $actions->reqSpecSearchForm =
     "/gui/templates/requirements/reqSpecSearchForm.html?{$ctx}";
+  // Classic Requirement Search (Refs #2185). Replaces the legacy
+  // reqSearchForm.php -> reqSearch.php pair with one Dashio page backed by
+  // api/reqclassicsearch; the BFF checks mgt_view_req on the addressed project.
+  $actions->reqClassicSearch =
+    "/gui/templates/requirements/reqClassicSearch.html?{$ctx}";
 
   // Update Linked Test Case Versions modernized screen (Dashio standalone
   // page) - Refs #619. The legacy planUpdateTC launcher entry is gone (Refs
