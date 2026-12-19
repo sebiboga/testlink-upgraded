@@ -364,6 +364,7 @@ function renderTable(data) {
     return;
   }
   $('#tbl tbody').html(rows);
+  $('#tbl thead th').removeAttr('aria-label aria-sort');
   dt = $('#tbl').DataTable({
     paging: true, pageLength: 25, searching: true, info: true,
     scrollX: true, language: dtLang(),
