@@ -194,6 +194,7 @@ var resTbl = null;
 var p = new URLSearchParams(window.location.search);
 
 $(function () {
+  $('.form-control').attr('autocomplete', 'off');
   tprojectId = parseInt(p.get('tproject_id') || '0', 10);
   TLi18n.load(function () {
     TLi18n.apply();
@@ -344,7 +345,11 @@ function renderResults(r) {
     searching: true,
     ordering: true,
     language: { search: '', searchPlaceholder: TLi18n.t('common.search') },
-    pageLength: 25
+    pageLength: 25,
+    initComplete: function () {
+      $('#resTable_filter input').attr({id: 'resTableSearch', name: 'resTableSearch', autocomplete: 'off'});
+      $('#resTable thead th').removeAttr('aria-label aria-sort');
+    }
   });
   $('#resultCaption').text(t('resultsCount', {n: r.total}));
   $('#resultPanel').show();
