@@ -51786,3 +51786,31 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2182-16 | Guards/gates: `php -l` on touched PHP, `python3 -m json.tool` on bundles, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE` gate | All lint/gates pass; 9 bundles PASS with 16488 keys | exact | PASS |
 
 **Result:** PASS (16/16). Read-only report surfaces build age vs last execution evidence with freshness verdicts, KPI/banner summaries, build/state/active/text filters, detail modal, guarded localized CSV and strict session/right/ownership checks. Two bugs found and fixed during testing: #2183 (duplicate DataTables sort aria-labels) and #2184 (untranslated banner/error messages). Event Viewer check: no new Error/Warning rows attributable to buildFreshness during this run.
+
+## Issue #2185 — Classic Requirement Search (reqClassicSearch)
+
+**Suite:** Requirements > Classic Requirement Search / BFF `api/reqclassicsearch/index.php`, screen `gui/templates/requirements/reqClassicSearch.html`, action `$actions->reqClassicSearch` in `lib/functions/common.php`.
+
+**Preconditions**
+- App `http://localhost:8082`, logged in `admin/admin`; DB fixture `php tmp/fixtures_2185.php` (final run project id 18 `RCSDEMO`, prefix `RC5`, spec 19 `RCS-SRS`, requirements 21/23/25 = `RCS-001`/`RCS-002`/`RCS-003`, revision-only scope `REVISIONONLY alpha` on req 25, role-3 user `rcs_norights` / `Passw0rd!2185`).
+- i18n: 54 `rcs.*` keys plus `footers.reqClassicSearch` in all 10 bundles; `bash ai/verify_i18n_coverage.sh` PASS 9/9.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2185-01 | Open `/gui/templates/requirements/reqClassicSearch.html?tproject_id=18` as admin | Dashio form loads; context RCSDEMO / RC5 / admin / can-edit=yes / max-results=200 / custom-fields=0; all criterion labels localized; no raw `rcs.*` keys | exact; screenshot `docs/screenshots/issue-2185-rcs-form.png` | PASS |
+| 2185-02 | Open with `&name=Login&reqStatus=V&version=1` and press Find | Deep-link criteria prefilled (Title=Login, Status=Valid, Version=1); one row `RCS-001:Login screen requirement`, link `v1r1` to `reqView.html?id=21&tproject_id=18` | exact | PASS |
+| 2185-03 | Enter Scope=`NEEDLE`, press Find | Two rows: `RCS-001` (version scope) and `RCS-003` (revision-only match); results caption `Results (2)`; revision link present | exact; screenshot `docs/screenshots/issue-2185-rcs-results.png` | PASS |
+| 2185-04 | API `action=search` with `requirement_document_id`, `name`, `scope`, `reqStatus=D`, `reqType=1`, `reqType=6`, `version=1`, `coverage=1`, `log_message=NEEDLE`, `creation_date_from=2020-01-01`, `creation_date_to=2000-01-01`, `modification_date_from=2020-01-01`, `tcid=RC5-1001`, `relation_type=1_source` | Each criterion narrows correctly: doc=1 row; name=1; scope=2; status D=1; type 1=2; type 6=1; coverage 1=3; revision log NEEDLE=1; date-from=3; date-to=0; no linked test case=0; no relation=0 | all exact via authenticated curl + JSON counts | PASS |
+| 2185-05 | Enter impossible `Requirement Doc ID=NO-SUCH-REQ`, press Find | Localized empty state `No requirements found` / `No requirement matches these criteria in this test project.` | exact | PASS |
+| 2185-06 | Press Reset after a search | All text/date/number criteria cleared, selects back to Any, custom field hidden, result panel hidden, `coverage` cleared | exact via DOM inspection | PASS |
+| 2185-07 | Press Find with no criteria, use DataTables search `RCS-003`, clear it, change Show entries to 10 | 3 rows unfiltered; search narrows to 1; clearing restores 3; page length honored; search input has id/name/autocomplete; header aria-label/sort noise cleared after fix `bf577e430` | exact | PASS |
+| 2185-08 | Press Refresh | Loading state shown, init request rerun, context/domains restored without errors | exact | PASS |
+| 2185-09 | Press Close | Navigates to `/index.php` when not opened via `window.opener` | exact | PASS |
+| 2185-10 | Switch footer language to `Română`, then back to `English (wide/UK)` | Header, toolbar, context, criteria, buttons, states, results caption and footer all translate; no raw `rcs.*` keys | exact | PASS |
+| 2185-11 | API `action=init&tproject_id=18` as admin | 200 JSON context (`tproject_name=RCSDEMO`, `tc_prefix=RC5-`, `can_manage=1`) plus status/type/relation domains and maxRows=200 | exact | PASS |
+| 2185-12 | Negative API contracts: `tproject_id[]=18`, `tproject_id=abc`, `tproject_id=999999`, `action=unknown`, malformed `creation_date_from=bad`, POST, anonymous GET | 400 `invalid_parameter`, 400 `invalid_tproject`, 404 `tproject_not_found`, 400 `unknown_action`, 400 `invalid_parameter`, 405 `wrong_method`, 401 `not_authenticated` | all exact via curl | PASS |
+| 2185-13 | Login `rcs_norights` (role 3), open screen and API for tproject 18 | Screen shows localized `Access denied` / `403 no_right`; API init and search both 403 `no_right`; no data exposed | exact; screenshot `docs/screenshots/issue-2185-rcs-denied.png` | PASS |
+| 2185-14 | Guards/gates: `php -l` on `api/reqclassicsearch/index.php` and `lib/functions/common.php`; `python3 -m json.tool` on all bundles; i18n coverage gate; suite gate | All pass; 9 bundles PASS with `rcs.*` keys present; suite gate PASS with `TLU_REQUIRE_SUITE=Issue #2185` | exact | PASS |
+| 2185-15 | Browser console + Event Viewer after whole run | No JS errors; one Chrome autocomplete advisory comes from shared `i18n.js` locale switcher, not this screen; Event Viewer has no Error/Warning attributable to screen code (only intentional `mgt_view_req missing` warnings from denied-path tests and fixture-generation noise) | exact | PASS |
+
+**Result:** PASS (15/15). Legacy Classic Requirement Search is fully modernized: all criteria, project scoping, version + revision UNION search, DataTables results, localized states, strict session/right/error handling and Dashio styling. No product bugs found; the only console advisory is inherited from the shared locale switcher.
