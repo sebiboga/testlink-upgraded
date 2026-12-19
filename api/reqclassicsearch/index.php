@@ -169,8 +169,17 @@ foreach (init_labels($reqCfg->type_labels) as $code => $label) {
 $relations = array();
 $reqMgr = new requirement_mgr($db);
 $relSelect = $reqMgr->init_relation_type_select();
+$equalRelations = isset($relSelect['equal_relations']) && is_array($relSelect['equal_relations'])
+    ? $relSelect['equal_relations'] : array();
 if (isset($relSelect['items']) && is_array($relSelect['items'])) {
     foreach ($relSelect['items'] as $code => $label) {
+        // Legacy reqSearchForm.php:65-73 turns direction-less ("related to")
+        // relations into a bare type id; reqSearch.php then searches BOTH
+        // source and destination for it. Directional relations keep their
+        // _source / _destination suffix and search one side only.
+        if (in_array($code, $equalRelations, true)) {
+            $code = str_replace('_source', '', (string)$code);
+        }
         $relations[] = array('code' => (string)$code, 'label' => (string)$label);
     }
 }
@@ -367,6 +376,7 @@ out(array(
     'status' => 'ok',
     'context' => $context,
     'total' => count($matches),
+    'maxRows' => $maxRows,
     'truncated' => ($maxRows > 0 && count($matches) > $maxRows) ? 1 : 0,
     'rows' => $maxRows > 0 ? array_slice($matches, 0, $maxRows) : $matches,
 ));

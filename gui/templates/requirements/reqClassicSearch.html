@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classic Requirement Search</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.btn-teal { background: #4ECDC4; color: #fff; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-red { background: #e6605e; color: #fff; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-red:hover { background: #d04e4c; }
+.btn-ghost { background: none; border: 1px solid #555; color: #ddd; padding: 6px 14px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-ghost:hover { border-color: #4ECDC4; color: #fff; }
+.panel { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 20px 24px 0; }
+.panel-head { padding: 14px 20px; border-bottom: 1px solid #eee; font-size: 15px; font-weight: 700; color: #22242a; }
+.notice { margin: 12px 20px 0; background: #eefaf9; border: 1px solid #bfe5e2; color: #2d8e88; border-radius: 6px; padding: 10px 14px; font-size: 12px; }
+.meta { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px 22px; padding: 14px 20px 18px; }
+.meta .row-l { font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: #999; }
+.meta .row-v { font-size: 13px; color: #333; font-weight: 600; word-break: break-word; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px 22px; padding: 16px 20px 6px; }
+.form-group label { font-size: 12px; font-weight: 600; color: #444; display: block; margin-bottom: 4px; }
+.form-control { font-size: 13px; height: 34px; }
+textarea.form-control { height: auto; min-height: 62px; }
+.actions { padding: 12px 20px 18px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.actions .hint { font-size: 12px; color: #888; }
+.state { background: #fff; border-radius: 8px; padding: 26px; margin: 8px 24px; box-shadow: 0 1px 4px rgba(0,0,0,.08); display: none; }
+.state.show { display: block; }
+.state .st-title { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+.state.err .st-title { color: #b94a48; }
+.state.warn .st-title { color: #a3712a; }
+.state .st-body { font-size: 13px; color: #555; }
+.state .st-code { display: inline-block; margin-top: 10px; font-family: monospace; font-size: 11px; color: #999; }
+.result-wrap { padding: 12px 20px 20px; overflow-x: auto; }
+table.dataTable { font-size: 12px; width: 100% !important; }
+table.dataTable td { vertical-align: top; word-break: break-word; }
+.badge-on { background: #e6f7f5; color: #2d8e88; border: 1px solid #bfe5e2; border-radius: 10px; padding: 1px 8px; font-size: 11px; font-weight: 700; }
+.footer { padding: 12px 24px; color: #888; font-size: 12px; border-top: 1px solid #ddd; background: #fff; margin-top: 16px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toast.err { background: #e6605e; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <span data-i18n="rcs.header">Classic Requirement Search</span>
+  <span class="sub"><span data-i18n="rcs.inProject">in test project</span> <b id="hdrProject">-</b></span>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+
+<div class="toolbar">
+  <span class="ctx"><span data-i18n="rcs.testProject">Test Project</span>: <b id="tbProject">-</b></span>
+  <span style="flex:1"></span>
+  <button class="btn-teal" id="btnFind" onclick="doSearch()"><i class="fa fa-search"></i> <span data-i18n="rcs.find">Find</span></button>
+  <button class="btn-ghost" onclick="refresh()"><i class="fa fa-rotate"></i> <span data-i18n="rcs.refresh">Refresh</span></button>
+  <button class="btn-ghost" onclick="resetForm()"><i class="fa fa-eraser"></i> <span data-i18n="rcs.reset">Reset</span></button>
+  <button class="btn-ghost" onclick="closeWindow()"><i class="fa fa-times"></i> <span data-i18n="rcs.close">Close</span></button>
+</div>
+
+<div class="panel" id="ctxPanel" style="display:none">
+  <div class="panel-head" data-i18n="rcs.contextCaption">Context</div>
+  <div class="meta">
+    <div><div class="row-l" data-i18n="rcs.testProject">Test Project</div><div class="row-v" id="mProject">-</div></div>
+    <div><div class="row-l" data-i18n="rcs.tcPrefix">Test case prefix</div><div class="row-v" id="mPrefix">-</div></div>
+    <div><div class="row-l" data-i18n="rcs.user">User</div><div class="row-v" id="mUser">-</div></div>
+    <div><div class="row-l" data-i18n="rcs.canManage">Can edit requirements</div><div class="row-v"><span class="badge-on" id="mCanManage">-</span></div></div>
+    <div><div class="row-l" data-i18n="rcs.customFields">Custom fields</div><div class="row-v" id="mCf">-</div></div>
+    <div><div class="row-l" data-i18n="rcs.resultCap">Maximum results shown</div><div class="row-v" id="mCap">-</div></div>
+  </div>
+</div>
+
+<div class="panel" id="formPanel" style="display:none">
+  <div class="panel-head" data-i18n="rcs.criteriaCaption">Search criteria</div>
+  <div class="notice"><i class="fa fa-info-circle"></i> <span data-i18n="rcs.filterModeAnd">All criteria are combined with a logical AND.</span></div>
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="requirement_document_id" data-i18n="rcs.docId">Requirement Doc ID</label>
+      <input type="text" class="form-control" id="requirement_document_id" maxlength="64">
+    </div>
+    <div class="form-group">
+      <label for="version" data-i18n="rcs.version">Version</label>
+      <input type="text" class="form-control" id="version" maxlength="32">
+    </div>
+    <div class="form-group">
+      <label for="name" data-i18n="rcs.title">Title</label>
+      <input type="text" class="form-control" id="name" maxlength="100">
+    </div>
+    <div class="form-group">
+      <label for="scope" data-i18n="rcs.scope">Scope</label>
+      <input type="text" class="form-control" id="scope" maxlength="2000">
+    </div>
+    <div class="form-group">
+      <label for="reqStatus" data-i18n="rcs.status">Status</label>
+      <select class="form-control" id="reqStatus"></select>
+    </div>
+    <div class="form-group">
+      <label for="reqType" data-i18n="rcs.type">Type</label>
+      <select class="form-control" id="reqType"></select>
+    </div>
+    <div class="form-group" id="grpCoverage" style="display:none">
+      <label for="coverage" data-i18n="rcs.coverage">Expected coverage</label>
+      <input type="number" class="form-control" id="coverage" min="0" max="9999">
+    </div>
+    <div class="form-group" id="grpRelation" style="display:none">
+      <label for="relation_type" data-i18n="rcs.relationType">Has relation type</label>
+      <select class="form-control" id="relation_type"></select>
+    </div>
+    <div class="form-group">
+      <label for="creation_date_from" data-i18n="rcs.createdFrom">Created from</label>
+      <input type="date" class="form-control" id="creation_date_from">
+    </div>
+    <div class="form-group">
+      <label for="creation_date_to" data-i18n="rcs.createdTo">Created to</label>
+      <input type="date" class="form-control" id="creation_date_to">
+    </div>
+    <div class="form-group">
+      <label for="modification_date_from" data-i18n="rcs.modifiedFrom">Modified from</label>
+      <input type="date" class="form-control" id="modification_date_from">
+    </div>
+    <div class="form-group">
+      <label for="modification_date_to" data-i18n="rcs.modifiedTo">Modified to</label>
+      <input type="date" class="form-control" id="modification_date_to">
+    </div>
+    <div class="form-group">
+      <label for="tcid" data-i18n="rcs.linkedTc">Linked test case ID</label>
+      <input type="text" class="form-control" id="tcid" maxlength="64">
+    </div>
+    <div class="form-group">
+      <label for="log_message" data-i18n="rcs.logMessage">Log message</label>
+      <input type="text" class="form-control" id="log_message" maxlength="2000">
+    </div>
+    <div class="form-group" id="grpCf" style="display:none">
+      <label for="custom_field_id" data-i18n="rcs.customField">Custom field</label>
+      <select class="form-control" id="custom_field_id"></select>
+    </div>
+    <div class="form-group" id="grpCfValue" style="display:none">
+      <label for="custom_field_value" data-i18n="rcs.customFieldValue">Custom field value</label>
+      <input type="text" class="form-control" id="custom_field_value" maxlength="2000">
+    </div>
+  </div>
+  <div class="actions">
+    <button class="btn-teal" onclick="doSearch()"><i class="fa fa-search"></i> <span data-i18n="rcs.find">Find</span></button>
+    <button class="btn-red" onclick="resetForm()"><span data-i18n="rcs.reset">Reset</span></button>
+    <span class="hint" data-i18n="rcs.findHint">Find runs the search and displays the matches below.</span>
+  </div>
+</div>
+
+<div class="panel" id="resultPanel" style="display:none">
+  <div class="panel-head" id="resultCaption" data-i18n="rcs.resultsCaption">Results</div>
+  <div class="result-wrap">
+    <table id="resTable" class="table table-striped table-bordered" style="width:100%">
+      <thead><tr>
+        <th data-i18n="rcs.colSpec">Requirement specification</th>
+        <th data-i18n="rcs.colRequirement">Requirement</th>
+        <th data-i18n="rcs.colMatches">Version / revision matches</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="state" id="stLoading"><div class="st-title" data-i18n="rcs.loading">Loading search criteria...</div></div>
+<div class="state err" id="stDenied"><div class="st-title" data-i18n="rcs.deniedTitle">Access denied</div><div class="st-body" data-i18n="rcs.deniedBody">You are not authorized to view requirements of this test project.</div><div class="st-code" id="codeDenied"></div></div>
+<div class="state err" id="stNotFound"><div class="st-title" data-i18n="rcs.notFoundTitle">Test project not found</div><div class="st-body" data-i18n="rcs.notFoundBody">The test project in this link does not exist any more.</div><div class="st-code" id="codeNotFound"></div></div>
+<div class="state err" id="stBad"><div class="st-title" data-i18n="rcs.badTitle">Invalid request</div><div class="st-body" data-i18n="rcs.badBody">This screen was called without a valid test project or with an invalid criterion.</div><div class="st-code" id="codeBad"></div></div>
+<div class="state err" id="stServer"><div class="st-title" data-i18n="rcs.serverTitle">Server error</div><div class="st-body" data-i18n="rcs.serverBody">The search could not be completed. Please try again.</div><div class="st-code" id="codeServer"></div></div>
+<div class="state warn" id="stEmpty"><div class="st-title" data-i18n="rcs.emptyTitle">No requirements found</div><div class="st-body" data-i18n="rcs.emptyBody">No requirement matches these criteria in this test project.</div></div>
+
+<div class="footer" id="footerInfo"></div>
+<div class="footer"><span data-i18n="footers.reqClassicSearch">TestLink 2.0.1 - Classic Requirement Search</span></div>
+<div class="toast" id="toast"></div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script>
+var API = '/api/reqclassicsearch/index.php';
+var tprojectId = 0;
+var CTX = null;
+var DOMAINS = null;
+var resTbl = null;
+var p = new URLSearchParams(window.location.search);
+
+$(function () {
+  tprojectId = parseInt(p.get('tproject_id') || '0', 10);
+  TLi18n.load(function () {
+    TLi18n.apply();
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    showState('stLoading');
+    load();
+  });
+});
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function t(key, vars) { return TLi18n.t('rcs.' + key, vars); }
+
+function toast(msg, isErr) {
+  var $t = $('#toast').text(msg).toggleClass('err', !!isErr).show();
+  clearTimeout($t.data('tm'));
+  $t.data('tm', setTimeout(function () { $t.hide(); }, 3500));
+}
+function hideStates() { $('.state').removeClass('show'); }
+function showState(id) { hideStates(); $('#' + id).addClass('show'); }
+function refresh() { showState('stLoading'); load(); }
+function closeWindow() {
+  try { if (window.opener && !window.opener.closed) { window.close(); return; } } catch (e) {}
+  window.location.href = '/index.php';
+}
+
+var TEXT_IDS = ['requirement_document_id','version','name','scope','log_message',
+  'tcid','creation_date_from','creation_date_to','modification_date_from',
+  'modification_date_to','custom_field_value'];
+var INIT_IDS = TEXT_IDS.concat(['reqStatus','reqType','relation_type','coverage','custom_field_id']);
+
+function criteriaQuery() {
+  var q = new URLSearchParams();
+  q.set('tproject_id', tprojectId);
+  for (var i = 0; i < TEXT_IDS.length; i++) {
+    var v = $.trim($('#' + TEXT_IDS[i]).val() || '');
+    if (v !== '') { q.set(TEXT_IDS[i], v); }
+  }
+  var selects = ['reqStatus','reqType','relation_type'];
+  for (var j = 0; j < selects.length; j++) {
+    var sv = $('#' + selects[j]).val() || '';
+    if (sv !== '') { q.set(selects[j], sv); }
+  }
+  var cf = parseInt($('#custom_field_id').val() || '0', 10);
+  if (cf > 0) { q.set('custom_field_id', cf); }
+  var cov = parseInt($('#coverage').val() || '0', 10);
+  if (cov > 0) { q.set('coverage', cov); }
+  return q;
+}
+
+function initQuery() {
+  var q = new URLSearchParams();
+  q.set('tproject_id', tprojectId);
+  var src = new URLSearchParams(window.location.search);
+  for (var i = 0; i < INIT_IDS.length; i++) {
+    var v = src.get(INIT_IDS[i]);
+    if (v !== null && $.trim(v) !== '') { q.set(INIT_IDS[i], v); }
+  }
+  return q;
+}
+
+function doSearch() {
+  if (!CTX || !DOMAINS) { toast(t('serverTitle'), true); return; }
+  var q = criteriaQuery();
+  $('#resultPanel').hide();
+  $('#btnFind').prop('disabled', true);
+  $.getJSON(API + '?action=search&' + q.toString())
+    .done(function (r) {
+      if (r.status !== 'ok') { toast(t('serverTitle'), true); return; }
+      renderResults(r);
+    })
+    .fail(function (xhr) { handleFail(xhr); })
+    .always(function () { $('#btnFind').prop('disabled', false); });
+}
+
+function resetForm() {
+  for (var i = 0; i < TEXT_IDS.length; i++) { $('#' + TEXT_IDS[i]).val(''); }
+  $('#coverage').val('');
+  $('#reqStatus,#reqType,#relation_type').val('');
+  $('#custom_field_id').val('0');
+  $('#grpCfValue').hide();
+  $('#resultPanel').hide();
+}
+
+function renderDomains(r) {
+  DOMAINS = r.domains;
+  $('#reqStatus').empty().append('<option value="">' + esc(t('any')) + '</option>');
+  $.each(r.domains.statuses, function (i, o) {
+    $('#reqStatus').append('<option value="' + esc(o.code) + '">' + esc(o.label) + '</option>');
+  });
+  $('#reqType').empty().append('<option value="">' + esc(t('any')) + '</option>');
+  $.each(r.domains.types, function (i, o) {
+    $('#reqType').append('<option value="' + esc(o.code) + '">' + esc(o.label) + '</option>');
+  });
+  if (r.domains.relationsEnabled) {
+    $('#grpRelation').show();
+    $('#relation_type').empty().append('<option value="">' + esc(t('any')) + '</option>');
+    $.each(r.domains.relations, function (i, o) {
+      $('#relation_type').append('<option value="' + esc(o.code) + '">' + esc(o.label) + '</option>');
+    });
+  }
+  if (r.domains.coverageEnabled) { $('#grpCoverage').show(); }
+  if (r.domains.customFields.length) {
+    $('#grpCf').show();
+    $('#custom_field_id').empty().append('<option value="0">' + esc(t('any')) + '</option>');
+    $.each(r.domains.customFields, function (i, cf) {
+      $('#custom_field_id').append('<option value="' + cf.id + '">' + esc(cf.label) + '</option>');
+    });
+    $('#custom_field_id').on('change', function () {
+      $('#grpCfValue').toggle(parseInt($(this).val() || '0', 10) > 0);
+    });
+  }
+}
+
+function renderContext(r) {
+  CTX = r;
+  var c = r.context;
+  $('#hdrProject,#tbProject,#mProject').text(c.tproject_name);
+  $('#mPrefix').text(c.tc_prefix || '-');
+  $('#mUser').text(c.user_login);
+  $('#mCap').text(r.domains.maxRows > 0 ? r.domains.maxRows : '-');
+  $('#mCf').text(r.domains.customFields.length);
+  $('#mCanManage').text(c.can_manage ? t('yes') : t('no'));
+  $('#tcid').val(c.tc_prefix);
+  document.title = c.tproject_name + ' - ' + t('header');
+  $('#ctxPanel').show();
+  $('#footerInfo').text(TLi18n.t('rcs.projectScope', {n: c.tproject_name}));
+}
+
+function renderResults(r) {
+  var data = [];
+  $.each(r.rows, function (i, row) {
+    var matches = $.map(row.matches, function (m) {
+      var url = '/gui/templates/requirements/reqView.html?id=' + row.id
+        + '&tproject_id=' + tprojectId;
+      var label = 'v' + m.version + 'r' + m.revision;
+      return '<a href="' + url + '" target="_blank">' + esc(label) + '</a>';
+    }).join(' ');
+    data.push([esc(row.path), esc(row.req_doc_id) + ':' + esc(row.name), matches]);
+  });
+  if (resTbl) { resTbl.destroy(); }
+  resTbl = $('#resTable').DataTable({
+    data: data,
+    paging: true,
+    searching: true,
+    ordering: true,
+    language: { search: '', searchPlaceholder: TLi18n.t('common.search') },
+    pageLength: 25
+  });
+  $('#resultCaption').text(t('resultsCount', {n: r.total}));
+  $('#resultPanel').show();
+  if (!r.total) { showState('stEmpty'); }
+  if (r.truncated) { toast(t('truncated', {n: r.maxRows}), true); }
+}
+
+function handleFail(xhr) {
+  if (xhr.status === 401) {
+    window.location.href = '/login.php?note=expired&destination=' +
+      encodeURIComponent(window.location.pathname + window.location.search);
+    return;
+  }
+  var msg = '', code = '';
+  try { var j = JSON.parse(xhr.responseText); msg = j.message || ''; code = j.code || ''; } catch (e) {}
+  if (xhr.status === 400) { $('#codeBad').text(xhr.status + ' ' + code); showState('stBad'); }
+  else if (xhr.status === 403) { $('#codeDenied').text(xhr.status + ' ' + code); showState('stDenied'); }
+  else if (xhr.status === 404) { $('#codeNotFound').text(xhr.status + ' ' + code); showState('stNotFound'); }
+  else { $('#codeServer').text(xhr.status + ' ' + code); showState('stServer'); }
+  if (msg) { toast(msg, true); }
+}
+
+function load() {
+  if (!(tprojectId > 0)) {
+    $('#codeBad').text('400 invalid_tproject');
+    showState('stBad');
+    return;
+  }
+  $.getJSON(API + '?action=init&' + initQuery().toString())
+    .done(function (r) {
+      if (r.status !== 'ok') { toast(t('serverTitle'), true); return; }
+      hideStates();
+      renderContext(r);
+      renderDomains(r);
+      var k = r.criteria;
+      for (var i = 0; i < TEXT_IDS.length; i++) {
+        if (k[TEXT_IDS[i]]) { $('#' + TEXT_IDS[i]).val(k[TEXT_IDS[i]]); }
+      }
+      $.each(['reqStatus','reqType','relation_type'], function (i, key) {
+        if (k[key]) { $('#' + key).val(k[key]); }
+      });
+      if (k.custom_field_id > 0) {
+        $('#custom_field_id').val(String(k.custom_field_id));
+        $('#grpCfValue').show();
+      }
+      if (k.coverage > 0) { $('#coverage').val(k.coverage); }
+      $('#formPanel').show();
+    })
+    .fail(function (xhr) { handleFail(xhr); });
+}
+</script>
+</body>
+</html>
