@@ -51756,3 +51756,33 @@ No session calls `action=report` → HTTP 401 `{"code":"not_authenticated"}`; cl
 | 2181.8 | i18n gate | `bash ai/verify_i18n_coverage.sh` | 9/9 bundles PASS, 0 missing keys | PASS |
 
 Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in project 1001 (P2181). No code bugs found.
+
+## Issue #2182 — Test Plan Build Freshness (buildFreshness)
+
+**Suite:** Reports > Build Freshness / BFF `api/buildfreshness/index.php`, screen `gui/templates/results/buildFreshness.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, logged in `admin/admin`; DB fixture `php tmp/fixtures_2182.php` (project 1 `BF2182`, plan 2 `BF2182 Plan`, builds 1-5: Fresh/Watch/Stale/Dormant/Never Run, 8 executions, user `bfnorights` role 3; 4 assigned cases).
+- Wiring present: `cfg/reports.cfg.php` `build_freshness`, `api/aside/index.php`, `api/resultsnav/index.php`, `$actions->buildFreshness`, `bfresh.*` keys in 10 bundles and `$TLS_link_report_build_freshness` in 19 locales.
+- Read-only verdict thresholds: never_run / fresh <=7d / watch <=30d / stale <=90d / dormant >90d idle.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2182-01 | Open `/gui/templates/results/buildFreshness.html?tproject_id=1&tplan_id=2` as admin | Dashio report loads; context BF2182 / BF2182 Plan; 5 rows; banner `Dormant builds detected (1)`; KPIs builds=5 active=4 closed=1 never_run=1 fresh=1 watch=1 stale=1 dormant=1 executions=8 pass_rate=62.5 avg_idle=45 max_idle=120 assigned=4 links=4 | exact; screenshot `docs/screenshots/issue-2182-buildfreshness-normal.png` | PASS |
+| 2182-02 | Click Details on `BF2182 Stale` | Accessible modal shows build, verdict, 2 executions, created date, notes and 2-row history with tester/status; Close works | exact; screenshot `docs/screenshots/issue-2182-buildfreshness-detail.png` | PASS |
+| 2182-03 | Set Freshness = Stale, press Apply | Only `BF2182 Stale` row; context echoes filter; plan-scoped KPIs unchanged; CSV enabled | exact | PASS |
+| 2182-04 | Press Apply twice and inspect header aria-labels | Each column keeps a single sort label; no duplicated `activate to sort column ascending` | exact after fix `3e281032e` / bug #2183 | PASS |
+| 2182-05 | Press Refresh with a filter set | Filter preserved, data reloaded, no console errors | exact | PASS |
+| 2182-06 | DataTables search `Fresh`, clear it, click Build header, change Show entries to 10 | Search narrows to 1 row; clearing restores 5; sort reorders builds A-Z; page-length control works | exact | PASS |
+| 2182-07 | Press Export CSV after Apply (Stale) | 200 `text/csv`, `attachment; filename="build-freshness.csv"`, BOM, `;` separator, localized headers, only Stale row; formula guard present | verified via browser `csvUrl()` fetch | PASS |
+| 2182-08 | Switch footer language to `Română` (and `&locale=ro`) | Title, buttons, filters, banner, KPIs, columns, badges, DataTables controls, detail modal and footer translate; no raw `bfresh.*` keys | exact; banner/message translations fixed in `3e281032e` / bug #2184; screenshot `docs/screenshots/issue-2182-buildfreshness-ro.png` | PASS |
+| 2182-09 | Open ASIDE Reports > Build Freshness | Menu link loads the modern screen inside `mainframe` with `tproject_id` / `tplan_id` context | exact | PASS |
+| 2182-10 | API `action=init&tplan_id=2&tproject_id=1` as admin | 200 JSON context, 5 builds, filter echo | exact | PASS |
+| 2182-11 | API `action=report&tplan_id=2&tproject_id=1` as admin | 200 JSON rows with 5 verdict classes and KPI totals above | exact | PASS |
+| 2182-12 | API `action=detail&tplan_id=2&build_id=3` as admin | 200 JSON build + 2 executions scoped to plan | exact | PASS |
+| 2182-13 | API `action=csv&tplan_id=2&tproject_id=1&state=stale&locale=en` | 200 CSV, BOM, quoted fields, only Stale row | exact | PASS |
+| 2182-14 | Negative contracts: missing tplan_id, unknown tplan 999999, project_mismatch 999999, unknown action, POST, anonymous | 400 `invalid_parameter`, 404 `tplan_not_found`, 404 `project_mismatch`, 400 `invalid_request`, 405 `method_not_allowed`, 401 `not_authenticated` | all exact; 400/403 UI cards localized in RO | PASS |
+| 2182-15 | Login `bfnorights` (role 3), open screen/API | 403 `no_right` with `testplan_metrics` requirement; no data exposed; screen shows localized access-denied card | exact; AUDIT row written | PASS |
+| 2182-16 | Guards/gates: `php -l` on touched PHP, `python3 -m json.tool` on bundles, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE` gate | All lint/gates pass; 9 bundles PASS with 16488 keys | exact | PASS |
+
+**Result:** PASS (16/16). Read-only report surfaces build age vs last execution evidence with freshness verdicts, KPI/banner summaries, build/state/active/text filters, detail modal, guarded localized CSV and strict session/right/ownership checks. Two bugs found and fixed during testing: #2183 (duplicate DataTables sort aria-labels) and #2184 (untranslated banner/error messages). Event Viewer check: no new Error/Warning rows attributable to buildFreshness during this run.
