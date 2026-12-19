@@ -182,7 +182,7 @@ function render(r) {
   REST = { testPlanID: ctx.tplan_id, buildID: ctx.build_id, platformID: ctx.platform_id };
   CTX = { tprojectId: ctx.tproject_id, tplanId: ctx.tplan_id };
   $('#btnGoExec').toggle(!!ctx.tplan_id);
-  // Copy & Execute Task Assignment (legacy buildCopyExecTaskAssignment.php
+  // Copy & Execute Task Assignment (modern plans/execTaskCopy.html (legacy buildCopyExecTaskAssignment.php shim)
   // entry from the execution dashboard): needs a build context.
   $('#btnCopyAssign').toggle(!!ctx.build_id);
 
@@ -260,7 +260,7 @@ function goExecute() {
   window.location.href = qs.length ? base + '?' + qs.join('&') : base;
 }
 
-// legacy buildCopyExecTaskAssignment.php?build_id=<target> (filter panel copy
+// modern plans/execTaskCopy.html (legacy buildCopyExecTaskAssignment.php shim)?build_id=<target> (filter panel copy
 // button) -> modern Copy & Execute Task Assignment screen (Refs #1522)
 function goCopyAssign() {
   var b = REST.buildID || parseInt($('#selBuild').val() || '0', 10);
