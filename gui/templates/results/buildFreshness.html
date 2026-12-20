@@ -525,7 +525,38 @@ $(function () {
   $('#btnRefresh').on('click', load);
   $('#btnApply').on('click', load);
   $('#inpSearch').on('keydown', function (e) { if (e.which === 13) { e.preventDefault(); load(); } });
-  $('#btnCsv').on('click', function (e) { e.preventDefault(); window.location.href = csvUrl(); });
+  $('#btnCsv').on('click', function (e) {
+    e.preventDefault();
+    var btn = $(this);
+    if (btn.prop('disabled')) { return; }
+    btn.prop('disabled', true);
+    $.ajax({ url: csvUrl(), method: 'GET', xhrFields: { responseType: 'blob' } })
+      .done(function (blob, textStatus, xhr) {
+        var ctype = (xhr.getResponseHeader('Content-Type') || '');
+        if (ctype.indexOf('application/json') !== -1) {
+          var reader = new FileReader();
+          reader.onload = function () {
+            var payload = null;
+            try { payload = JSON.parse(reader.result); } catch (err) { payload = null; }
+            if (payload && isAuthError(payload.code)) { redirectToLogin(); }
+          };
+          reader.readAsText(blob);
+          return;
+        }
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'build-freshness.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+      })
+      .fail(function (xhr) {
+        if (xhr.status === 401) { redirectToLogin(); return; }
+        toast(TLi18n.t('auth.networkError'), true);
+      })
+      .always(function () { btn.prop('disabled', !currentData || !currentData.rows || currentData.rows.length === 0); });
+  });
   $('#btnClose').on('click', function () {
     if (window.opener) { window.close(); } else { window.location.href = '/index.php'; }
   });
