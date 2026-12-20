@@ -207,16 +207,39 @@ if (is_array($rs)) {
         $builds[] = array('id' => intval($r['id']), 'name' => dlgDec($r['name']));
     }
 }
-$platforms = array();
-$rs = $db->get_recordset("SELECT DISTINCT p.id, p.name FROM {$tbl['platforms']} p" .
-    " JOIN {$tbl['testplan_platforms']} tpp ON tpp.platform_id = p.id" .
-    " WHERE tpp.testplan_id = " . $tplanId . " AND p.testproject_id = " . $projectId .
-    " ORDER BY p.name");
+$platformNames = array();
+$rs = $db->get_recordset("SELECT id, name FROM {$tbl['platforms']}" .
+    " WHERE testproject_id = " . $projectId . " ORDER BY name");
 if (is_array($rs)) {
     foreach ($rs as $r) {
-        $platforms[] = array('id' => intval($r['id']), 'name' => dlgDec($r['name']));
+        $platformNames[intval($r['id'])] = dlgDec($r['name']);
     }
 }
+$planPlatformIds = array();
+$platformSourceQueries = array(
+    "SELECT platform_id AS id FROM {$tbl['testplan_platforms']}" .
+        " WHERE testplan_id = " . $tplanId . " AND active = 1",
+    "SELECT platform_id AS id FROM {$tbl['testplan_tcversions']}" .
+        " WHERE testplan_id = " . $tplanId . " AND platform_id > 0",
+    "SELECT platform_id AS id FROM {$tbl['executions']}" .
+        " WHERE testplan_id = " . $tplanId . " AND platform_id > 0",
+);
+foreach ($platformSourceQueries as $sql) {
+    $prs = $db->get_recordset($sql);
+    if (!is_array($prs)) { continue; }
+    foreach ($prs as $r) {
+        $pid = intval($r['id']);
+        if ($pid > 0 && isset($platformNames[$pid])) { $planPlatformIds[$pid] = true; }
+    }
+}
+if (count($planPlatformIds) === 0) { $planPlatformIds = $platformNames; }
+$platforms = array();
+foreach ($planPlatformIds as $pid => $unused) {
+    $platforms[] = array('id' => intval($pid), 'name' => $platformNames[intval($pid)]);
+}
+usort($platforms, function ($a, $b) {
+    return strcasecmp($a['name'], $b['name']);
+});
 if ($buildId > 0) {
     $known = false;
     foreach ($builds as $b) { if ($b['id'] === $buildId) { $known = true; break; } }
@@ -314,8 +337,6 @@ foreach (array_chunk(array_unique($testerIds), 400) as $chunk) {
 }
 $buildNames = array();
 foreach ($builds as $b) { $buildNames[$b['id']] = $b['name']; }
-$platformNames = array();
-foreach ($platforms as $p) { $platformNames[$p['id']] = $p['name']; }
 $paths = array();
 foreach (array_unique($caseIds) as $cid) {
     $paths[intval($cid)] = dlgPath($db, $tbl, intval($cid));
