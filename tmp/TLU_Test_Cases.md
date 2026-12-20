@@ -51814,3 +51814,26 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2185-15 | Browser console + Event Viewer after whole run | No JS errors; one Chrome autocomplete advisory comes from shared `i18n.js` locale switcher, not this screen; Event Viewer has no Error/Warning attributable to screen code (only intentional `mgt_view_req missing` warnings from denied-path tests and fixture-generation noise) | exact | PASS |
 
 **Result:** PASS (15/15). Legacy Classic Requirement Search is fully modernized: all criteria, project scoping, version + revision UNION search, DataTables results, localized states, strict session/right/error handling and Dashio styling. No product bugs found; the only console advisory is inherited from the shared locale switcher.
+
+## Regression — Issue #2187: Defect Linkage Gap platform names (defectLinkageGap)
+
+**Suite:** Reports > Defect Linkage Gap / BFF `api/defectlinkagegap/index.php`, regression for bug #2187 (Refs #2179).
+
+**Preconditions**
+- App `http://localhost:8082`, logged in `admin/admin`; fresh fixture `php tmp/fixtures_2179.php`, final IDs project 1 `DLG2179`, plan 2 `DLG Plan`, builds 1 `DLG-Build-1` / 2 `DLG-Build-2`, platforms 1 `DLG-Chrome` / 2 `DLG-Firefox`; 5 cases, 8 executions, 3 linked bugs, 4 unlinked gaps; role-3 user `dlgnorights` / `dlgnorights`.
+- Root cause: the fixture stores platform IDs on `testplan_tcversions` / `executions` but no `testplan_platforms` rows for the plan; the old BFF queried only `testplan_platforms`, so the filter picker was empty and rows rendered raw `#1` / `#2` labels.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2187-01 | Inspect `api/defectlinkagegap/index.php` platform lookup | Project platforms are read from `{$tbl['platforms']}` by `testproject_id`; plan platform IDs are the union of active `testplan_platforms`, positive `testplan_tcversions.platform_id` and positive `executions.platform_id`, with an all-project fallback and case-insensitive name sort | exact; fix committed in `0560aab3a` | PASS |
+| 2187-02 | Open `/gui/templates/results/defectLinkageGap.html?tproject_id=1&tplan_id=2&locale=en` as admin | Platform picker offers `DLG-Chrome` / `DLG-Firefox`; no raw `#1` / `#2` labels; banner `3 failed or blocked executions (50%) have no linked defect - the plan is at risk.`; KPIs runs=6 failed=4 blocked=2 without=3 with=3 gap=50 cases=3 builds=2 testers=1 | exact; screenshot `docs/screenshots/issue-2179-dlg-normal.png` | PASS |
+| 2187-03 | Set Platform=`DLG-Chrome` and Linkage=`No linked defect`, press Apply | Report re-scopes; banner `2 failed or blocked executions (100%) have no linked defect - the plan is at risk.`; context echoes platform + linkage; table retains resolved platform names | exact; screenshot `docs/screenshots/issue-2179-dlg-filtered.png` | PASS |
+| 2187-04 | Open Details on a filtered row | Accessible modal shows the selected execution with `DLG-Chrome` and its capped history; Close returns to the unchanged filter state | exact; screenshot `docs/screenshots/issue-2179-dlg-detail-modal.png` | PASS |
+| 2187-05 | Press Export CSV with the filters applied | 200 `text/csv; charset=utf-8`, `attachment; filename="defect-linkage-gap-2.csv"`, UTF-8 BOM, `;` separator, localized headers, only in-scope rows | exact via browser click and `action=csv` fetch | PASS |
+| 2187-06 | Switch footer locale to `Română` | Title, banner, filters, KPIs, table and footer translate; platform picker still shows `DLG-Chrome` / `DLG-Firefox`; no raw `dlg.*` keys | exact; screenshot `docs/screenshots/issue-2179-dlg-romanian.png` | PASS |
+| 2187-07 | API `init`/`report`/`detail`/`csv` with resolved fixture IDs | `init` 200 platforms=`DLG-Chrome|DLG-Firefox`; `report` 200 rows=6 verdict=`at_risk`; `noRows` (build 1 + platform 2 + blocked + linked) 200 rows=0 verdict=`no_data`; `detail` 200 with resolved platform name; `csv` 200 | exact | PASS |
+| 2187-08 | Negative BFF contracts | `status=bogus`, `verdict=bogus`, `build_id=x`, `platform_id=999`, missing `tplan_id`, `q` >100 chars and missing detail id -> 400 `invalid_parameter`; unknown action -> 400 `invalid_request`; unknown plan -> 404 `tplan_not_found`; wrong `tproject_id` -> 404 `project_mismatch`; unknown execution id -> 404 `execution_not_found`; POST -> 405 `method_not_allowed` | all exact; 400/404/405 console entries are from these deliberate probes only | PASS |
+| 2187-09 | Login `dlgnorights`, open the screen directly | Localized `Acces refuzat` / `no_right` card with `testplan_metrics` requirement; Export CSV stays disabled; no report data exposed | exact; screenshot `docs/screenshots/issue-2179-dlg-norights.png` | PASS |
+| 2187-10 | Guards/gates and Event Viewer after restoring admin | `php -l api/defectlinkagegap/index.php` passes; i18n gate 9/9; final browser console clean; `events` rows in the last 30 minutes are `log_level=16` AUDIT only (15 rows), zero Error/Warning | exact | PASS |
+
+**Result:** PASS (10/10). Bug #2187 is fixed: the platform picker and every row/history label now resolve the owning project's platform IDs even when the legacy plan has no `testplan_platforms` rows. Screen functionality, filters, modal, CSV, EN/RO locale, no-right denial, BFF contract and Event Viewer were re-verified after the fix.
