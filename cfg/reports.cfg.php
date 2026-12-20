@@ -1117,6 +1117,12 @@ $tlCfg->reports_list['defect_linkage_gap'] = array(
 	'enabled' => 'all', 'directLink' => '',
 	'format' => 'format_html'
 );
+$tlCfg->reports_list['req_link_freshness'] = array(
+	'title' => 'link_report_req_link_freshness',
+	'url' => 'gui/templates/results/reqLinkFreshness.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
 
 // Refs #2159: Test Plan Execution Result Transition Matrix (net-new). Which
 // previous result leads to which next result across consecutive executions.

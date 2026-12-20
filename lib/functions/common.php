@@ -2893,6 +2893,8 @@ function getActions(&$gui,$baseURL) {
   // Failed and blocked runs that carry no linked defect.
   $actions->defectLinkageGap =
     "/gui/templates/results/defectLinkageGap.html?{$ctx}";
+  $actions->reqLinkFreshness =
+    "/gui/templates/results/reqLinkFreshness.html?{$ctx}";
 
   // Refs #2159: Test Plan Execution Result Transition Matrix (net-new).
   // Which previous result leads to which next result across the consecutive

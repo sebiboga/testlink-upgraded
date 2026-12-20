@@ -340,3 +340,4 @@ $TLS_link_report_version_drift = "Derivă de versiune de design"; // Plan report
 
 $TLS_link_report_defect_linkage_gap = "Diferența de legare a defectelor"; // Raport plan: execuții eșuate/blocate fără defect legat (Refs #2179)
 $TLS_link_report_build_freshness = "Prospețimea build-urilor"; // Plan report: build age vs last execution evidence (Refs #2182)
+$TLS_link_report_req_link_freshness = "Actualitatea legăturilor cerințelor planului de test";
