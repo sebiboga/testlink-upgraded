@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Plan Requirement Link Freshness report of TestLink 2.0.1 (Refs #2188)">
+<title>Test Plan Requirement Link Freshness</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select, .toolbar input { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 220px; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 118px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card .u { font-size: 11px; color: #5c6470; font-weight: 400; margin-left: 3px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.state .spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 12px; padding: 10px 10px; white-space: nowrap; }
+table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: middle; }
+.badge-v { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; }
+.badge-v.stale_design { background: #e05c5c; }
+.badge-v.stale_req { background: #b7791f; }
+.badge-v.no_evidence { background: #6c757d; }
+.badge-v.failed { background: #e05c5c; }
+.badge-v.blocked { background: #6c757d; }
+.badge-v.fresh { background: #1e7a34; }
+.badge-v.p { background: #1e7a34; }
+.badge-v.f { background: #e05c5c; }
+.badge-v.b { background: #6c757d; }
+.pill { display: inline-block; min-width: 22px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; text-align: center; background: #eceef2; color: #33363f; }
+.pill.bad { background: #f5c6cb; color: #8a2b28; }
+.pill.good { background: #d4edda; color: #1e5d34; }
+.num { text-align: right; font-variant-numeric: tabular-nums; }
+.btn-detail { background: #22242a; color: #fff; border: none; border-radius: 4px; padding: 3px 10px; font-size: 11px; cursor: pointer; }
+.btn-detail:hover { background: #3a3e48; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+#detailModal .modal-header { background: #22242a; color: #fff; }
+#detailModal .modal-title { font-size: 15px; }
+#detailModal .kpi-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 14px; }
+#detailModal .kpi-row .mini { flex: 1 1 110px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 8px 10px; }
+#detailModal .kpi-row .mini .k { font-size: 10px; color: #5c6470; text-transform: uppercase; }
+#detailModal .kpi-row .mini .v { font-size: 16px; font-weight: 700; color: #22242a; }
+#detailModal table { width: 100%; font-size: 12px; }
+#detailModal table thead th { background: #22242a; color: #fff; padding: 7px 8px; }
+#detailModal table tbody td { padding: 6px 8px; border-bottom: 1px solid #eee; vertical-align: top; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+</style>
+</head>
+<body>
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-link" style="margin-right:8px;"></i>
+  <span data-i18n="rlf.title">Test Plan Requirement Link Freshness</span>
+  <span class="sub" data-i18n="rlf.subtitle">outdated requirement and design links in the plan</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="rlf.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="rlf.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selBuild" data-i18n="rlf.build">Build</label>
+  <select id="selBuild"></select>
+  <label for="selPlatform" data-i18n="rlf.platform">Platform</label>
+  <select id="selPlatform"></select>
+  <label for="selVerdict" data-i18n="rlf.verdictFilter">Link freshness</label>
+  <select id="selVerdict">
+    <option value="all" data-i18n="rlf.filterAll">All</option>
+    <option value="stale_design" data-i18n="rlf.verdict.stale_design">Stale design</option>
+    <option value="stale_req" data-i18n="rlf.verdict.stale_req">Stale requirement</option>
+    <option value="no_evidence" data-i18n="rlf.verdict.no_evidence">No execution evidence</option>
+    <option value="failed" data-i18n="rlf.verdict.failed">Latest failed</option>
+    <option value="blocked" data-i18n="rlf.verdict.blocked">Latest blocked</option>
+    <option value="fresh" data-i18n="rlf.verdict.fresh">Current</option>
+  </select>
+  <label for="inpSearch" data-i18n="rlf.search">Search</label>
+  <input type="search" id="inpSearch" maxlength="100">
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="rlf.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="rlf.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="rlf.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="rlf.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rlf.ctxPlan">Test plan</span><span class="v" id="ctxPlan">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rlf.ctxBuild">Build</span><span class="v" id="ctxBuild">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rlf.ctxPlatform">Platform</span><span class="v" id="ctxPlatform">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rlf.ctxVerdict">Link freshness</span><span class="v" id="ctxVerdict">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rlf.ctxSearch">Search</span><span class="v" id="ctxSearch">&mdash;</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-link"></i><span data-i18n="rlf.summaryTitle">Requirement link freshness summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="rlf.kpiLinks">Links in scope</div><div class="v" id="sLinks">0</div></div>
+      <div class="card"><div class="k" data-i18n="rlf.kpiRequirements">Requirements</div><div class="v" id="sRequirements">0</div></div>
+      <div class="card"><div class="k" data-i18n="rlf.kpiCases">Test versions</div><div class="v" id="sCases">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="rlf.kpiStaleDesign">Stale design</div><div class="v" id="sStaleDesign">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rlf.kpiStaleReq">Stale requirement</div><div class="v" id="sStaleReq">0</div></div>
+      <div class="card"><div class="k" data-i18n="rlf.kpiNoEvidence">No evidence</div><div class="v" id="sNoEvidence">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="rlf.kpiFailed">Latest failed</div><div class="v" id="sFailed">0</div></div>
+      <div class="card good"><div class="k" data-i18n="rlf.kpiFresh">Current</div><div class="v" id="sFresh">0</div></div>
+      <div class="card good"><div class="k" data-i18n="rlf.kpiFreshRate">Current rate</div><div class="v"><span id="sFreshRate">0</span><span class="u">%</span></div></div>
+      <div class="card bad"><div class="k" data-i18n="rlf.kpiHighRisk">High risk</div><div class="v" id="sHighRisk">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rlf.kpiOldest">Oldest evidence</div><div class="v" style="font-size:13px;" id="sOldest">&mdash;</div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="rlf.tableCaption">Plan-assigned requirement coverage links with freshness classification</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="rlf.colReqDoc">Requirement ID</th>
+          <th scope="col" data-i18n="rlf.colReq">Requirement</th>
+          <th scope="col" data-i18n="rlf.colSpec">Specification</th>
+          <th scope="col" data-i18n="rlf.colReqVersion">Req version</th>
+          <th scope="col" data-i18n="rlf.colCase">Test case</th>
+          <th scope="col" data-i18n="rlf.colSuite">Suite</th>
+          <th scope="col" data-i18n="rlf.colDesignVersion">Design version</th>
+          <th scope="col" data-i18n="rlf.colVerdict">Freshness</th>
+          <th scope="col" data-i18n="rlf.colStatus">Latest result</th>
+          <th scope="col" data-i18n="rlf.colTime">Executed at</th>
+          <th scope="col" data-i18n="rlf.colAge">Age (days)</th>
+          <th scope="col" data-i18n="rlf.colRisk">Risk</th>
+          <th scope="col" data-i18n="rlf.colDetails">Details</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="detailModal" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modal-dialog modal-lg" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title" id="detailTitle"><span data-i18n="rlf.detailTitle">Requirement link evidence</span></h4>
+        <button type="button" class="close" id="btnModalClose" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+      </div>
+      <div class="modal-body"><div id="detailBody"></div></div>
+      <div class="modal-footer"><button type="button" class="btn-dark" data-dismiss="modal" data-i18n="rlf.close">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="footer"><span data-i18n="footers.reqLinkFreshness">Refs #2188 - read-only report, no data is modified.</span><span id="localeSwitcher"></span></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+</main>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/reqlinkfreshness/index.php';
+var currentData = null;
+var dt = null;
+var reportSeq = 0;
+var detailSeq = 0;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function q(name) { return new URLSearchParams(window.location.search).get(name); }
+function t(key) { return TLi18n.t(key); }
+
+function stateFor(code, httpStatus, rawMessage) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'rlf.deniedTitle', body: 'rlf.deniedBody' },
+    session_expired: { cls: 'deny', title: 'rlf.deniedTitle', body: 'rlf.expiredBody' },
+    no_right: { cls: 'deny', title: 'rlf.deniedTitle', body: 'rlf.noRightBody' },
+    tplan_not_found: { cls: 'warn', title: 'rlf.notFoundTitle', body: 'rlf.notFoundBody' },
+    link_not_found: { cls: 'warn', title: 'rlf.notFoundTitle', body: 'rlf.notFoundBody' },
+    project_mismatch: { cls: 'warn', title: 'rlf.notFoundTitle', body: 'rlf.mismatchBody' },
+    invalid_request: { cls: 'warn', title: 'rlf.badRequestTitle', body: 'rlf.badRequestBody' },
+    invalid_parameter: { cls: 'warn', title: 'rlf.badRequestTitle', body: 'rlf.badRequestBody' },
+    method_not_allowed: { cls: 'warn', title: 'rlf.badRequestTitle', body: 'rlf.badRequestBody' }
+  };
+  var m = map[code];
+  var detail = '';
+  if (!m) {
+    m = { cls: 'warn', title: 'rlf.serverErrorTitle', body: 'rlf.serverErrorBody' };
+    if (rawMessage) { detail = '<div class="code">' + esc(rawMessage) + '</div>'; }
+  }
+  return '<div class="state ' + m.cls + '"><h4>' + esc(t(m.title)) + '</h4><div>'
+       + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div>' + detail
+       + '<div class="code">' + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+function isAuthError(code) { return code === 'session_expired' || code === 'not_authenticated'; }
+function redirectToLogin() {
+  window.location.href = '/login.php?note=expired&destination='
+    + encodeURIComponent(window.location.pathname + window.location.search);
+}
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+function showLoading() {
+  showState('<div class="state"><div class="spinner"></div>' + esc(t('rlf.loading')) + '</div>');
+}
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+function dtLang() {
+  return {
+    search: TLi18n.t('common.filter', 'Filter') + ':',
+    lengthMenu: TLi18n.t('common.showEntries', 'Show') + ' _MENU_ '
+      + TLi18n.t('common.entries', 'entries'),
+    info: TLi18n.t('common.pageInfo', 'Showing _START_ to _END_ of _TOTAL_ entries'),
+    paginate: { previous: TLi18n.t('common.prev', 'Previous'), next: TLi18n.t('common.next', 'Next') },
+    emptyTable: t('rlf.noRows')
+  };
+}
+function verdictLabel(v) {
+  return ['stale_design', 'stale_req', 'no_evidence', 'failed', 'blocked', 'fresh'].indexOf(v) === -1
+    ? v : t('rlf.verdict.' + v);
+}
+function statusLabel(s) {
+  return ['p', 'f', 'b', 'n'].indexOf(s) === -1 ? (s || '-') : t('rlf.status.' + s);
+}
+function filterLabel(value, key, allKey) {
+  if (!value || value === 'all' || value === '0') { return t(allKey); }
+  if (key === 'verdict') { return verdictLabel(value); }
+  var list = currentData && currentData.filters ? currentData.filters[key] : [];
+  var found = '-';
+  $.each(list, function (i, item) { if (String(item.id) === String(value)) { found = item.name; } });
+  return found || t('rlf.defaultPlatform');
+}
+function renderBanner(s, verdict) {
+  var cls = 'info';
+  if (verdict === 'at_risk') { cls = 'bad'; }
+  if (verdict === 'watch') { cls = 'warn'; }
+  if (verdict === 'healthy') { cls = 'good'; }
+  $('#bannerBox').html('<div class="banner ' + cls + '"><i class="fa fa-circle-info"></i><span>'
+    + esc(TLi18n.t('rlf.banner.' + verdict, {
+        links: s.links, staleDesign: s.stale_design, staleReq: s.stale_req,
+        noEvidence: s.no_evidence, highRisk: s.high_risk, freshPct: s.fresh_pct
+      }))
+    + '</span></div>');
+}
+function renderSummary(data) {
+  var s = data.summary;
+  $('#ctxProject').text(data.tproject_name || '-');
+  $('#ctxPlan').text(data.tplan_name || '-');
+  $('#ctxBuild').text(filterLabel(data.filter.build_id, 'builds', 'rlf.allBuilds'));
+  $('#ctxPlatform').text(filterLabel(data.filter.platform_id, 'platforms', 'rlf.allPlatforms'));
+  $('#ctxVerdict').text(filterLabel(data.filter.verdict, 'verdict', 'rlf.filterAll'));
+  $('#ctxSearch').text(data.filter.q || '-');
+  $('#sLinks').text(s.links);
+  $('#sRequirements').text(s.requirements);
+  $('#sCases').text(s.cases);
+  $('#sStaleDesign').text(s.stale_design);
+  $('#sStaleReq').text(s.stale_req);
+  $('#sNoEvidence').text(s.no_evidence);
+  $('#sFailed').text(s.failed);
+  $('#sFresh').text(s.fresh);
+  $('#sFreshRate').text(s.fresh_pct);
+  $('#sHighRisk').text(s.high_risk);
+  $('#sOldest').text(s.oldest_days ? (s.oldest_days + ' ' + t('rlf.days')) : '-');
+}
+function renderTable(data) {
+  var rows = '';
+  $.each(data.rows, function (i, r) {
+    rows += '<tr>'
+      + '<td><strong>' + esc(r.req_doc_id) + '</strong></td>'
+      + '<td>' + esc(r.req_title) + '</td>'
+      + '<td>' + esc(r.spec_doc_id || '-') + '</td>'
+      + '<td class="num">' + esc(r.req_version) + ' / ' + esc(r.latest_req_version) + '</td>'
+      + '<td>' + esc(r.tc_name) + '</td>'
+      + '<td>' + esc(r.suite_name || '-') + '</td>'
+      + '<td class="num">' + esc(r.tc_version) + ' / ' + esc(r.latest_tc_version) + '</td>'
+      + '<td><span class="badge-v ' + esc(r.verdict) + '">' + esc(verdictLabel(r.verdict)) + '</span></td>'
+      + '<td><span class="badge-v ' + esc(r.status || 'n') + '">' + esc(statusLabel(r.status)) + '</span></td>'
+      + '<td>' + esc(r.execution_ts || '-') + '</td>'
+      + '<td class="num">' + esc(r.age_days) + '</td>'
+      + '<td>' + (r.risk === 'low' ? '<span class="pill good">' + esc(t('rlf.risk.low'))
+          : '<span class="pill bad">' + esc(t('rlf.risk.' + r.risk)) + '</span>') + '</td>'
+      + '<td><button type="button" class="btn-detail" data-link="' + esc(r.link_key) + '"'
+      + ' aria-label="' + esc(TLi18n.t('rlf.detailsAria', { req: r.req_doc_id, testcase: r.tc_name })) + '">'
+      + '<i class="fa fa-magnifying-glass"></i></button></td>'
+      + '</tr>';
+  });
+  if (dt) { dt.destroy(); dt = null; }
+  $('#tbl thead th').removeAttr('aria-label aria-sort');
+  if (rows === '') {
+    $('#tbl tbody').html('<tr><td colspan="13" style="color:#5c6470;text-align:center;">'
+      + esc(t('rlf.noRows')) + '</td></tr>');
+    return;
+  }
+  $('#tbl tbody').html(rows);
+  dt = $('#tbl').DataTable({
+    paging: true, pageLength: 25, searching: true, info: true,
+    scrollX: true, language: dtLang(),
+    order: [[7, 'asc'], [10, 'desc'], [0, 'asc']],
+    columnDefs: [{ targets: [3, 6, 10], className: 'num' }]
+  });
+  setTimeout(function () {
+    var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'reqLinkFreshnessTableSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'reqLinkFreshnessTableSearch'); }
+    }
+  }, 0);
+}
+function fillFilters(filters, filter) {
+  var build = '<option value="0">' + esc(t('rlf.allBuilds')) + '</option>';
+  $.each(filters.builds, function (i, b) {
+    build += '<option value="' + esc(b.id) + '">' + esc(b.name) + '</option>';
+  });
+  $('#selBuild').html(build).val(String(filter && filter.build_id ? filter.build_id : 0));
+  var plat = '<option value="0">' + esc(t('rlf.allPlatforms')) + '</option>';
+  $.each(filters.platforms, function (i, p) {
+    plat += '<option value="' + esc(p.id) + '">' + esc(p.name || t('rlf.defaultPlatform')) + '</option>';
+  });
+  $('#selPlatform').html(plat).val(String(filter && filter.platform_id ? filter.platform_id : 0));
+  $('#selVerdict').val(filter && filter.verdict ? filter.verdict : 'all');
+  $('#inpSearch').val(filter && filter.q ? filter.q : '');
+}
+function paramsFor(action, extra) {
+  var params = { action: action, tplan_id: q('tplan_id') };
+  var tprojectId = q('tproject_id');
+  if (tprojectId && /^[0-9]+$/.test(String(tprojectId))) { params.tproject_id = tprojectId; }
+  var b = $('#selBuild').val();
+  if (b && b !== '0') { params.build_id = b; }
+  var p = $('#selPlatform').val();
+  if (p && p !== '0') { params.platform_id = p; }
+  var v = $('#selVerdict').val();
+  if (v && v !== 'all') { params.verdict = v; }
+  var s = $('#inpSearch').val();
+  if (s) { params.q = s; }
+  if (extra) { $.extend(params, extra); }
+  return params;
+}
+function csvUrl() {
+  var p = paramsFor('csv');
+  p.locale = TLi18n.getLocale ? TLi18n.getLocale() : 'en';
+  return API + '?' + $.param(p);
+}
+function load() {
+  var tplanId = q('tplan_id');
+  if (!tplanId || !/^[0-9]+$/.test(String(tplanId))) {
+    showState('<div class="state warn"><h4>' + esc(t('rlf.badRequestTitle')) + '</h4><div>'
+      + esc(TLi18n.t('rlf.badRequestBody', { status: 400 })) + '</div>'
+      + '<div class="code">missing_tplan_id</div></div>');
+    return;
+  }
+  showLoading();
+  var seq = ++reportSeq;
+  $.ajax({ url: API, data: paramsFor('report'), dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (seq !== reportSeq) { return; }
+      if (!data || data.status !== 'ok') {
+        showState(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      if (data.requirements_enabled === false) {
+        showState('<div class="state warn"><h4>' + esc(t('rlf.noRequirementsTitle')) + '</h4><div>'
+          + esc(t('rlf.noRequirementsBody')) + '</div></div>');
+        return;
+      }
+      currentData = data;
+      $('#stateBox').html('');
+      $('#report').show();
+      fillFilters(data.filters, data.filter);
+      renderSummary(data);
+      renderBanner(data.summary, data.verdict);
+      renderTable(data);
+      $('#btnCsv').prop('disabled', data.rows.length === 0);
+    })
+    .fail(function (xhr) {
+      if (seq !== reportSeq) { return; }
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      showState(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+function openDetail(linkKey) {
+  if (!linkKey) { return; }
+  $('#detailTitle').text(t('rlf.detailTitle'));
+  $('#detailBody').html('<div class="state"><div class="spinner"></div>' + esc(t('rlf.loading')) + '</div>');
+  $('#detailModal').modal('show');
+  var seq = ++detailSeq;
+  $.ajax({ url: API, data: paramsFor('detail', { link_key: linkKey }), dataType: 'json', cache: false,
+    headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+    .done(function (data) {
+      if (seq !== detailSeq) { return; }
+      if (!data || data.status !== 'ok') {
+        $('#detailBody').html(stateFor(data && data.code, 200, data && data.message));
+        return;
+      }
+      var r = data.link;
+      var html = '<div class="kpi-row">'
+        + '<div class="mini"><div class="k">' + esc(t('rlf.colReq')) + '</div><div class="v">'
+        + esc(r.req_doc_id) + '</div></div>'
+        + '<div class="mini"><div class="k">' + esc(t('rlf.colCase')) + '</div><div class="v">'
+        + esc(r.tc_name) + '</div></div>'
+        + '<div class="mini"><div class="k">' + esc(t('rlf.colReqVersion')) + '</div><div class="v">'
+        + esc(r.req_version) + ' / ' + esc(r.latest_req_version) + '</div></div>'
+        + '<div class="mini"><div class="k">' + esc(t('rlf.colDesignVersion')) + '</div><div class="v">'
+        + esc(r.tc_version) + ' / ' + esc(r.latest_tc_version) + '</div></div>'
+        + '<div class="mini"><div class="k">' + esc(t('rlf.colVerdict')) + '</div><div class="v">'
+        + esc(verdictLabel(r.verdict)) + '</div></div>'
+        + '</div>';
+      html += '<h5>' + esc(t('rlf.detailHistory')) + '</h5>'
+        + '<table><thead><tr><th>' + esc(t('rlf.colTime')) + '</th><th>'
+        + esc(t('rlf.colBuild')) + '</th><th>' + esc(t('rlf.colPlatform')) + '</th><th>'
+        + esc(t('rlf.colTester')) + '</th><th>' + esc(t('rlf.colStatus')) + '</th><th>'
+        + esc(t('rlf.colNotes')) + '</th></tr></thead><tbody>';
+      $.each(data.history, function (i, h) {
+        html += '<tr><td>' + esc(h.execution_ts) + '</td><td>' + esc(h.build_name || '-')
+          + '</td><td>' + esc(h.platform_name || t('rlf.defaultPlatform')) + '</td><td>'
+          + esc(h.tester_name || '-') + '</td><td>' + esc(statusLabel(h.status))
+          + '</td><td>' + esc(h.notes || '-') + '</td></tr>';
+      });
+      if (data.history.length === 0) {
+        html += '<tr><td colspan="6">' + esc(t('rlf.noRows')) + '</td></tr>';
+      }
+      html += '</tbody></table>';
+      $('#detailBody').html(html);
+      $('#detailModal').find('button.close').focus();
+    })
+    .fail(function (xhr) {
+      if (seq !== detailSeq) { return; }
+      var payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch (e) { payload = null; }
+      var code = payload && payload.code;
+      if (isAuthError(code) || xhr.status === 401) { redirectToLogin(); return; }
+      $('#detailBody').html(stateFor(code, xhr.status, payload && payload.message));
+    });
+}
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#btnCsv').on('click', function (e) { e.preventDefault(); window.location.href = csvUrl(); });
+  $('#btnClose').on('click', function () {
+    if (window.opener) { window.close(); } else { window.location.href = '/index.php'; }
+  });
+  $('#inpSearch').on('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); load(); } });
+  $('#tbl').on('click', '.btn-detail', function () { openDetail($(this).data('link')); });
+  TLi18n.load(function () {
+    TLi18n.apply(document);
+    $('#btnModalClose').attr('aria-label', t('rlf.close'));
+    document.title = t('rlf.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    load();
+  });
+});
+</script>
+</body>
+</html>

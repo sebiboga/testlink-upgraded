@@ -163,6 +163,14 @@ $build_id = isset($q['build_id']) ? intval($q['build_id']) : 0;
 $platform_id = isset($q['platform_id']) ? intval($q['platform_id']) : 0;
 $verdict_filter = isset($q['verdict']) ? (string)$q['verdict'] : 'all';
 $search = isset($q['q']) ? trim((string)$q['q']) : '';
+if (!in_array($verdict_filter, ['all', 'stale_design', 'stale_req', 'no_evidence',
+                               'failed', 'blocked', 'fresh'], true)
+    || strlen($search) > 100) {
+    http_response_code(400);
+    echo json_encode(['status' => 'error', 'code' => 'invalid_parameter',
+                      'message' => 'Invalid verdict or search filter']);
+    exit;
+}
 
 $buildIds = array_map(function ($b) { return $b['id']; }, $builds);
 $platformIds = array_merge([0], array_map(function ($p) { return $p['id']; }, $platforms));
@@ -201,6 +209,25 @@ $empty = [
 ];
 
 if (!$reqEnabled) {
+    if ($action === 'csv') {
+        $ob = ob_get_level();
+        while ($ob > 0) { ob_end_clean(); $ob--; }
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="requirement-link-freshness.csv"');
+        echo "\xEF\xBB\xBF" . implode(';', array_map('rlf_csv_cell', [
+            'req_doc_id', 'req_title', 'spec_doc_id', 'spec_title',
+            'req_version', 'latest_req_version', 'tc_name', 'external_id',
+            'suite_name', 'tc_version', 'latest_tc_version', 'verdict',
+            'status', 'execution_ts', 'build_name', 'tester_name', 'age_days',
+        ])) . "\r\n";
+        exit;
+    }
+    if ($action === 'detail') {
+        http_response_code(404);
+        echo json_encode(['status' => 'error', 'code' => 'link_not_found',
+                          'message' => 'Unknown requirement link']);
+        exit;
+    }
     echo json_encode($empty);
     exit;
 }
@@ -353,36 +380,6 @@ foreach ($linkRows as $row) {
     ];
 }
 
-$summary = ['links' => count($allRows), 'requirements' => 0, 'cases' => 0,
-            'stale_design' => 0, 'stale_req' => 0, 'no_evidence' => 0,
-            'failed' => 0, 'blocked' => 0, 'fresh' => 0,
-            'fresh_pct' => 0, 'high_risk' => 0, 'oldest_days' => 0];
-$reqSet = [];
-$caseSet = [];
-foreach ($allRows as $row) {
-    $reqSet[(string)$row['req_id']] = true;
-    $caseSet[(string)$row['tcversion_id']] = true;
-    $summary[$row['verdict']]++;
-    if ($row['risk'] === 'high') {
-        $summary['high_risk']++;
-    }
-    $summary['oldest_days'] = max($summary['oldest_days'], $row['age_days']);
-}
-$summary['requirements'] = count($reqSet);
-$summary['cases'] = count($caseSet);
-$summary['fresh_pct'] = $summary['links']
-    ? round(100 * $summary['fresh'] / $summary['links'], 1) : 0;
-
-if ($summary['links'] === 0) {
-    $verdict = 'no_data';
-} elseif ($summary['stale_design'] > 0 || $summary['no_evidence'] > 0) {
-    $verdict = 'at_risk';
-} elseif ($summary['stale_req'] > 0 || $summary['failed'] > 0) {
-    $verdict = 'watch';
-} else {
-    $verdict = 'healthy';
-}
-
 $rows = [];
 foreach ($allRows as $row) {
     if ($verdict_filter !== 'all' && $row['verdict'] !== $verdict_filter) {
@@ -409,6 +406,36 @@ usort($rows, function ($a, $b) {
     }
     return strcmp($a['req_doc_id'], $b['req_doc_id']);
 });
+
+$summary = ['links' => count($rows), 'requirements' => 0, 'cases' => 0,
+            'stale_design' => 0, 'stale_req' => 0, 'no_evidence' => 0,
+            'failed' => 0, 'blocked' => 0, 'fresh' => 0,
+            'fresh_pct' => 0, 'high_risk' => 0, 'oldest_days' => 0];
+$reqSet = [];
+$caseSet = [];
+foreach ($rows as $row) {
+    $reqSet[(string)$row['req_id']] = true;
+    $caseSet[(string)$row['tcversion_id']] = true;
+    $summary[$row['verdict']]++;
+    if ($row['risk'] === 'high') {
+        $summary['high_risk']++;
+    }
+    $summary['oldest_days'] = max($summary['oldest_days'], $row['age_days']);
+}
+$summary['requirements'] = count($reqSet);
+$summary['cases'] = count($caseSet);
+$summary['fresh_pct'] = $summary['links']
+    ? round(100 * $summary['fresh'] / $summary['links'], 1) : 0;
+
+if ($summary['links'] === 0) {
+    $verdict = count($allRows) === 0 ? 'no_data' : 'no_match';
+} elseif ($summary['stale_design'] > 0 || $summary['no_evidence'] > 0) {
+    $verdict = 'at_risk';
+} elseif ($summary['stale_req'] > 0 || $summary['failed'] > 0) {
+    $verdict = 'watch';
+} else {
+    $verdict = 'healthy';
+}
 
 $payload = [
     'status' => 'ok', 'requirements_enabled' => true,
@@ -464,6 +491,8 @@ if ($action === 'detail') {
 }
 
 if ($action === 'csv') {
+    $ob = ob_get_level();
+    while ($ob > 0) { ob_end_clean(); $ob--; }
     $out = "\xEF\xBB\xBF";
     $headers = ['req_doc_id', 'req_title', 'spec_doc_id', 'spec_title',
                 'req_version', 'latest_req_version', 'tc_name', 'external_id',
