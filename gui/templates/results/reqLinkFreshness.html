@@ -291,7 +291,7 @@ function renderBanner(s, verdict) {
   $('#bannerBox').html('<div class="banner ' + cls + '"><i class="fa fa-circle-info"></i><span>'
     + esc(TLi18n.t('rlf.banner.' + verdict, {
         links: s.links, staleDesign: s.stale_design, staleReq: s.stale_req,
-        noEvidence: s.no_evidence, highRisk: s.high_risk, freshPct: s.fresh_pct
+        noEvidence: s.no_evidence, failed: s.failed, highRisk: s.high_risk, freshPct: s.fresh_pct
       }))
     + '</span></div>');
 }
