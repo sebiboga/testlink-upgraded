@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Proyecto de prueba no encontrado",
   "tcsf.stateServer": "Error del servidor",
   "search.classicForm": "Formulario clásico de búsqueda",
-  "tcsf.backToSearch": "Volver a la búsqueda"
+  "tcsf.backToSearch": "Volver a la búsqueda",
+  "tcsf.stateAuthMsg": "Su sesión ha caducado. Vuelva a iniciar sesión.",
+  "tcsf.stateInvalidMsg": "La solicitud contiene parámetros no válidos.",
+  "tcsf.stateMethodMsg": "Esta acción no acepta ese método de solicitud.",
+  "tcsf.stateNoRightMsg": "No tiene permisos para ver los casos de prueba de este proyecto.",
+  "tcsf.stateNotFoundMsg": "El proyecto de prueba solicitado no existe.",
+  "tcsf.stateServerMsg": "El servidor no pudo cargar el formulario de búsqueda."
 }

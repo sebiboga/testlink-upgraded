@@ -109,6 +109,19 @@ function esc(s) {
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
 }
+var STATE_MSG_KEYS = {
+  session_expired: 'tcsf.stateAuthMsg',
+  http_401: 'tcsf.stateAuthMsg',
+  not_authenticated: 'tcsf.stateAuthMsg',
+  invalid_tproject: 'tcsf.stateInvalidMsg',
+  invalid_parameter: 'tcsf.stateInvalidMsg',
+  unknown_action: 'tcsf.stateInvalidMsg',
+  wrong_method: 'tcsf.stateMethodMsg',
+  no_right: 'tcsf.stateNoRightMsg',
+  tproject_not_found: 'tcsf.stateNotFoundMsg',
+  db_error: 'tcsf.stateServerMsg',
+  server_error: 'tcsf.stateServerMsg'
+};
 var STATE_KEYS = {
   session_expired: 'tcsf.stateAuth',
   http_401: 'tcsf.stateAuth',
@@ -126,7 +139,8 @@ function showState(code, msg) {
   $('#formPanel').hide();
   $('#loading').hide();
   $('#stateTitle').text(TLi18n.t(STATE_KEYS[code] || 'tcsf.stateServer'));
-  $('#stateMessage').text(msg || TLi18n.t('tcsf.error'));
+  $('#stateMessage').text(STATE_MSG_KEYS[code]
+    ? TLi18n.t(STATE_MSG_KEYS[code]) : (msg || TLi18n.t('tcsf.error')));
   $('#stateCode').text(code || '');
   $('#stateCard').show();
 }
@@ -159,10 +173,18 @@ function prefill(c) {
     }
   });
 }
+var CRITERIA_KEYS = ['tproject_id','targetTestCase','version','name','created_by',
+  'edited_by','summary','preconditions','steps','expected_results',
+  'creation_date_from','creation_date_to','modification_date_from',
+  'modification_date_to','importance','status','keyword_id','custom_field_id',
+  'custom_field_value','requirement_doc_id'];
 function loadContext() {
-  var id = parseInt(params.get('tproject_id') || '0', 10);
-  var url = API + '?action=init';
-  if (id > 0) url += '&tproject_id=' + id;
+  var query = new URLSearchParams();
+  query.set('action', 'init');
+  CRITERIA_KEYS.forEach(function (k) {
+    if (params.has(k)) query.set(k, params.get(k));
+  });
+  var url = API + '?' + query.toString();
   $.getJSON(url)
     .done(function (r) {
       $('#loading').hide();

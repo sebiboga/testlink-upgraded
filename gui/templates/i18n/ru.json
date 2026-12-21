@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Тестовый проект не найден",
   "tcsf.stateServer": "Ошибка сервера",
   "search.classicForm": "Классическая форма поиска",
-  "tcsf.backToSearch": "Вернуться к поиску"
+  "tcsf.backToSearch": "Вернуться к поиску",
+  "tcsf.stateAuthMsg": "Сессия истекла. Войдите снова.",
+  "tcsf.stateInvalidMsg": "Запрос содержит некорректные параметры.",
+  "tcsf.stateMethodMsg": "Это действие не поддерживает использованный метод запроса.",
+  "tcsf.stateNoRightMsg": "У вас нет прав на просмотр тестовых случаев этого проекта.",
+  "tcsf.stateNotFoundMsg": "Запрошенный тестовый проект не существует.",
+  "tcsf.stateServerMsg": "Сервер не смог загрузить форму поиска."
 }

@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Testprojekt nicht gefunden",
   "tcsf.stateServer": "Serverfehler",
   "search.classicForm": "Klassisches Suchformular",
-  "tcsf.backToSearch": "Zurück zur Suche"
+  "tcsf.backToSearch": "Zurück zur Suche",
+  "tcsf.stateAuthMsg": "Ihre Sitzung ist abgelaufen. Bitte melden Sie sich erneut an.",
+  "tcsf.stateInvalidMsg": "Die Anfrage enthält ungültige Parameter.",
+  "tcsf.stateMethodMsg": "Diese Aktion akzeptiert die verwendete Anfragemethode nicht.",
+  "tcsf.stateNoRightMsg": "Sie sind nicht berechtigt, Testfälle dieses Testprojekts anzusehen.",
+  "tcsf.stateNotFoundMsg": "Das angeforderte Testprojekt existiert nicht.",
+  "tcsf.stateServerMsg": "Der Server konnte das Suchformular nicht laden."
 }

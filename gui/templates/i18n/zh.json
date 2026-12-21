@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "未找到测试项目",
   "tcsf.stateServer": "服务器错误",
   "search.classicForm": "经典搜索表单",
-  "tcsf.backToSearch": "返回搜索"
+  "tcsf.backToSearch": "返回搜索",
+  "tcsf.stateAuthMsg": "会话已过期，请重新登录。",
+  "tcsf.stateInvalidMsg": "请求包含无效参数。",
+  "tcsf.stateMethodMsg": "此操作不支持该请求方法。",
+  "tcsf.stateNoRightMsg": "您无权查看此测试项目的测试用例。",
+  "tcsf.stateNotFoundMsg": "请求的测试项目不存在。",
+  "tcsf.stateServerMsg": "服务器无法加载搜索表单。"
 }

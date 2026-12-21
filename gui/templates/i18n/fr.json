@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Projet de test introuvable",
   "tcsf.stateServer": "Erreur du serveur",
   "search.classicForm": "Formulaire de recherche classique",
-  "tcsf.backToSearch": "Retour à la recherche"
+  "tcsf.backToSearch": "Retour à la recherche",
+  "tcsf.stateAuthMsg": "Votre session a expiré. Veuillez vous reconnecter.",
+  "tcsf.stateInvalidMsg": "La requête contient des paramètres non valides.",
+  "tcsf.stateMethodMsg": "Cette action n’accepte pas cette méthode de requête.",
+  "tcsf.stateNoRightMsg": "Vous n’êtes pas autorisé à voir les cas de test de ce projet.",
+  "tcsf.stateNotFoundMsg": "Le projet de test demandé n’existe pas.",
+  "tcsf.stateServerMsg": "Le serveur n’a pas pu charger le formulaire de recherche."
 }

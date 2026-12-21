@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "テストプロジェクトが見つかりません",
   "tcsf.stateServer": "サーバーエラー",
   "search.classicForm": "従来の検索フォーム",
-  "tcsf.backToSearch": "検索に戻る"
+  "tcsf.backToSearch": "検索に戻る",
+  "tcsf.stateAuthMsg": "セッションの有効期限が切れました。再度ログインしてください。",
+  "tcsf.stateInvalidMsg": "リクエストに無効なパラメーターが含まれています。",
+  "tcsf.stateMethodMsg": "この操作はそのリクエストメソッドを受け付けません。",
+  "tcsf.stateNoRightMsg": "このテストプロジェクトのテストケースを表示する権限がありません。",
+  "tcsf.stateNotFoundMsg": "指定されたテストプロジェクトは存在しません。",
+  "tcsf.stateServerMsg": "検索フォームを読み込めませんでした。"
 }

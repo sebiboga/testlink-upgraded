@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Proiect de testare negăsit",
   "tcsf.stateServer": "Eroare server",
   "search.classicForm": "Formular clasic de căutare",
-  "tcsf.backToSearch": "Înapoi la căutare"
+  "tcsf.backToSearch": "Înapoi la căutare",
+  "tcsf.stateAuthMsg": "Sesiunea a expirat. Autentificați-vă din nou.",
+  "tcsf.stateInvalidMsg": "Cererea conține parametri nevalizi.",
+  "tcsf.stateMethodMsg": "Această acțiune nu acceptă metoda de solicitare folosită.",
+  "tcsf.stateNoRightMsg": "Nu aveți permisiunea de a vedea cazurile de test ale acestui proiect.",
+  "tcsf.stateNotFoundMsg": "Proiectul de testare solicitat nu există.",
+  "tcsf.stateServerMsg": "Serverul nu a putut încărca formularul de căutare."
 }

@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Progetto di test non trovato",
   "tcsf.stateServer": "Errore del server",
   "search.classicForm": "Formulario di ricerca classico",
-  "tcsf.backToSearch": "Torna alla ricerca"
+  "tcsf.backToSearch": "Torna alla ricerca",
+  "tcsf.stateAuthMsg": "La sessione è scaduta. Accedere di nuovo.",
+  "tcsf.stateInvalidMsg": "La richiesta contiene parametri non validi.",
+  "tcsf.stateMethodMsg": "Questa azione non accetta il metodo di richiesta usato.",
+  "tcsf.stateNoRightMsg": "Non si è autorizzati a vedere i casi di test di questo progetto.",
+  "tcsf.stateNotFoundMsg": "Il progetto di test richiesto non esiste.",
+  "tcsf.stateServerMsg": "Il server non è riuscito a caricare il modulo di ricerca."
 }

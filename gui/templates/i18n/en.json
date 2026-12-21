@@ -16683,5 +16683,11 @@
   "tcsf.stateNotFound": "Test project not found",
   "tcsf.stateServer": "Server error",
   "search.classicForm": "Classic search form",
-  "tcsf.backToSearch": "Back to search"
+  "tcsf.backToSearch": "Back to search",
+  "tcsf.stateAuthMsg": "Your session has expired. Please sign in again.",
+  "tcsf.stateInvalidMsg": "The request contains invalid parameters.",
+  "tcsf.stateMethodMsg": "This action does not accept that request method.",
+  "tcsf.stateNoRightMsg": "You are not authorized to view test cases of this test project.",
+  "tcsf.stateNotFoundMsg": "The requested test project does not exist.",
+  "tcsf.stateServerMsg": "The server could not load the search form."
 }
