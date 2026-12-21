@@ -318,6 +318,7 @@ tcsfOut(array(
         'tcasePrefix' => $tcasePrefix,
         'user_id' => $userId,
         'user_login' => (string)$user->login,
+        'importanceDefault' => $importanceDefault,
         'importanceEnabled' => $importanceEnabled ? 1 : 0,
         'hasKeywords' => count($keywords) > 0 ? 1 : 0,
         'hasReqSpecs' => count($reqSpecs) > 0 ? 1 : 0,
