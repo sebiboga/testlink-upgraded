@@ -264,8 +264,8 @@ foreach ($tcVerRows as $row) {
     }
 }
 
-$buildWhereSql = $build_id > 0 ? ' AND E.build_id = ' . intval($build_id) : '';
-$platformWhereSql = $platform_id > 0 ? ' AND E.platform_id = ' . intval($platform_id) : '';
+$buildWhereSql = $build_id > 0 ? ' AND build_id = ' . intval($build_id) : '';
+$platformWhereSql = $platform_id > 0 ? ' AND platform_id = ' . intval($platform_id) : '';
 $execRows = rlf_rows($db->get_recordset(
     'SELECT E.id, E.tcversion_id, E.platform_id, E.status, E.execution_ts, E.tester_id,'
     . ' B.name AS build_name, NH.name AS tester_name'
