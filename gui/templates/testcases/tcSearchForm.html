@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title></title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #fff; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar .ctx { color: #aaa; font-size: 12px; }
+.toolbar .ctx b { color: #fff; }
+.panel { background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); margin: 20px 24px 0; }
+.panel-head { padding: 14px 20px; border-bottom: 1px solid #eee; font-size: 15px; font-weight: 700; color: #22242a; }
+.notice { margin: 12px 20px 0; background: #eefaf9; border: 1px solid #bfe5e2; color: #2d8e88; border-radius: 6px; padding: 10px 14px; font-size: 12px; }
+.form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px 22px; padding: 16px 20px 6px; }
+.form-group label { font-size: 12px; font-weight: 600; color: #444; display: block; margin-bottom: 4px; }
+.form-control { font-size: 13px; height: 34px; }
+.input-group-text { font-size: 12px; background: #eefaf9; color: #2d8e88; border-color: #ccc; }
+.actions { padding: 10px 20px 18px; display: flex; gap: 10px; }
+.btn-teal { background: #4ECDC4; color: #fff; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-red { background: #e6605e; color: #fff; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-red:hover { background: #d04e4c; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
+.toast.err { background: #e6605e; }
+.loading { color: #888; font-size: 12px; padding: 16px 20px; }
+</style>
+</head>
+<body>
+<div class="header">
+  <span data-i18n="tcsf.header"></span>
+  <span class="sub" data-i18n="tcsf.inProject"></span> <b id="tprojectName">-</b>
+  <span id="localeSwitcher" style="float:right;"></span>
+</div>
+<div class="toolbar">
+  <span class="ctx"><span data-i18n="tcsf.testProject"></span>: <b id="tprojectName2">-</b></span>
+</div>
+<div class="panel">
+  <div class="panel-head" data-i18n="tcsf.formCaption"></div>
+  <div class="notice">
+    <i class="fa fa-info-circle"></i>
+    <span data-i18n="tcsf.filterModeAnd"></span><br>
+    <span id="importantNotice"></span><br>
+    <span data-i18n="tcsf.prefixIgnored"></span>
+  </div>
+  <form id="searchForm" method="get" action="/gui/templates/search/searchView.html">
+    <input type="hidden" name="action" value="search">
+    <input type="hidden" id="tprojectIdField" name="tproject_id" value="0">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="targetTestCase" data-i18n="tcsf.tcid"></label>
+        <div class="input-group">
+          <span class="input-group-text" id="prefixAddon">-</span>
+          <input type="text" class="form-control" name="targetTestCase" id="targetTestCase" maxlength="30">
+        </div>
+      </div>
+      <div class="form-group"><label for="version" data-i18n="tcsf.version"></label><input type="number" min="1" class="form-control" name="version" id="version"></div>
+      <div class="form-group"><label for="name" data-i18n="tcsf.title"></label><input type="text" class="form-control" name="name" id="name" maxlength="50"></div>
+      <div class="form-group"><label for="created_by" data-i18n="tcsf.createdBy"></label><input type="text" class="form-control" name="created_by" id="created_by" maxlength="50"></div>
+      <div class="form-group"><label for="edited_by" data-i18n="tcsf.editedBy"></label><input type="text" class="form-control" name="edited_by" id="edited_by" maxlength="50"></div>
+      <div class="form-group"><label for="summary" data-i18n="tcsf.summary"></label><input type="text" class="form-control" name="summary" id="summary" maxlength="50"></div>
+      <div class="form-group"><label for="preconditions" data-i18n="tcsf.preconditions"></label><input type="text" class="form-control" name="preconditions" id="preconditions" maxlength="50"></div>
+      <div class="form-group"><label for="steps" data-i18n="tcsf.steps"></label><input type="text" class="form-control" name="steps" id="steps" maxlength="50"></div>
+      <div class="form-group"><label for="expected_results" data-i18n="tcsf.expectedResults"></label><input type="text" class="form-control" name="expected_results" id="expected_results" maxlength="50"></div>
+      <div class="form-group"><label for="creation_date_from" data-i18n="tcsf.creationDateFrom"></label><input type="date" class="form-control" name="creation_date_from" id="creation_date_from"></div>
+      <div class="form-group"><label for="creation_date_to" data-i18n="tcsf.creationDateTo"></label><input type="date" class="form-control" name="creation_date_to" id="creation_date_to"></div>
+      <div class="form-group"><label for="modification_date_from" data-i18n="tcsf.modificationDateFrom"></label><input type="date" class="form-control" name="modification_date_from" id="modification_date_from"></div>
+      <div class="form-group"><label for="modification_date_to" data-i18n="tcsf.modificationDateTo"></label><input type="date" class="form-control" name="modification_date_to" id="modification_date_to"></div>
+      <div class="form-group" id="importanceGroup" style="display:none;"><label for="importance" data-i18n="tcsf.importance"></label><select class="form-control" name="importance" id="importance"></select></div>
+      <div class="form-group"><label for="status" data-i18n="tcsf.status"></label><select class="form-control" name="status" id="status"></select></div>
+      <div class="form-group" id="keywordGroup" style="display:none;"><label for="keyword_id" data-i18n="tcsf.keyword"></label><select class="form-control" name="keyword_id" id="keyword_id"></select></div>
+      <div class="form-group" id="customFieldGroup" style="display:none;"><label for="custom_field_id" data-i18n="tcsf.customField"></label><select class="form-control" name="custom_field_id" id="custom_field_id"></select></div>
+      <div class="form-group" id="customFieldValueGroup" style="display:none;"><label for="custom_field_value" data-i18n="tcsf.customFieldValue"></label><input type="text" class="form-control" name="custom_field_value" id="custom_field_value" maxlength="20"></div>
+      <div class="form-group" id="requirementDocGroup" style="display:none;"><label for="requirement_doc_id" data-i18n="tcsf.requirementDocId"></label><input type="text" class="form-control" name="requirement_doc_id" id="requirement_doc_id" maxlength="32"></div>
+    </div>
+    <div class="actions">
+      <button type="submit" class="btn-teal" id="btnFind"><i class="fa fa-magnifying-glass"></i> <span data-i18n="tcsf.find"></span></button>
+      <button type="button" class="btn-red" id="btnReset"><i class="fa fa-eraser"></i> <span data-i18n="tcsf.reset"></span></button>
+    </div>
+  </form>
+  <div class="loading" id="loading" data-i18n="tcsf.loading"></div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/tcsearchform/index.php';
+var ctx = null;
+var params = new URLSearchParams(window.location.search);
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+    .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+function toast(msg, isErr) {
+  var $t = $('#toast').text(msg).toggleClass('err', !!isErr).show();
+  clearTimeout($t.data('tm'));
+  $t.data('tm', setTimeout(function () { $t.hide(); }, 4000));
+}
+function options($select, list, blank) {
+  $select.empty();
+  if (blank) $select.append('<option value="' + blank.value + '">' + esc(blank.label) + '</option>');
+  list.forEach(function (item) {
+    $select.append('<option value="' + esc(item.value) + '">' + esc(item.label) + '</option>');
+  });
+}
+function prefill(c) {
+  Object.keys(c).forEach(function (k) {
+    var el = document.getElementById(k);
+    if (el && c[k] !== null && c[k] !== undefined && c[k] !== '') {
+      if (el.type === 'date' && String(c[k]).indexOf('/') > 0) {
+        var bits = String(c[k]).split('/');
+        if (bits.length === 3) el.value = bits[2] + '-' + bits[1] + '-' + bits[0];
+      } else {
+        el.value = c[k];
+      }
+    }
+  });
+}
+function loadContext() {
+  var id = parseInt(params.get('tproject_id') || '0', 10);
+  var url = API + '?action=init';
+  if (id > 0) url += '&tproject_id=' + id;
+  $.getJSON(url)
+    .done(function (r) {
+      $('#loading').hide();
+      if (r.status !== 'ok') { toast(r.message || TLi18n.t('tcsf.error'), true); return; }
+      ctx = r.context;
+      document.title = ctx.tproject_name + ' - ' + TLi18n.t('tcsf.header');
+      $('#tprojectName').text(ctx.tproject_name);
+      $('#tprojectName2').text(ctx.tproject_name);
+      $('#tprojectIdField').val(ctx.tproject_id);
+      $('#prefixAddon').text(ctx.tcasePrefix);
+      $('#importantNotice').text(TLi18n.t('tcsf.importantNotice', {tproject: ctx.tproject_name}));
+      $('#requirement_doc_id').attr('title', TLi18n.t('tcsf.typeLike'));
+      if (ctx.importanceEnabled) {
+        $('#importanceGroup').show();
+        options($('#importance'), r.importanceOptions.map(function (o) {
+          var key = {3: 'tcsf.highImportance', 2: 'tcsf.mediumImportance', 1: 'tcsf.lowImportance'}[o.value];
+          return {value: String(o.value), label: TLi18n.t('tcsf.any') + (key ? ' / ' + TLi18n.t(key) : '')};
+        }));
+      }
+      options($('#status'), r.statusOptions.map(function (o) {
+        var key = {1: 'tcsf.statusDraft', 2: 'tcsf.statusReadyForReview',
+                   3: 'tcsf.statusReviewInProgress', 4: 'tcsf.statusRework',
+                   5: 'tcsf.statusObsolete', 6: 'tcsf.statusFuture', 7: 'tcsf.statusFinal'}[o.code];
+        return {value: o.code, label: key ? TLi18n.t(key) : TLi18n.t('tcsf.any')};
+      }));
+      if (ctx.hasKeywords) {
+        $('#keywordGroup').show();
+        options($('#keyword_id'), r.keywords.map(function (k) {
+          return {value: String(k.id), label: k.name};
+        }), {value: '0', label: TLi18n.t('tcsf.any')});
+      }
+      if (ctx.hasCustomFields) {
+        $('#customFieldGroup').show();
+        $('#customFieldValueGroup').show();
+        options($('#custom_field_id'), r.customFields.map(function (cf) {
+          return {value: String(cf.id), label: cf.label};
+        }), {value: '0', label: TLi18n.t('tcsf.any')});
+      }
+      if (ctx.hasReqSpecs) $('#requirementDocGroup').show();
+      prefill(r.criteria);
+    })
+    .fail(function (xhr) {
+      $('#loading').hide();
+      var msg = TLi18n.t('tcsf.error');
+      try { msg = JSON.parse(xhr.responseText).message || msg; } catch (e) {}
+      toast(msg, true);
+    });
+}
+function resetForm() {
+  $('#searchForm').find('input[type=text],input[type=number],input[type=date]').val('');
+  $('#searchForm select').val('0');
+  $('#targetTestCase').val(ctx ? ctx.tcasePrefix : '');
+  $('#importance').val(ctx ? ctx.importanceDefault || '0' : '0');
+}
+$(function () {
+  TLi18n.load(function () {
+    TLi18n.apply();
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    loadContext();
+  });
+  $('#btnReset').on('click', resetForm);
+});
+</script>
+</body>
+</html>

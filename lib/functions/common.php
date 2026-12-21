@@ -2399,6 +2399,7 @@ function getActions(&$gui,$baseURL) {
       "/gui/templates/requirements/nfrTypeView.html?type={$nfrt}&{$ctx}";
   }
   $actions->tcSearch = "/gui/templates/search/searchView.html?{$ctx}";
+  $actions->tcSearchForm = "/gui/templates/testcases/tcSearchForm.html?{$ctx}";
   $actions->tcQuickSearch = "/gui/templates/search/searchQuickView.html?{$ctx}";
   // Refs #2000: Test Cases Created per User report. The earlier modern screen
   // tcCreatedPerUserOnTestProject.html is superseded by tcCreatedPerUser.html,
