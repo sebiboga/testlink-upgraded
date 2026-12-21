@@ -30,6 +30,9 @@ body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding:
 .toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 16px; border-radius: 5px; font-size: 13px; display: none; z-index: 9999; box-shadow: 0 3px 10px rgba(0,0,0,.25); }
 .toast.err { background: #e6605e; }
 .loading { color: #888; font-size: 12px; padding: 16px 20px; }
+.state { display: none; border-left: 5px solid #e6605e; }
+.state .state-msg { padding: 16px 20px; font-size: 13px; color: #444; }
+.state code { background: #f2f2f2; padding: 1px 5px; border-radius: 3px; }
 </style>
 </head>
 <body>
@@ -40,8 +43,10 @@ body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding:
 </div>
 <div class="toolbar">
   <span class="ctx"><span data-i18n="tcsf.testProject"></span>: <b id="tprojectName2">-</b></span>
+  <span style="flex:1"></span>
+  <button class="btn-red" id="btnBack"><i class="fa fa-arrow-left"></i> <span data-i18n="tcsf.backToSearch"></span></button>
 </div>
-<div class="panel">
+<div class="panel" id="formPanel">
   <div class="panel-head" data-i18n="tcsf.formCaption"></div>
   <div class="notice">
     <i class="fa fa-info-circle"></i>
@@ -86,6 +91,10 @@ body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding:
   </form>
   <div class="loading" id="loading" data-i18n="tcsf.loading"></div>
 </div>
+<div class="panel state" id="stateCard">
+  <div class="panel-head" id="stateTitle"></div>
+  <div class="state-msg"><span id="stateMessage"></span> <code id="stateCode"></code></div>
+</div>
 <div class="toast" id="toast"></div>
 <script src="/gui/templates/i18n/i18n.js"></script>
 <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
@@ -99,6 +108,31 @@ function esc(s) {
   return String(s == null ? '' : s)
     .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
     .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+var STATE_KEYS = {
+  session_expired: 'tcsf.stateAuth',
+  http_401: 'tcsf.stateAuth',
+  not_authenticated: 'tcsf.stateAuth',
+  invalid_tproject: 'tcsf.stateInvalid',
+  invalid_parameter: 'tcsf.stateInvalid',
+  unknown_action: 'tcsf.stateInvalid',
+  wrong_method: 'tcsf.stateMethod',
+  no_right: 'tcsf.stateNoRight',
+  tproject_not_found: 'tcsf.stateNotFound',
+  db_error: 'tcsf.stateServer',
+  server_error: 'tcsf.stateServer'
+};
+function showState(code, msg) {
+  $('#formPanel').hide();
+  $('#loading').hide();
+  $('#stateTitle').text(TLi18n.t(STATE_KEYS[code] || 'tcsf.stateServer'));
+  $('#stateMessage').text(msg || TLi18n.t('tcsf.error'));
+  $('#stateCode').text(code || '');
+  $('#stateCard').show();
+}
+function hideState() {
+  $('#stateCard').hide();
+  $('#formPanel').show();
 }
 function toast(msg, isErr) {
   var $t = $('#toast').text(msg).toggleClass('err', !!isErr).show();
@@ -132,7 +166,8 @@ function loadContext() {
   $.getJSON(url)
     .done(function (r) {
       $('#loading').hide();
-      if (r.status !== 'ok') { toast(r.message || TLi18n.t('tcsf.error'), true); return; }
+      if (r.status !== 'ok') { showState(r.code, r.message); return; }
+      hideState();
       ctx = r.context;
       document.title = ctx.tproject_name + ' - ' + TLi18n.t('tcsf.header');
       $('#tprojectName').text(ctx.tproject_name);
@@ -173,15 +208,23 @@ function loadContext() {
     .fail(function (xhr) {
       $('#loading').hide();
       var msg = TLi18n.t('tcsf.error');
-      try { msg = JSON.parse(xhr.responseText).message || msg; } catch (e) {}
-      toast(msg, true);
+      var code = 'http_' + xhr.status;
+      try {
+        var body = JSON.parse(xhr.responseText);
+        msg = body.message || msg;
+        code = body.code || code;
+      } catch (e) {}
+      showState(code, msg);
+      if (code === 'session_expired') {
+        setTimeout(function () { window.location.href = '/login.php?note=expired'; }, 1500);
+      }
     });
 }
 function resetForm() {
   $('#searchForm').find('input[type=text],input[type=number],input[type=date]').val('');
   $('#searchForm select').val('0');
   $('#targetTestCase').val(ctx ? ctx.tcasePrefix : '');
-  $('#importance').val(ctx ? ctx.importanceDefault || '0' : '0');
+  $('#importance').val(ctx ? String(ctx.importanceDefault) : '0');
 }
 $(function () {
   TLi18n.load(function () {
@@ -190,6 +233,10 @@ $(function () {
     loadContext();
   });
   $('#btnReset').on('click', resetForm);
+  $('#btnBack').on('click', function () {
+    var id = params.get('tproject_id') || (ctx ? ctx.tproject_id : '0');
+    window.location.href = '/gui/templates/search/searchView.html?tproject_id=' + encodeURIComponent(id);
+  });
 });
 </script>
 </body>

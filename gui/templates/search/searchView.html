@@ -80,6 +80,7 @@ table.plain-results tbody tr.dtrg-group td .gcount { font-weight: 400; color: #6
   <span class="ctx"><span data-i18n="search.testProject">Test Project</span>: <b id="tprojectName2">-</b></span>
   <span style="flex:1"></span>
   <button class="btn-red" id="btnReset" onclick="resetForm()"><i class="fa fa-eraser"></i> <span data-i18n="search.reset">Reset</span></button>
+  <button class="tbtn" id="btnClassic"><i class="fa fa-list"></i> <span data-i18n="search.classicForm"></span></button>
 </div>
 
 <div class="panel">
@@ -261,6 +262,9 @@ $(function () {
     loadContext();
   });
 
+  $('#btnClassic').on('click', function () {
+    window.location.href = '/gui/templates/testcases/tcSearchForm.html?tproject_id=' + tprojectId;
+  });
   $('#btnGroupToggle').on('click', toggleGroups);
   $('#btnSuiteCol').on('click', function () {
     showSuiteCol = !showSuiteCol;
@@ -345,7 +349,9 @@ function loadContext() {
 
       // prefill from URL params (deep link support)
       ['targetTestCase','version','name','created_by','edited_by','summary',
-       'preconditions','steps','expected_results','keyword_id','custom_field_id',
+       'preconditions','steps','expected_results','creation_date_from',
+       'creation_date_to','modification_date_from','modification_date_to',
+       'keyword_id','custom_field_id',
        'custom_field_value','requirement_doc_id','importance','status'].forEach(function (k) {
         var v = p.get(k);
         if (v !== null && v !== '' && document.getElementById(k)) {

@@ -248,7 +248,7 @@ $knownImportance = array();
 foreach ($importanceOptions as $option) {
     $knownImportance[(string)$option['value']] = true;
 }
-$rawImportance = (string)tcsfIdParam('importance');
+$rawImportance = isset($_GET['importance']) ? (string)tcsfIdParam('importance') : '';
 if (!isset($knownImportance[$rawImportance])) {
     $rawImportance = (string)$importanceDefault;
 }
