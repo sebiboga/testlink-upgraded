@@ -51837,3 +51837,34 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2187-10 | Guards/gates and Event Viewer after restoring admin | `php -l api/defectlinkagegap/index.php` passes; i18n gate 9/9; final browser console clean; `events` rows in the last 30 minutes are `log_level=16` AUDIT only (15 rows), zero Error/Warning | exact | PASS |
 
 **Result:** PASS (10/10). Bug #2187 is fixed: the platform picker and every row/history label now resolve the owning project's platform IDs even when the legacy plan has no `testplan_platforms` rows. Screen functionality, filters, modal, CSV, EN/RO locale, no-right denial, BFF contract and Event Viewer were re-verified after the fix.
+
+
+## Issue #2189 — Classic Test Case Search Form (tcSearchForm)
+
+**Suite:** Test Case Management > Classic Search Form / BFF `api/tcsearchform/index.php`, screen `gui/templates/testcases/tcSearchForm.html`, entry `$actions->tcSearchForm` in `lib/functions/common.php` and the `Classic search form` button on `gui/templates/search/searchView.html`.
+
+**Preconditions**
+- App `http://localhost:8082`, `admin/admin`; DB fixture `php tmp/fixtures_2189.php` (project id 1 `TCSF2189`, prefix `TCSF-`, options req/priority/testcase-CF enabled, 2 keywords `TCSF-smoke`/`TCSF-regression`, custom field `TCSF2189 Notes`, req spec `TCSF-SPEC-1`, role-3 user `tcsfnorights` / `norights`).
+- i18n: `tcsf.*` + `search.classicForm` in all 10 bundles; `bash ai/verify_i18n_coverage.sh` PASS 9/9 (16688 keys).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2189-01 | Open `/gui/templates/testcases/tcSearchForm.html?tproject_id=1&locale=en` as admin | Dashio form loads with all 19 criteria, prefix `TCSF-`, keywords/CF/req-spec groups visible; no raw i18n keys | exact; screenshot `docs/screenshots/issue-2189-tcsearchform-en.png` | PASS |
+| 2189-02 | BFF `GET ?action=init&tproject_id=1` | 200 JSON with context (project/prefix/user/id flags), 8 status options, 4 importance options, 2 keywords, 1 CF, 1 req spec and default importance 2 | exact via authenticated fetch | PASS |
+| 2189-03 | Open the screen with deep-link criteria for TC id, version, title, creation-from, modification-to, importance, status, keyword, custom field + value and requirement doc id | Every field prefilled from the BFF criteria echo (after fix `5f7b4c75c`; before the fix the screen sent only `tproject_id`) | exact | PASS |
+| 2189-04 | Press Find on the deep-linked form | Navigates to `searchView.html?action=search&...` carrying all 19 criteria; dates `2020-01-01` / `2026-01-31` present | exact | PASS |
+| 2189-05 | Inspect the resulting searchView form fields | All deep-linked values prefilled, including both date fields (after fix `a96cfee31`) | exact via DOM values | PASS |
+| 2189-06 | Press `Classic search form` in searchView toolbar | Returns to `tcSearchForm.html?tproject_id=1`; toolbar label localized in EN and RO | exact | PASS |
+| 2189-07 | Dirty Title/Summary/Status, press Reset | All text/date/number fields cleared, selects back to Any, TC id back to `TCSF-`, importance back to configured default `2` | exact via DOM values | PASS |
+| 2189-08 | Press `Back to search` on the classic form | Navigates to `searchView.html?tproject_id=1` | exact | PASS |
+| 2189-09 | Switch locale to `Română` | Header, context, criteria, notices, selects and buttons fully Romanian; no raw `tcsf.*` keys | exact; screenshot `docs/screenshots/issue-2189-tcsearchform-ro.png` | PASS |
+| 2189-10 | Negative BFF contracts: `tproject_id=abc`, `action=bogus`, POST, `tproject_id=999999`, no session cookie | 400 `invalid_tproject`, 400 `unknown_action`, 405 `wrong_method`, 404 `tproject_not_found`, 401 `not_authenticated` | all exact via authenticated fetch | PASS |
+| 2189-11 | Login `tcsfnorights` (role 3), open screen and BFF for project 1 | Localized 403 state card `Fără permisiune` / `no_right`, form hidden; BFF 403 `no_right`; no criteria data exposed | exact; screenshot `docs/screenshots/issue-2189-tcsearchform-norights.png` | PASS |
+| 2189-12 | Open `?tproject_id=999999` as admin | Localized 404 state card `Test project not found`, form hidden; machine code visible | exact; screenshot `docs/screenshots/issue-2189-tcsearchform-404.png` | PASS |
+| 2189-13 | Legacy deep links `/lib/testcases/tcSearchForm.php?tproject_id=1` and `/lib/search/searchForm.php?tproject_id=1` | Both 302 to `/gui/templates/testcases/tcSearchForm.html?tproject_id=1` (request project preserved instead of session project) | exact via curl | PASS |
+| 2189-14 | Session-expired error code mapping | `session_expired`/`http_401` map to localized `stateAuth` card and redirect to `login.php?note=expired` | exact in code review and fetch probe | PASS |
+| 2189-15 | Guards/gates: `php -l` on BFF + both shims, JSON validity of all bundles, i18n coverage gate, suite gate | All pass; gate 9/9; `TLU_REQUIRE_SUITE="Issue #2189" bash ai/verify_test_suites.sh` PASS | exact | PASS |
+| 2189-16 | Browser console after normal EN/RO interactions | No screen-generated JS errors (only expected 400/401/403/404/405 entries from deliberate probe fetches) | exact | PASS |
+| 2189-17 | Event Viewer check after the whole run | `events` contains only `log_level=16` AUDIT login/logout rows; zero new Error/Warning rows | exact | PASS |
+
+**Result:** PASS (17/17). The legacy standalone classic test case search form is fully modernized: criteria form with project-scoped helper data, deep-link prefill and forwarding into the modern results screen, reset/navigation, localized error states, strict session/right/parameter handling and redirect shims. Two browser-found defects were fixed in `5f7b4c75c` (deep-link criteria not forwarded; English BFF error text in the RO UI) after review fixes in `a96cfee31`. Event Viewer clean.
