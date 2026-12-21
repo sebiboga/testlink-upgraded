@@ -8,10 +8,11 @@ if ($base === '' || $base[0] !== '/' || strpos($base, '//') === 0) {
     $base = '/';
 }
 $params = array();
-if (isset($_REQUEST['tproject_id']) && is_scalar($_REQUEST['tproject_id'])) {
-    $params['tproject_id'] = intval($_REQUEST['tproject_id']);
-}
-if (isset($_SESSION['testprojectID'])) {
+$requested = isset($_REQUEST['tproject_id']) && is_scalar($_REQUEST['tproject_id'])
+    ? trim((string)$_REQUEST['tproject_id']) : '';
+if ($requested !== '' && preg_match('/^[0-9]+$/', $requested) === 1 && intval($requested) > 0) {
+    $params['tproject_id'] = intval($requested);
+} elseif (isset($_SESSION['testprojectID'])) {
     $params['tproject_id'] = intval($_SESSION['testprojectID']);
 }
 $query = http_build_query($params);

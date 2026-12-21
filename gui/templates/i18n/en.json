@@ -16675,5 +16675,13 @@
   "tcsf.statusReviewInProgress": "Review in progress",
   "tcsf.statusRework": "Rework",
   "tcsf.statusFuture": "Future",
-  "tcsf.statusFinal": "Final"
+  "tcsf.statusFinal": "Final",
+  "tcsf.stateAuth": "Session expired",
+  "tcsf.stateInvalid": "Invalid request",
+  "tcsf.stateMethod": "Unsupported request method",
+  "tcsf.stateNoRight": "No permission",
+  "tcsf.stateNotFound": "Test project not found",
+  "tcsf.stateServer": "Server error",
+  "search.classicForm": "Classic search form",
+  "tcsf.backToSearch": "Back to search"
 }
