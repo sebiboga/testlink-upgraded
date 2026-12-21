@@ -51868,3 +51868,25 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2189-17 | Event Viewer check after the whole run | `events` contains only `log_level=16` AUDIT login/logout rows; zero new Error/Warning rows | exact | PASS |
 
 **Result:** PASS (17/17). The legacy standalone classic test case search form is fully modernized: criteria form with project-scoped helper data, deep-link prefill and forwarding into the modern results screen, reset/navigation, localized error states, strict session/right/parameter handling and redirect shims. Two browser-found defects were fixed in `5f7b4c75c` (deep-link criteria not forwarded; English BFF error text in the RO UI) after review fixes in `a96cfee31`. Event Viewer clean.
+
+## Regression — Issue #2190: reqLinkFreshness build/platform filter 500
+
+**Suite:** Reports > Requirement Link Freshness / BFF `api/reqlinkfreshness/index.php` (`action=report|csv|init`).
+
+**Preconditions**
+- App `http://localhost:8082`, `admin/admin`; DB fresh import.
+- Fixtures (repro): project 900116 (`P2190`, requirements enabled), plan 900117, build 2 (`Build2`), one assigned tcversion+req coverage+execution in build 2 (platform 0) and (for platform-filter case) platform 900400 with an execution.
+- Endpoint requires session auth + same-origin (`X-Requested-With: XMLHttpRequest` + `Referer: http://localhost:8082/`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2190-01 | (Pre-fix repro) `GET action=report&tproject_id=900116&tplan_id=900117&build_id=2` (authed XHR) with fixtures present | HTTP 200 JSON status ok with rows | **Pre-fix:** HTTP 500, empty body; PHP fatal `Database error (query failed)` from `api/reqlinkfreshness/index.php:269`; MariaDB `ERROR 1054 (42S22): Unknown column 'E.build_id' in 'WHERE'` for the derived-table subquery (`FROM executions WHERE ... AND E.build_id = 2` no alias) | REPRODUCED |
+| 2190-02 | Apply fix (unqualify `build_id`/`platform_id` in the subquery filter, lines 267-268) then same request `build_id=2` | HTTP 200, `status=ok`, rows returned, `build_id=2` | HTTP 200, `status=ok rows=1 build_id=2 verdict=healthy` | PASS |
+| 2190-03 | `action=report` no build/platform filter | HTTP 200, rows still returned (no regression) | HTTP 200, `status=ok rows=1 build_id=0` | PASS |
+| 2190-04 | `action=report` with invalid `build_id=99999` | HTTP 400 `invalid_parameter` (guard unchanged) | HTTP 400 `{"code":"invalid_parameter",...}` | PASS |
+| 2190-05 | `action=init&tproject_id=900116&tplan_id=900117` | HTTP 200, builds listed | HTTP 200, `status=ok builds=1` | PASS |
+| 2190-06 | `action=csv&tproject_id=900116&tplan_id=900117&build_id=2` | HTTP 200 UTF-8 CSV (BOM) with data row | HTTP 200, BOM present, 1 data row | PASS |
+| 2190-07 | `action=report` with valid `platform_id=900400` (>0) | HTTP 200 (platform filter uses same subquery scope) | HTTP 200, `status=ok rows=1 platform_id=900400` | PASS |
+| 2190-08 | `action=detail` bogus link_key | HTTP 404 `link_not_found` (unchanged) | HTTP 404 `link_not_found` | PASS |
+
+**Result:** PASS (post-fix 7/7; 2190-01 is the pre-fix reproduction). Root cause: filter used outer alias `E.` inside an unaliased derived-table subquery. Fix: unqualified `build_id`/`platform_id` in the subquery (`api/reqlinkfreshness/index.php:267-268`). No i18n/user-facing strings changed.
