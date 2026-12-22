@@ -199,10 +199,11 @@ $platformWhereSql = $platform_id > 0 ? ' AND E.platform_id = ' . intval($platfor
 $execLimit = 30000;
 $execRows = ach_rows($db->get_recordset(
     'SELECT E.id, E.tcversion_id, E.platform_id, E.build_id, E.status, E.execution_ts,'
-    . ' E.tester_id, E.notes, B.name AS build_name, NH.name AS tester_name'
+    . ' E.tester_id, E.notes, B.name AS build_name,'
+    . " COALESCE(NULLIF(CONCAT_WS(' ', U.first, U.last), ''), U.login) AS tester_name"
     . ' FROM ' . $tables['executions'] . ' E'
     . ' JOIN ' . $tables['builds'] . ' B ON B.id = E.build_id'
-    . ' LEFT JOIN ' . $tables['nodes_hierarchy'] . ' NH ON NH.id = E.tester_id'
+    . ' LEFT JOIN ' . $tables['users'] . ' U ON U.id = E.tester_id'
     . ' WHERE E.testplan_id = ' . intval($tplan_id) . $buildWhereSql . $platformWhereSql
     . ' ORDER BY E.execution_ts ASC, E.id ASC LIMIT ' . $execLimit));
 $execTruncated = count($execRows) >= $execLimit;
