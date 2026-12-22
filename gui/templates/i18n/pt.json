@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "Testador",
   "ach.colNotes": "Notas",
+  "ach.colSwitched": "Alterado",
   "footers.assignmentChurn": "Refs #2191 - relatório somente leitura, nenhum dado é modificado."
 }

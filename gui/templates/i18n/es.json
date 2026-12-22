@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "Probador",
   "ach.colNotes": "Notas",
+  "ach.colSwitched": "Cambiado",
   "footers.assignmentChurn": "Refs #2191 - informe de solo lectura, no se modifica ningún dato."
 }

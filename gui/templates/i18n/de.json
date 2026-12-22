@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "Tester",
   "ach.colNotes": "Notizen",
+  "ach.colSwitched": "Gewechselt",
   "footers.assignmentChurn": "Refs #2191 - schreibgeschützter Bericht, es werden keine Daten geändert."
 }

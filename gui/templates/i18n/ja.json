@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "テスター",
   "ach.colNotes": "メモ",
+  "ach.colSwitched": "変更",
   "footers.assignmentChurn": "Refs #2191 - 読み取り専用レポート、データは変更されません。"
 }

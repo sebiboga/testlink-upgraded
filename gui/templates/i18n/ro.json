@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "Tester",
   "ach.colNotes": "Note",
+  "ach.colSwitched": "Schimbat",
   "footers.assignmentChurn": "Refs #2191 - raport doar pentru citire, nicio dată nu este modificată."
 }

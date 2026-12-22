@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "测试员",
   "ach.colNotes": "备注",
+  "ach.colSwitched": "已切换",
   "footers.assignmentChurn": "Refs #2191 - 只读报告，不会修改任何数据。"
 }

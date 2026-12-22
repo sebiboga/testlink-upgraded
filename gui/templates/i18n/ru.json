@@ -16789,5 +16789,6 @@
   "ach.colBuild": "Build",
   "ach.colTester": "Тестировщик",
   "ach.colNotes": "Заметки",
+  "ach.colSwitched": "Изменён",
   "footers.assignmentChurn": "Refs #2191 - отчёт только для чтения, данные не изменяются."
 }

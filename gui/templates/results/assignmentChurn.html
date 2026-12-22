@@ -466,21 +466,19 @@ function downloadCsv() {
   params.locale = TLi18n.getLocale ? TLi18n.getLocale() : 'en';
   $.ajax({
     url: API, data: params, dataType: 'text', cache: false,
-    headers: { 'X-Requested-With': 'XMLHttpRequest' },
-    xhr: function () {
-      var x = $.ajaxSettings.xhr();
-      if (x.responseType !== undefined) { x.responseType = 'blob'; }
-      return x;
-    }
-  }).done(function (blob, textStatus, xhr) {
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).done(function (csv, textStatus, xhr) {
     if (seq !== csvSeq) { return; }
     var ct = (xhr.getResponseHeader('Content-Type') || '');
     if (ct.indexOf('application/json') === 0) {
-      if (isAuthError(blob && blob.code)) { redirectToLogin(); return; }
+      var payload = null;
+      try { payload = JSON.parse(csv); } catch (e) { payload = null; }
+      if (isAuthError(payload && payload.code)) { redirectToLogin(); return; }
       toast(t('ach.badRequestTitle'), 'err');
       return;
     }
-    var url = URL.createObjectURL(blob instanceof Blob ? blob : new Blob([blob], { type: 'text/csv' }));
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
     a.href = url;
     a.download = 'test-plan-assignment-churn.csv';
