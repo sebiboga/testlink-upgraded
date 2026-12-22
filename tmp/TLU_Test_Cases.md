@@ -51890,3 +51890,37 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2190-08 | `action=detail` bogus link_key | HTTP 404 `link_not_found` (unchanged) | HTTP 404 `link_not_found` | PASS |
 
 **Result:** PASS (post-fix 7/7; 2190-01 is the pre-fix reproduction). Root cause: filter used outer alias `E.` inside an unaliased derived-table subquery. Fix: unqualified `build_id`/`platform_id` in the subquery (`api/reqlinkfreshness/index.php:267-268`). No i18n/user-facing strings changed.
+## Issue #2188 — Test Plan Requirement Link Freshness (reqLinkFreshness)
+
+**Suite:** Reports > Test Plan Requirement Link Freshness, screen `gui/templates/results/reqLinkFreshness.html`, BFF `api/reqlinkfreshness/index.php`, wired through `cfg/reports.cfg.php`, `api/aside/index.php`, `api/resultsnav/index.php` and `$actions->reqLinkFreshness`.
+
+**Preconditions**
+- App `http://localhost:8082`, admin `admin/admin`; no-right user `rlf-no-right` / `leader`; cookies `/tmp/tl_cookies.txt` and `/tmp/tl_no_right.txt`.
+- Fixture recreated by `php tmp/fixtures_2188.php` plus `tmp/fixtures_2188_verdicts.sql`: project `900116` `RLF2188B` (prefix `RLF8B`), plan `900117` `RLF Plan`, build `2` `RLF Build`, spec `900125` `RLF Spec`, requirements `900127` `RLF-REQ-B1` (v`900128`) and `900306` `RLF-REQ-B2` (latest v`900308`), 6 assigned test versions covering all six verdicts.
+- Platform dropdown has two `value="0"` options; filter tests select by visible label (`All platforms` / `Default platform`).
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2188-01 | Open the screen as admin with `tproject_id=900116&tplan_id=900117` | Dashio report loads: context strip, 11 KPI cards, `at_risk` banner, 13-column DataTable with 6 links and no raw i18n keys | exact; `RLF2188B / RLF Plan`, 6 links, 2 requirements, 3 high-risk, 16.7% current; screenshot `docs/screenshots/issue-2188-reqlinkfreshness-normal.png` | PASS |
+| 2188-02 | `GET ?action=init&tproject_id=900116&tplan_id=900117` | 200 JSON with owning project/plan names, `requirements_enabled=true`, build `2`, platform list | exact | PASS |
+| 2188-03 | `GET ?action=report` for the unfiltered fixture | Summary `links=6 requirements=2 cases=6 stale_design=1 stale_req=1 no_evidence=1 failed=1 blocked=1 fresh=1 fresh_pct=16.7 high_risk=3 oldest_days=0`, verdict `at_risk`; rows sorted by freshness then age | exact via authenticated fetch | PASS |
+| 2188-04 | Select `Stale design`, press Apply | Scope narrows to 1 high-risk row (`RLF-REQ-B1 / Stale design case`, design `1 / 2`, Failed) and banner/KPIs update | exact | PASS |
+| 2188-05 | Select `RLF Build`, `Stale requirement`, search `Stale req`, press Apply | After bug #2190 fix, 200 JSON and one row (`RLF-REQ-B2 / Stale req case`, req `1 / 2`, High); no `E.build_id` SQL error | exact; pre-fix HTTP 500 reproduced the bug; screenshot `docs/screenshots/issue-2188-reqlinkfreshness-filtered.png` | PASS |
+| 2188-06 | Press Refresh, then reload the page with the URL query | Filters, filter chips, KPIs and table remain on the combined selection | exact (report request contains `build_id=2&verdict=stale_req&q=Stale%20req`) | PASS |
+| 2188-07 | Open Details for the stale-design row, read Execution history, close via modal Close and Escape | Modal shows `1 / 2` design version, `Stale design`, and the capped execution history (`RLF Build`, `Default platform`, Failed); Escape and Close hide the modal and leave the report intact | exact; recaptured screenshot `docs/screenshots/issue-2188-reqlinkfreshness-detail.png` | PASS |
+| 2188-08 | Clear filters and click Export CSV | Browser requests `action=csv` with current filters + `locale=en`, receives HTTP 200 and a CSV download; BOM, semicolon separator and formula guard present | exact; network request `reqid=138` HTTP 200 | PASS |
+| 2188-09 | Switch locale to `Română` | Header, toolbar, KPI cards, banner, table headers, detail buttons, footer and locale switch render Romanian with no raw `rlf.*` keys | exact; screenshot `docs/screenshots/issue-2188-reqlinkfreshness-ro.png` | PASS |
+| 2188-10 | Click toolbar Close | Without `window.opener`, navigates back to `/index.php` | exact | PASS |
+| 2188-11 | BFF without session cookie | `401 {"status":"error","code":"not_authenticated","message":"Not authenticated"}` | exact | PASS |
+| 2188-12 | POST BFF without same-origin proof | `403 Forbidden: missing or mismatched same-origin proof (CSRF protection)` | exact | PASS |
+| 2188-13 | POST BFF with `X-Requested-With: XMLHttpRequest` | `405 {"code":"method_not_allowed"}` with `Allow: GET, HEAD` | exact | PASS |
+| 2188-14 | Login `rlf-no-right`, open screen and BFF for project `900116` | Localized `Access denied` / `no_right` card, Export CSV disabled, no report data; BFF returns `403 Missing rights: testplan_metrics`; denial AUDIT logged | exact; screenshot `docs/screenshots/issue-2188-reqlinkfreshness-noright.png` | PASS |
+| 2188-15 | Negative BFF matrix: missing `tplan_id`, unknown action, `verdict=bogus`, unknown plan, unknown `link_key` | 400 `invalid_request` / `invalid_request` / `invalid_parameter`, 404 `tplan_not_found`, 404 `link_not_found` | exact | PASS |
+| 2188-16 | BFF project mismatch and invalid build/platform filters | `404 project_mismatch`; `400 invalid_parameter` for `build_id=999&platform_id=999` | exact | PASS |
+| 2188-17 | Temporarily set fixture project `900101` options to `requirementsEnabled=0` and call report/CSV, then restore | Report returns `requirements_enabled=false`, zeroed summary and empty rows; CSV returns header-only UTF-8 payload | exact | PASS |
+| 2188-18 | Guards/gates: `php -l api/reqlinkfreshness/index.php`, i18n coverage, suite gate | PHP lint clean; `bash ai/verify_i18n_coverage.sh` PASS 9/9; `TLU_REQUIRE_SUITE="Issue #2188" bash ai/verify_test_suites.sh` PASS | exact | PASS |
+| 2188-19 | Browser console after normal EN and RO runs | EN final page has no messages; the deliberate no-right probe has only the expected 403 resource error | exact | PASS |
+| 2188-20 | Event Viewer / `events` table after the fix | Rows after the #2190 fix (`id > 23`) are AUDIT only (RLF_DENIED + LOGIN); the four earlier DB Error rows were caused by the now-fixed alias bug | exact | PASS |
+| 2188-21 | Regression for bug #2190: filter by `build_id=2` alone and by `build_id=2&platform_id=0&verdict=stale_req&q=Stale req` | Both requests return HTTP 200 with the expected rowset; no `Unknown column 'E.build_id'` in `events` after the fix | exact | PASS |
+
+**Result:** PASS (21/21). The read-only plan report covers all six freshness verdicts with scoped KPIs, filters, evidence modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and a role-3 denial card. Bug #2190 (undefined alias `E` in the derived-table WHERE) was found while exercising the build filter, filed with the `bug` label and fixed before the final pass.
