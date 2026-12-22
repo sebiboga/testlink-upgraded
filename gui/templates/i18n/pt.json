@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "Todas as plataformas",
   "ach.defaultPlatform": "Sem plataforma",
   "ach.days": "dias",
+  "ach.truncatedAssignments": "Apenas as primeiras 5000 unidades atribuídas foram analisadas; reduza o plano ou as atribuições.",
   "ach.truncated": "Execution evidence was truncated; results reflect the most recent 30000 executions.",
   "ach.detailsAria": "Show tester timeline for {testcase} ({externalId})",
   "ach.detailTitle": "Evidências de rotatividade",

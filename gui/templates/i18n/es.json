@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "Todas las plataformas",
   "ach.defaultPlatform": "Sin plataforma",
   "ach.days": "días",
+  "ach.truncatedAssignments": "Solo se analizaron las primeras 5000 unidades asignadas; reduzca el plan o las asignaciones.",
   "ach.truncated": "El historial se truncó; los resultados reflejan las últimas 30000 ejecuciones.",
   "ach.detailsAria": "Mostrar cronología de probadores de {testcase} ({externalId})",
   "ach.detailTitle": "Evidencia de rotación de asignaciones",

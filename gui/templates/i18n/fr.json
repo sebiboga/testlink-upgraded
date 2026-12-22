@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "Toutes les plateformes",
   "ach.defaultPlatform": "Sans plateforme",
   "ach.days": "jours",
+  "ach.truncatedAssignments": "Seules les 5000 premières unités attribuées ont été analysées ; réduisez le plan ou les assignations.",
   "ach.truncated": "L'historique a été tronqué ; les résultats reflètent les 30000 dernières exécutions.",
   "ach.detailsAria": "Afficher la chronologie des testeurs pour {testcase} ({externalId})",
   "ach.detailTitle": "Preuves de rotation des assignations",

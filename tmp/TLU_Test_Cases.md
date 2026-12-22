@@ -51924,3 +51924,37 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2188-21 | Regression for bug #2190: filter by `build_id=2` alone and by `build_id=2&platform_id=0&verdict=stale_req&q=Stale req` | Both requests return HTTP 200 with the expected rowset; no `Unknown column 'E.build_id'` in `events` after the fix | exact | PASS |
 
 **Result:** PASS (21/21). The read-only plan report covers all six freshness verdicts with scoped KPIs, filters, evidence modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and a role-3 denial card. Bug #2190 (undefined alias `E` in the derived-table WHERE) was found while exercising the build filter, filed with the `bug` label and fixed before the final pass.
+
+## Issue #2191 — Test Plan Assignment Churn (assignmentChurn)
+
+**Suite:** Reports > Test Plan Assignment Churn, screen `gui/templates/results/assignmentChurn.html`, BFF `api/assignmentchurn/index.php`, wired through `cfg/reports.cfg.php`, `api/aside/index.php`, `api/resultsnav/index.php` and `$actions->assignmentChurn`.
+
+**Preconditions**
+- App `http://localhost:8082`, admin `admin/admin`; fixture recreated with `php tmp/fixtures_2191.php` (project `ACH2191`, plan `ACH Churn Plan`, platforms `ACH Win11`/`ACH Linux`, builds `ACH Build 1`/`ACH Build 2`, cases tcv `6,9,12,15,18`, users `achalice/achbob/achadmin/achnorights`, password `Test1234!`).
+- BFF is read-only and requires session auth + same-origin proof (`X-Requested-With: XMLHttpRequest` + `Referer: http://localhost:8082/`).
+- 10 i18n bundles carry `ach.*`; `bash ai/verify_i18n_coverage.sh` PASS 9/9 with 16790 keys.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2191-01 | Open the ASIDE Reports menu as admin and click `Assignment Churn` | Screen opens with context `ACH2191 / ACH Churn Plan`, 16 KPI cards, `High ownership churn` verdict, 5-row 17-column DataTable and no raw i18n keys | exact; screenshot `docs/screenshots/issue-2191-assignmentchurn-en.png` | PASS |
+| 2191-02 | `GET ?action=init&tproject_id=1&tplan_id=2` | 200 JSON with owning project/plan names, builds, platforms, band list and `testplan_metrics=true` | exact via authenticated fetch | PASS |
+| 2191-03 | `GET ?action=report&tproject_id=1&tplan_id=2` | 5 unit rows: high=5 exec/4 switches/2 testers, moderate=3/2/2, low=2/1/2, single=2/0/1, untouched=0/0/0; `high` verdict | exact; tester names `Alice Al`, `Bob Bo`, `Adam Admin` after fix #2192 | PASS |
+| 2191-04 | Filter band `High` and press Apply | One row `High churn case`, Executions `5`, switches `4`, testers `2`; KPIs/banner update | exact | PASS |
+| 2191-05 | Filter platform `ACH Linux` and search `Bob`, press Apply | Two rows (`Moderate churn case`, `Single tester case`), units `2`; search is case-insensitive over case/tester names | exact | PASS |
+| 2191-06 | Filter build `ACH Build 1` with the other filters cleared | Exec counts `2/2/2/1/0`, executions `7`, bands `Low/Low/Low/Single tester/Untouched` | exact | PASS |
+| 2191-07 | Open Details on a churned row | Accessible modal shows chronological execution timeline with `Date`, `Activity`, `Tester`, `Build`, `Platform`, `Result` and localized `Switched` marker | exact; screenshot `docs/screenshots/issue-2191-assignmentchurn-detail.png`; raw `ach.colSwitched` found and fixed as #2193 | PASS |
+| 2191-08 | Click Refresh and Close on the report toolbar | Refresh reloads data keeping `units=5`; Close navigates the iframe to `/index.php` | exact | PASS |
+| 2191-09 | Switch locale EN -> RO | Header, KPIs, filters, table headers, detail header and footer render Romanian with no raw `ach.*` keys; switch back to EN works | exact; screenshot `docs/screenshots/issue-2191-assignmentchurn-ro.png` | PASS |
+| 2191-10 | Click Export CSV | Browser downloads `test-plan-assignment-churn.csv` with BOM, correct header and 5 data rows; no `[object Blob]` | exact; bug #2194 fixed and re-verified | PASS |
+| 2191-11 | Negative BFF matrix: missing/unknown action, `band=bogus`, `build_id=999`, `tproject_id=999999`, unknown `tplan_id` | `400 invalid_request`, `400 invalid_parameter`, `400 invalid_parameter`, `404 project_mismatch`, `404 tplan_not_found` | exact via authenticated fetch | PASS |
+| 2191-12 | POST the BFF; then call it without a session cookie | `405 method_not_allowed` with `Allow: GET, HEAD`; `401 not_authenticated` | exact via fetch | PASS |
+| 2191-13 | Login `achnorights` (role 3), open screen and BFF for project `1` | Localized `Access denied` / `no_right` card, no report data; BFF `403 Missing rights: testplan_metrics` | exact; screenshot `docs/screenshots/issue-2191-assignmentchurn-norights.png` | PASS |
+| 2191-14 | Guards/gates: `php -l` on BFF + wiring files, JSON validity of all bundles, i18n coverage gate, suite gate | PHP lint clean; all bundles valid; i18n 9/9; `TLU_REQUIRE_SUITE="Issue #2191" bash ai/verify_test_suites.sh` PASS | exact | PASS |
+| 2191-15 | Browser console after normal EN/RO and modal interactions | No screen-generated JS errors (only expected 400/401/403/404/405 entries from deliberate probe fetches) | exact | PASS |
+| 2191-16 | Event Viewer / `events` table after the whole run | No new Error/Warning entries; only audit/login rows observed | exact | PASS |
+
+| 2191-17 | Post-review API regression: default report, `platform_id=1`, `platform_id=2`, `unit_key=6:1` detail | Default still 5 units / 12 executions / 7 switches / `at_risk` / `assignments_truncated=false`; `platform_id=1` returns 3 Win11 units; `platform_id=2` returns 2 Linux units with no default-platform unit; detail returns the high-churn timeline | exact via authenticated fetch | PASS |
+| 2191-18 | Post-review CSV request `?action=csv&tplan_id=2&tproject_id=1` | No unused `locale` parameter; HTTP 200, attachment filename, BOM, 17-column header and 5 data rows | exact via Network panel (`reqid=289`) | PASS |
+| 2191-19 | Post-review guards: `ach.truncatedAssignments` key, localized server menu labels, PHP lint and i18n gate | Key present in all 10 bundles; coverage gate PASS 9/9 with 16790 keys; all touched PHP and locale files lint clean; no new Error/Warning events | exact | PASS |
+
+**Result:** PASS (19/19). The read-only plan report covers all five ownership-churn bands with scoped KPIs, build/platform/band/search filters, chronological detail modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and a role-3 denial card. Three browser-found defects were filed with the `bug` label and fixed: #2192 (tester names from `nodes_hierarchy`), #2193 (raw `ach.colSwitched`) and #2194 (`[object Blob]` CSV). Code review follow-ups scoped test-case metadata to the plan, tightened concrete-platform filtering, exposed assignment truncation, removed the unused CSV locale parameter and localized server menu labels. Event Viewer clean.

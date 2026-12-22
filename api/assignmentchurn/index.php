@@ -15,7 +15,7 @@
  *   ?action=csv                         guarded UTF-8 CSV of the filtered rows
  *
  * Rights: testplan_metrics on the OWNING project of the plan, checked before
- * the client tproject_id assertion (#1697 no-existence-oracle). Denials AUDIT.
+ * the client tproject_id assertion (#1697 no-existence-oracle). Rights denials are AUDITed.
  */
 require_once(__DIR__ . '/../../config.inc.php');
 require_once('common.php');
@@ -224,30 +224,40 @@ foreach ($execRows as $row) {
     ];
 }
 
+$assignLimit = 5000;
 $assignments = ach_rows($db->get_recordset(
     'SELECT TPTV.tcversion_id, TPTV.platform_id, TPTV.urgency'
     . ' FROM ' . $tables['testplan_tcversions'] . ' TPTV'
     . ' WHERE TPTV.testplan_id = ' . intval($tplan_id)
-    . ' ORDER BY TPTV.tcversion_id, TPTV.platform_id LIMIT 5000'));
+    . ' ORDER BY TPTV.tcversion_id, TPTV.platform_id LIMIT ' . $assignLimit));
+$assignTruncated = count($assignments) >= $assignLimit;
+$assignmentTcversionIds = [];
+foreach ($assignments as $a) {
+    $assignmentTcversionIds[(int)$a['tcversion_id']] = true;
+}
 
 $tcInfo = [];
-foreach (ach_rows($db->get_recordset(
-    'SELECT TV.id AS tcversion_id, TV.version, TV.tc_external_id, TV.importance,'
-    . ' NTC.id AS testcase_id, NTC.name AS tc_name, NTC.parent_id AS suite_id,'
-    . ' NP.name AS suite_name'
-    . ' FROM ' . $tables['tcversions'] . ' TV'
-    . ' JOIN ' . $tables['nodes_hierarchy'] . ' NVT ON NVT.id = TV.id'
-    . ' JOIN ' . $tables['nodes_hierarchy'] . ' NTC ON NTC.id = NVT.parent_id'
-    . ' LEFT JOIN ' . $tables['nodes_hierarchy'] . ' NP ON NP.id = NTC.parent_id')) as $row) {
-    $tcInfo[(int)$row['tcversion_id']] = [
-        'version' => (int)$row['version'],
-        'external_id' => (string)$row['tc_external_id'],
-        'importance' => (int)$row['importance'],
-        'testcase_id' => (int)$row['testcase_id'],
-        'tc_name' => ach_dec($row['tc_name']),
-        'suite_id' => (int)$row['suite_id'],
-        'suite_name' => ach_dec($row['suite_name']),
-    ];
+if (count($assignmentTcversionIds) > 0) {
+    $tcversionIds = implode(',', array_keys($assignmentTcversionIds));
+    foreach (ach_rows($db->get_recordset(
+        'SELECT TV.id AS tcversion_id, TV.version, TV.tc_external_id, TV.importance,'
+        . ' NTC.id AS testcase_id, NTC.name AS tc_name, NTC.parent_id AS suite_id,'
+        . ' NP.name AS suite_name'
+        . ' FROM ' . $tables['tcversions'] . ' TV'
+        . ' JOIN ' . $tables['nodes_hierarchy'] . ' NVT ON NVT.id = TV.id'
+        . ' JOIN ' . $tables['nodes_hierarchy'] . ' NTC ON NTC.id = NVT.parent_id'
+        . ' LEFT JOIN ' . $tables['nodes_hierarchy'] . ' NP ON NP.id = NTC.parent_id'
+        . ' WHERE TV.id IN (' . $tcversionIds . ')')) as $row) {
+        $tcInfo[(int)$row['tcversion_id']] = [
+            'version' => (int)$row['version'],
+            'external_id' => (string)$row['tc_external_id'],
+            'importance' => (int)$row['importance'],
+            'testcase_id' => (int)$row['testcase_id'],
+            'tc_name' => ach_dec($row['tc_name']),
+            'suite_id' => (int)$row['suite_id'],
+            'suite_name' => ach_dec($row['suite_name']),
+        ];
+    }
 }
 
 function ach_build_row($tcv, $plat, $history, $info, $urgency)
@@ -347,7 +357,7 @@ foreach ($assignments as $a) {
     }
 }
 $allRows = array_values(array_filter($allRows, function ($r) use ($platform_id) {
-    return $platform_id === 0 || $r['platform_id'] === $platform_id || $r['platform_id'] === 0;
+    return $platform_id === 0 || (int)$r['platform_id'] === $platform_id;
 }));
 usort($allRows, function ($a, $b) {
     $order = ['high' => 0, 'moderate' => 1, 'low' => 2, 'single' => 3, 'untouched' => 4];
@@ -418,6 +428,7 @@ $payload = array_merge($ctx, [
                  'band' => $band_filter, 'q' => $search],
     'summary' => $summary, 'switched_pct' => $switchedPct,
     'verdict' => $verdict, 'truncated' => $execTruncated,
+    'assignments_truncated' => $assignTruncated,
     'rows' => $rows,
 ]);
 

@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "All platforms",
   "ach.defaultPlatform": "No platform",
   "ach.days": "days",
+  "ach.truncatedAssignments": "Only the first 5000 assigned units were scanned; narrow the plan or ask an administrator to reduce assignments.",
   "ach.truncated": "Execution evidence was truncated; results reflect the most recent 30000 executions.",
   "ach.detailsAria": "Show tester timeline for {testcase} ({externalId})",
   "ach.detailTitle": "Assignment churn evidence",

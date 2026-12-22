@@ -344,9 +344,10 @@ function renderSummary(data) {
   $('#sCases').text(s.cases);
   $('#sSuites').text(s.suites);
   $('#sLastSwitch').text(s.last_switch_days ? (s.last_switch_days + ' ' + t('ach.days')) : '-');
-  if (data.truncated) {
-    $('#noticeBox').text(t('ach.truncated')).show();
-  }
+  var notices = [];
+  if (data.truncated) { notices.push(t('ach.truncated')); }
+  if (data.assignments_truncated) { notices.push(t('ach.truncatedAssignments')); }
+  if (notices.length) { $('#noticeBox').text(notices.join(' ')).show(); }
 }
 function renderTable(data) {
   var rows = '';
@@ -463,7 +464,6 @@ function load() {
 function downloadCsv() {
   var seq = ++csvSeq;
   var params = paramsFor('csv');
-  params.locale = TLi18n.getLocale ? TLi18n.getLocale() : 'en';
   $.ajax({
     url: API, data: params, dataType: 'text', cache: false,
     headers: { 'X-Requested-With': 'XMLHttpRequest' }

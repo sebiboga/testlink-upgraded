@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "Alle Plattformen",
   "ach.defaultPlatform": "Keine Plattform",
   "ach.days": "Tage",
+  "ach.truncatedAssignments": "Es wurden nur die ersten 5000 zugewiesenen Einheiten geprüft; plan einschränken oder Zuweisungen reduzieren.",
   "ach.truncated": "Die Ausführungsdaten wurden gekürzt; die Ergebnisse zeigen die letzten 30000 Ausführungen.",
   "ach.detailsAria": "Tester-Zeitachse für {testcase} ({externalId}) anzeigen",
   "ach.detailTitle": "Nachweise zum Zuweisungswechsel",

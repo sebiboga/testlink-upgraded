@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "Все платформы",
   "ach.defaultPlatform": "Без платформы",
   "ach.days": "дн.",
+  "ach.truncatedAssignments": "Были проверены только первые 5000 назначенных единиц; сузьте план или уменьшите число назначений.",
   "ach.truncated": "Execution evidence was truncated; results reflect the most recent 30000 executions.",
   "ach.detailsAria": "Show tester timeline for {testcase} ({externalId})",
   "ach.detailTitle": "Свидетельства смены исполнителей",

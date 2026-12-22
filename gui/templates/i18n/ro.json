@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "Toate platformele",
   "ach.defaultPlatform": "Fără platformă",
   "ach.days": "zile",
+  "ach.truncatedAssignments": "Au fost scanate doar primele 5000 de unități atribuite; restrânge planul sau solicită administratorului să reducă atribuirile.",
   "ach.truncated": "Dovezile execuțiilor au fost limitate; rezultatele reflectă ultimele 30000 de execuții.",
   "ach.detailsAria": "Arată cronologia testerilor pentru {testcase} ({externalId})",
   "ach.detailTitle": "Dovezi privind fluctuația atribuirii",

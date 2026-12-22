@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "すべてのプラットフォーム",
   "ach.defaultPlatform": "プラットフォームなし",
   "ach.days": "日",
+  "ach.truncatedAssignments": "割当て済みユニットのうち最初の5000件のみを検査しました。計画または割当てを絞ってください。",
   "ach.truncated": "Execution evidence was truncated; results reflect the most recent 30000 executions.",
   "ach.detailsAria": "Show tester timeline for {testcase} ({externalId})",
   "ach.detailTitle": "担当者変動の根拠",

@@ -16778,6 +16778,7 @@
   "ach.allPlatforms": "所有平台",
   "ach.defaultPlatform": "无平台",
   "ach.days": "天",
+  "ach.truncatedAssignments": "仅扫描了前 5000 个已分配单元；请缩小计划范围或减少分配。",
   "ach.truncated": "Execution evidence was truncated; results reflect the most recent 30000 executions.",
   "ach.detailsAria": "Show tester timeline for {testcase} ({externalId})",
   "ach.detailTitle": "任务分配变动依据",
