@@ -205,8 +205,9 @@ $execRows = ach_rows($db->get_recordset(
     . ' JOIN ' . $tables['builds'] . ' B ON B.id = E.build_id'
     . ' LEFT JOIN ' . $tables['users'] . ' U ON U.id = E.tester_id'
     . ' WHERE E.testplan_id = ' . intval($tplan_id) . $buildWhereSql . $platformWhereSql
-    . ' ORDER BY E.execution_ts ASC, E.id ASC LIMIT ' . $execLimit));
-$execTruncated = count($execRows) >= $execLimit;
+    . ' ORDER BY E.execution_ts DESC, E.id DESC LIMIT ' . $execLimit));
+$execRows = array_reverse($execRows);
+$execTruncated = count($execRows) > $execLimit;
 
 $execByKey = [];
 foreach ($execRows as $row) {
@@ -230,7 +231,7 @@ $assignments = ach_rows($db->get_recordset(
     . ' FROM ' . $tables['testplan_tcversions'] . ' TPTV'
     . ' WHERE TPTV.testplan_id = ' . intval($tplan_id)
     . ' ORDER BY TPTV.tcversion_id, TPTV.platform_id LIMIT ' . $assignLimit));
-$assignTruncated = count($assignments) >= $assignLimit;
+$assignTruncated = count($assignments) > $assignLimit;
 $assignmentTcversionIds = [];
 foreach ($assignments as $a) {
     $assignmentTcversionIds[(int)$a['tcversion_id']] = true;
