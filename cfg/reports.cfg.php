@@ -1142,6 +1142,15 @@ $tlCfg->reports_list['duration_distribution'] = array(
 	'format' => 'format_html'
 );
 
+// Refs #2191: Test Plan Assignment Churn (net-new). Tester ownership changes
+// across the assigned (tcversion, platform) units of one test plan.
+$tlCfg->reports_list['assignment_churn'] = array(
+	'title' => 'link_report_assignment_churn',
+	'url' => 'gui/templates/results/assignmentChurn.html',
+	'enabled' => 'all', 'directLink' => '',
+	'format' => 'format_html'
+);
+
 // Add custom configuration
 clearstatcache();
 $f2inc = TL_ABS_PATH . 'cfg/custom_reports.cfg.php';

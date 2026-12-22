@@ -473,6 +473,10 @@ if ($tplan_id > 0) {
                 // bucketed by recorded minutes.
                 $hrefR = '/gui/templates/results/durationDistribution.html' .
                          "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
+            } else if ($rptItem['title'] == 'link_report_assignment_churn') {
+                // Refs #2191: tester ownership changes across assigned units.
+                $hrefR = '/gui/templates/results/assignmentChurn.html' .
+                         "?tproject_id={$tproject_id}&tplan_id={$tplan_id}";
             } else if ($rptItem['title'] == 'link_report_exec_notes_coverage') {
                 // Refs #2014: Test Plan Execution Notes Coverage (plain-text
                 // execution-note evidence for the plan's assigned versions).

@@ -259,6 +259,8 @@ $bff = function ($action) use ($db, $user) {
             'result_transitions' => 'gui/templates/results/resultTransitions.html',
             // Refs #2160: Test Plan Execution Duration Distribution.
             'duration_distribution' => 'gui/templates/results/durationDistribution.html',
+            // Refs #2191: Test Plan Assignment Churn.
+            'assignment_churn' => 'gui/templates/results/assignmentChurn.html',
         );
 
         $reportList = config_get('reports_list');

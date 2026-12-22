@@ -2909,6 +2909,11 @@ function getActions(&$gui,$baseURL) {
   $actions->durationDistribution =
     "/gui/templates/results/durationDistribution.html?{$ctx}";
 
+  // Refs #2191: Test Plan Assignment Churn (net-new report).
+  // Tester ownership changes across the assigned units of one test plan.
+  $actions->assignmentChurn =
+    "/gui/templates/results/assignmentChurn.html?{$ctx}";
+
   $actions->keywordUsage =
     "/gui/templates/results/keywordUsage.html?{$ctx}";
 

@@ -4374,3 +4374,4 @@ $TLS_link_report_version_drift = "Design Version Drift"; // Plan report: pinned 
 $TLS_link_report_defect_linkage_gap = "Defect Linkage Gap"; // Plan report: failed/blocked runs without linked defects (Refs #2179)
 $TLS_link_report_build_freshness = "Build Freshness"; // Plan report: build age vs last execution evidence (Refs #2182)
 $TLS_link_report_req_link_freshness = "Requirement Link Freshness";
+$TLS_link_report_assignment_churn = "Assignment Churn"; // Tester ownership changes across assigned units (Refs #2191)
