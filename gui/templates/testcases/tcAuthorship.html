@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Case Authorship Concentration of TestLink 2.0.1 (Refs #2195)">
+<title>Test Case Authorship Concentration</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select, .toolbar input { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 220px; }
+.toolbar input::placeholder { color: #9aa0aa; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 116px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 13px; padding: 10px 14px; }
+table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: middle; }
+.badge-band { display: inline-block; min-width: 22px; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; text-align: center; }
+.badge-band.dominant { background: #c0392b; }
+.badge-band.major { background: #e08a2c; }
+.badge-band.minor { background: #2f9e44; }
+.badge-band.unknown { background: #7a828e; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #eef7f7; color: #17756e; }
+.chip.warn { background: #fff6e5; color: #8a6216; }
+.btn-detail { background: #4ECDC4; color: #0d3f3c; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.btn-detail:hover { background: #3dbdb5; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+.modalbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9998; align-items: center; justify-content: center; }
+.modalbox.show { display: flex; }
+.modalwin { background: #fff; border-radius: 8px; width: 960px; max-width: 94vw; max-height: 88vh; overflow: hidden; display: flex; flex-direction: column; }
+.modalhead { background: #22242a; color: #fff; padding: 12px 18px; font-size: 15px; font-weight: 700; }
+.modalbody { padding: 18px; font-size: 13px; overflow: auto; }
+.modalfoot { padding: 12px 18px; border-top: 1px solid #eee; text-align: right; background: #fafafa; }
+.modalfoot button { border-radius: 4px; padding: 6px 16px; font-size: 13px; cursor: pointer; border: 1px solid #ccc; background: #fff; }
+.detail-grid { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 14px; }
+.detail-grid .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.detail-grid .v { font-size: 13px; color: #22242a; font-weight: 600; }
+.detail-h { font-size: 13px; font-weight: 700; color: #22242a; margin: 16px 0 6px 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { background: #f2f4f7; color: #445; text-align: left; padding: 7px 9px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.data-table td { border-bottom: 1px solid #eee; padding: 7px 9px; vertical-align: top; }
+.detail-empty { color: #5c6470; padding: 10px 0; font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-user-pen" style="margin-right:8px;"></i>
+  <span data-i18n="tca.title">Test Case Authorship Concentration</span>
+  <span class="sub" data-i18n="tca.subtitle">who authored the specification, and how concentrated is that knowledge?</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="tca.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="tca.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selSuite" data-i18n="tca.suite">Suite</label>
+  <select id="selSuite"></select>
+  <label for="selAuthor" data-i18n="tca.author">Author</label>
+  <select id="selAuthor"></select>
+  <label for="inpQ" data-i18n="tca.search">Search</label>
+  <input id="inpQ" type="search" data-i18n-placeholder="tca.searchPlaceholder" placeholder="Author name or id">
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="tca.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="tca.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="tca.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="tca.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tca.ctxScope">Scope</span><span class="v" id="ctxScope">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tca.ctxAuthor">Author filter</span><span class="v" id="ctxAuthor">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tca.ctxSearch">Search</span><span class="v" id="ctxSearch">&mdash;</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-gauge-high"></i><span data-i18n="tca.summaryTitle">Authorship overview</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="tca.kpiCases">Test cases</div><div class="v" id="sCases">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tca.kpiAuthors">Distinct authors</div><div class="v" id="sAuthors">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="tca.kpiTopShare">Top author share</div><div class="v" id="sTopShare">0%</div></div>
+      <div class="card warn"><div class="k" data-i18n="tca.kpiBusFactor">Bus factor (50%)</div><div class="v" id="sBusFactor">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tca.kpiTopAuthor">Top author</div><div class="v" id="sTopAuthor" style="font-size:14px;">&mdash;</div></div>
+      <div class="card warn"><div class="k" data-i18n="tca.kpiUnattributed">Unattributed</div><div class="v" id="sUnattributed">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="tca.kpiHigh">High priority</div><div class="v" id="sHigh">0</div></div>
+      <div class="card good"><div class="k" data-i18n="tca.kpiAutomated">Automated</div><div class="v" id="sAutomated">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tca.kpiWithSteps">Cases with steps</div><div class="v" id="sWithSteps">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="tca.kpiHandovers">Handovers</div><div class="v" id="sHandovers">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="tca.kpiShared">Shared authorship</div><div class="v" id="sShared">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tca.kpiVersions">Design versions</div><div class="v" id="sVersions">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tca.kpiAvgVersions">Avg. versions / case</div><div class="v" id="sAvgVersions">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tca.kpiLastActivity">Last activity</div><div class="v" id="sLastActivity" style="font-size:13px;">&mdash;</div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="tca.tableCaption">Authorship distribution of every test case in the selected scope</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="tca.colAuthor">Author</th>
+          <th scope="col" data-i18n="tca.colCases">Cases</th>
+          <th scope="col" data-i18n="tca.colShare">Share</th>
+          <th scope="col" data-i18n="tca.colBand">Band</th>
+          <th scope="col" data-i18n="tca.colHigh">High</th>
+          <th scope="col" data-i18n="tca.colAutomated">Automated</th>
+          <th scope="col" data-i18n="tca.colWithSteps">With steps</th>
+          <th scope="col" data-i18n="tca.colHandovers">Handovers</th>
+          <th scope="col" data-i18n="tca.colShared">Shared</th>
+          <th scope="col" data-i18n="tca.colAvgVersions">Avg. versions</th>
+          <th scope="col" data-i18n="tca.colLastActivity">Last activity</th>
+          <th scope="col" data-i18n="tca.colActions">Details</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+</main>
+
+<div class="footer"><span data-i18n="footers.tcAuthorship"></span><span id="localeSwitcher"></span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modalbox" id="detailModal">
+  <div class="modalwin" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" tabindex="-1">
+    <div class="modalhead"><i class="fa fa-list-check"></i> <span id="detailModalTitle" data-i18n="tca.detailsTitle">Authored test cases</span></div>
+    <div class="modalbody" id="detailModalBody"></div>
+    <div class="modalfoot"><button id="detailModalClose"><span data-i18n="tca.closeModal">Close</span></button></div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/tcauthorship/index.php';
+var currentData = null;
+var dt = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function q(name) { return new URLSearchParams(window.location.search).get(name); }
+function stateFor(code, httpStatus, rawMessage) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'tca.deniedTitle', body: 'tca.deniedBody' },
+    session_expired: { cls: 'deny', title: 'tca.deniedTitle', body: 'tca.expiredBody' },
+    no_right: { cls: 'deny', title: 'tca.deniedTitle', body: 'tca.noRightBody' },
+    tproject_not_found: { cls: 'warn', title: 'tca.notFoundTitle', body: 'tca.notFoundBody' },
+    author_not_found: { cls: 'warn', title: 'tca.notFoundTitle', body: 'tca.notFoundBody' },
+    invalid_request: { cls: 'warn', title: 'tca.badRequestTitle', body: 'tca.badRequestBody' },
+    method_not_allowed: { cls: 'warn', title: 'tca.badRequestTitle', body: 'tca.badRequestBody' }
+  };
+  var m = map[code] || { cls: 'warn', title: 'tca.serverErrorTitle', body: 'tca.serverErrorBody' };
+  var detail = (!map[code] && rawMessage) ? '<div class="code">' + esc(rawMessage) + '</div>' : '';
+  return '<div class="state ' + m.cls + '"><h4>' + esc(TLi18n.t(m.title)) + '</h4><div>'
+    + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div>' + detail
+    + '<div class="code">' + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+function showLoading() {
+  showState('<div class="state"><div class="spinner"></div>' + esc(TLi18n.t('tca.loading')) + '</div>');
+}
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+function renderBanner(s) {
+  var html = '';
+  if (s.verdict === 'no_data') {
+    html = '<div class="banner info"><i class="fa fa-info-circle"></i><span>' + esc(TLi18n.t('tca.bannerNoData')) + '</span></div>';
+  } else if (s.verdict === 'concentrated') {
+    html = '<div class="banner bad"><i class="fa fa-triangle-exclamation"></i><span>'
+      + esc(TLi18n.t('tca.bannerConcentrated', { author: s.top_author, share: s.top_share, bus: s.bus_factor })) + '</span></div>';
+  } else if (s.verdict === 'watch') {
+    html = '<div class="banner warn"><i class="fa fa-scale-unbalanced"></i><span>'
+      + esc(TLi18n.t('tca.bannerWatch', { author: s.top_author, share: s.top_share })) + '</span></div>';
+  } else {
+    html = '<div class="banner good"><i class="fa fa-people-group"></i><span>'
+      + esc(TLi18n.t('tca.bannerBalanced', { authors: s.distinct_authors, share: s.top_share })) + '</span></div>';
+  }
+  $('#bannerBox').html(html);
+}
+function scopeLabel(suiteId) {
+  if (!suiteId || String(suiteId) === '0') { return TLi18n.t('tca.allSuites'); }
+  var found = '-';
+  $.each(currentData && currentData.filters ? currentData.filters.suites : [], function (i, s) {
+    if (String(s.id) === String(suiteId)) { found = s.path; }
+  });
+  return found;
+}
+function authorLabel(key) {
+  if (!key || key === 'all') { return TLi18n.t('tca.allAuthors'); }
+  if (key === 'unknown') { return TLi18n.t('tca.unknownAuthor'); }
+  var found = null;
+  $.each(currentData && currentData.filters ? currentData.filters.authors : [], function (i, a) {
+    if (String(a.key) === String(key)) { found = a.name || a.key; }
+  });
+  return found || key;
+}
+function renderSummary(data) {
+  var s = data.summary;
+  var f = data.filter || {};
+  $('#ctxProject').text(data.context.tproject_name || '-');
+  $('#ctxScope').text(scopeLabel(f.suite_id));
+  $('#ctxAuthor').text(authorLabel(f.author_id));
+  $('#ctxSearch').text(f.q || TLi18n.t('tca.noSearch'));
+  $('#sCases').text(s.total_cases);
+  $('#sAuthors').text(s.distinct_authors);
+  $('#sTopShare').text(String(s.top_share || 0) + '%');
+  $('#sBusFactor').text(s.bus_factor || 0);
+  $('#sTopAuthor').text(s.top_author || '-');
+  $('#sUnattributed').text(s.unattributed || 0);
+  $('#sHigh').text(s.high || 0);
+  $('#sAutomated').text(s.automated || 0);
+  $('#sWithSteps').text(s.with_steps || 0);
+  $('#sHandovers').text(s.handovers || 0);
+  $('#sShared').text(s.shared_authorship || 0);
+  $('#sVersions').text(s.total_versions || 0);
+  $('#sAvgVersions').text(String(s.avg_versions || 0));
+  $('#sLastActivity').text(s.last_activity || '-');
+}
+function bandKey(v) {
+  if (v === 'dominant') { return 'tca.bandDominant'; }
+  if (v === 'major') { return 'tca.bandMajor'; }
+  if (v === 'minor') { return 'tca.bandMinor'; }
+  return 'tca.bandUnknown';
+}
+function renderTable(data) {
+  var rows = '';
+  $.each(data.rows, function (i, r) {
+    var name = r.author_name !== '' ? r.author_name : TLi18n.t('tca.unknownAuthor');
+    var flags = '';
+    if (r.handovers > 0) {
+      flags += ' <span class="chip warn" title="' + esc(TLi18n.t('tca.handoversHint')) + '">'
+        + esc(TLi18n.t('tca.handoversShort')) + '</span>';
+    }
+    if (r.shared > 0) {
+      flags += ' <span class="chip" title="' + esc(TLi18n.t('tca.sharedHint')) + '">'
+        + esc(TLi18n.t('tca.sharedShort')) + '</span>';
+    }
+    rows += '<tr>'
+      + '<td><strong>' + esc(name) + '</strong>' + flags + '</td>'
+      + '<td>' + (parseInt(r.cases, 10) || 0) + '</td>'
+      + '<td>' + String(r.share || 0) + '%</td>'
+      + '<td><span class="badge-band ' + esc(r.band) + '">' + esc(TLi18n.t(bandKey(r.band))) + '</span></td>'
+      + '<td>' + (parseInt(r.high, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.automated, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.with_steps, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.handovers, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.shared, 10) || 0) + '</td>'
+      + '<td>' + String(r.avg_versions || 0) + '</td>'
+      + '<td>' + esc(r.last_activity || '-') + '</td>'
+      + '<td><button type="button" class="btn-detail" data-author="' + esc(r.author_key) + '" '
+      + 'data-name="' + esc(name) + '"><i class="fa fa-eye"></i> '
+      + esc(TLi18n.t('tca.detailsBtn')) + '</button></td>'
+      + '</tr>';
+  });
+  if (dt) { dt.destroy(); dt = null; }
+  if (rows === '') {
+    var emptyMsg = (parseInt(data.summary.total_cases, 10) || 0) === 0
+      ? TLi18n.t('tca.bannerNoData') : TLi18n.t('tca.noRows');
+    $('#tbl tbody').html('<tr><td colspan="12" style="color:#5c6470;text-align:center;">'
+      + esc(emptyMsg) + '</td></tr>');
+    return;
+  }
+  $('#tbl tbody').html(rows);
+  dt = $('#tbl').DataTable({
+    paging: true, pageLength: 25, searching: true, info: true,
+    order: [[1, 'desc']], columnDefs: [{ targets: [11], orderable: false }]
+  });
+  setTimeout(function () {
+    var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'tcAuthorshipTableSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'tcAuthorshipTableSearch'); }
+    }
+  }, 0);
+}
+function fillFilters(filters, filter) {
+  var suite = '<option value="0">' + esc(TLi18n.t('tca.allSuites')) + '</option>';
+  $.each(filters.suites || [], function (i, s) {
+    suite += '<option value="' + s.id + '">' + esc(s.path) + '</option>';
+  });
+  $('#selSuite').html(suite).val(String(filter && filter.suite_id ? filter.suite_id : 0));
+  var au = '<option value="">' + esc(TLi18n.t('tca.allAuthors')) + '</option>';
+  $.each(filters.authors || [], function (i, a) {
+    au += '<option value="' + esc(a.key) + '">' + esc((a.name || a.key) + ' (' + a.cases + ')') + '</option>';
+  });
+  $('#selAuthor').html(au).val(filter && filter.author_id ? String(filter.author_id) : '');
+  $('#inpQ').val(filter && filter.q ? filter.q : '');
+}
+function buildParams(action) {
+  var params = new URLSearchParams({ action: action, tproject_id: q('tproject_id') });
+  var suite = $('#selSuite').val();
+  if (suite && suite !== '0') { params.set('suite_id', suite); }
+  var author = $('#selAuthor').val();
+  if (author) { params.set('author_id', author); }
+  var term = $.trim($('#inpQ').val() || '');
+  if (term) { params.set('q', term); }
+  return params;
+}
+function load() {
+  var tprojectId = q('tproject_id');
+  if (!tprojectId || !/^[0-9]+$/.test(String(tprojectId))) {
+    showState('<div class="state warn"><h4>' + esc(TLi18n.t('tca.badRequestTitle')) + '</h4><div>'
+      + esc(TLi18n.t('tca.missingContext')) + '</div><div class="code">tproject_id</div></div>');
+    return;
+  }
+  showLoading();
+  var params = buildParams('report');
+  $.ajax({
+    url: API, method: 'GET', data: params.toString(), dataType: 'json',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).done(function (data) {
+    if (!data || data.status !== 'ok') {
+      showState(stateFor(data && data.code, 200, data && data.message));
+      return;
+    }
+    currentData = data;
+    $('#btnCsv').prop('disabled', !(data.rows && data.rows.length));
+    fillFilters(data.filters, data.filter);
+    renderSummary(data);
+    renderBanner(data.summary);
+    $('#stateBox').html('');
+    $('#report').show();
+    renderTable(data);
+  }).fail(function (xhr) {
+    var body = null;
+    try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+    if (xhr.status === 401) {
+      var code = (body && body.code) || 'not_authenticated';
+      if (code === 'session_expired' || code === 'not_authenticated') {
+        window.location.href = '/login.php?note=expired&destination='
+          + encodeURIComponent(window.location.pathname + window.location.search);
+        return;
+      }
+    }
+    showState(stateFor(body && body.code, xhr.status, (body && body.message) || null));
+  });
+}
+
+var detailTrigger = null;
+function setBackgroundInert(inert) {
+  $('.header, .toolbar, #report, .footer').each(function () {
+    if (inert) {
+      this.setAttribute('inert', 'inert');
+      this.setAttribute('aria-hidden', 'true');
+    } else {
+      this.removeAttribute('inert');
+      this.removeAttribute('aria-hidden');
+    }
+  });
+}
+function closeDetailModal() {
+  $('#detailModal').removeClass('show');
+  setBackgroundInert(false);
+  if (detailTrigger && detailTrigger.length) { detailTrigger.trigger('focus'); }
+  detailTrigger = null;
+}
+function openDetailModal(authorKey, name, trigger) {
+  detailTrigger = trigger ? $(trigger) : null;
+  $('#detailModal').addClass('show');
+  setBackgroundInert(true);
+  $('.modalwin').trigger('focus');
+  $('#detailModalTitle').text(TLi18n.t('tca.detailsTitle') + ' - ' + name);
+  $('#detailModalBody').html('<div class="detail-empty"><span class="spinner"></span>'
+    + esc(TLi18n.t('tca.loading')) + '</div>');
+  var params = new URLSearchParams({ action: 'detail', tproject_id: q('tproject_id'), author_id: authorKey });
+  var suite = $('#selSuite').val();
+  if (suite && suite !== '0') { params.set('suite_id', suite); }
+  $.ajax({
+    url: API, method: 'GET', data: params.toString(), dataType: 'json',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).done(function (data) {
+    if (!data || data.status !== 'ok' || !data.author) {
+      $('#detailModalBody').html('<div class="detail-empty">' + esc(TLi18n.t('tca.detailsError')) + '</div>');
+      return;
+    }
+    var a = data.author;
+    var html = '<div class="detail-grid">'
+      + '<div><span class="k" data-i18n="tca.colAuthor">Author</span><span class="v">' + esc(a.author_name || TLi18n.t('tca.unknownAuthor')) + '</span></div>'
+      + '<div><span class="k" data-i18n="tca.colCases">Cases</span><span class="v">' + (parseInt(a.cases, 10) || 0) + '</span></div>'
+      + '<div><span class="k" data-i18n="tca.ctxScope">Scope</span><span class="v">' + esc(scopeLabel($('#selSuite').val())) + '</span></div>'
+      + '</div>';
+    html += '<div class="detail-h" data-i18n="tca.detailsCasesTitle">Authored test cases</div>';
+    if (!data.cases || !data.cases.length) {
+      html += '<div class="detail-empty" data-i18n="tca.noRows">No rows</div>';
+    } else {
+      html += '<table class="data-table"><thead><tr>'
+        + '<th data-i18n="tca.colExternalId">ID</th>'
+        + '<th data-i18n="tca.colCaseName">Test case</th>'
+        + '<th data-i18n="tca.colSuiteName">Suite</th>'
+        + '<th data-i18n="tca.colVersion">Version</th>'
+        + '<th data-i18n="tca.colPriority">Priority</th>'
+        + '<th data-i18n="tca.colUpdater">Last updater</th>'
+        + '<th data-i18n="tca.colSteps">Steps</th>'
+        + '<th data-i18n="tca.colModified">Modified</th></tr></thead><tbody>';
+      $.each(data.cases, function (i, c) {
+        html += '<tr>'
+          + '<td>' + esc(c.external_full || c.external_id || '-') + '</td>'
+          + '<td><strong>' + esc(c.tcase_name) + '</strong></td>'
+          + '<td>' + esc(c.suite_path || '-') + '</td>'
+          + '<td>' + (parseInt(c.version, 10) || 0) + '</td>'
+          + '<td>' + esc(TLi18n.t('tca.prio' + c.priority_band.charAt(0).toUpperCase() + c.priority_band.slice(1))) + '</td>'
+          + '<td>' + esc(c.updater_name || TLi18n.t('tca.unknownAuthor')) + (c.handover ? ' *' : '') + '</td>'
+          + '<td>' + (parseInt(c.steps, 10) || 0) + '</td>'
+          + '<td>' + esc(c.modification_ts || '-') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+      html += '<div class="detail-empty" data-i18n="tca.handoverLegend">* last updated by a different user</div>';
+    }
+    $('#detailModalBody').html(html);
+    TLi18n.apply($('#detailModalBody'));
+  }).fail(function (xhr) {
+    var body = null;
+    try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+    $('#detailModalBody').html('<div class="detail-empty">' + esc(TLi18n.t('tca.detailsError'))
+      + ' <span class="code">' + esc((body && body.code) || ('http_' + xhr.status)) + '</span></div>');
+  });
+}
+function exportCsv() {
+  if (!currentData || !currentData.rows || !currentData.rows.length) {
+    toast(TLi18n.t('tca.nothingToExport'), 'err');
+    return;
+  }
+  $('#btnCsv').prop('disabled', true);
+  var params = buildParams('csv');
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', API + '?' + params.toString(), true);
+  xhr.responseType = 'blob';
+  xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+  xhr.onload = function () {
+    $('#btnCsv').prop('disabled', false);
+    if (xhr.status === 401) {
+      window.location.href = '/login.php?note=expired&destination='
+        + encodeURIComponent(window.location.pathname + window.location.search);
+      return;
+    }
+    if (xhr.status !== 200) {
+      toast(TLi18n.t('tca.csvFailed'), 'err');
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(xhr.response);
+    a.download = 'test-case-authorship-tproject-' + (currentData.context.tproject_id || 0) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast(TLi18n.t('tca.csvDone'));
+  };
+  xhr.onerror = function () {
+    $('#btnCsv').prop('disabled', false);
+    toast(TLi18n.t('tca.csvFailed'), 'err');
+  };
+  xhr.send();
+}
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#inpQ').on('keydown', function (e) { if (e.key === 'Enter') { load(); } });
+  $('#btnCsv').on('click', exportCsv);
+  $('#btnClose').on('click', function () {
+    if (window.opener && !window.opener.closed) { window.close(); return; }
+    window.location.href = '/index.php';
+  });
+  $('#detailModal').on('click', function (e) { if (e.target === this) { closeDetailModal(); } });
+  $(document).on('keydown', function (e) {
+    if (e.key === 'Escape' && $('#detailModal').hasClass('show')) { closeDetailModal(); }
+  });
+  $('#detailModal').on('keydown', function (e) {
+    if (e.key !== 'Tab') { return; }
+    var $f = $('.modalwin').find('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if (!$f.length) { return; }
+    var first = $f.first().get(0);
+    var last = $f.last().get(0);
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $('#detailModalClose').on('click', closeDetailModal);
+  $('#tbl tbody').on('click', '.btn-detail', function () {
+    openDetailModal($(this).attr('data-author'), $(this).attr('data-name'), this);
+  });
+  TLi18n.load(function () {
+    TLi18n.apply();
+    document.title = TLi18n.t('tca.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    load();
+  });
+});
+</script>
+</body>
+</html>
