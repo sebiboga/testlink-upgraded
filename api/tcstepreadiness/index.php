@@ -80,6 +80,11 @@ function tsrDecode($value)
     return html_entity_decode((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
+function tsrTrim($value)
+{
+    return trim((string)$value, " \t\n\r\0\x0B\xC2\xA0");
+}
+
 function tsrCsvCell($v)
 {
     $s = (string)$v;
@@ -87,11 +92,6 @@ function tsrCsvCell($v)
         $s = "'" . $s;
     }
     return '"' . str_replace('"', '""', $s) . '"';
-}
-
-function tsrBandLabel($band)
-{
-    return $band;
 }
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
@@ -208,6 +208,38 @@ usort($suiteList, function ($a, $b) {
 $suiteId = tsrPositiveInt($_GET['suite_id'] ?? null);
 if ($suiteId > 0 && !isset($suites[$suiteId])) {
     tsrFail(400, 'invalid_request', 'Unknown suite_id');
+}
+
+$bands = array('ready', 'partial', 'empty', 'no_steps');
+$bandCatalogue = array();
+foreach ($bands as $b) {
+    $bandCatalogue[] = array('key' => $b, 'label_key' => 'tsr.band.' . $b);
+}
+$bandFilter = strtolower(trim((string)($_GET['band'] ?? 'all')));
+if ($bandFilter !== 'all' && !in_array($bandFilter, $bands, true)) {
+    tsrFail(400, 'invalid_parameter', 'Unknown band');
+}
+$q = trim((string)($_GET['q'] ?? ''));
+if (strlen($q) > 200) {
+    tsrFail(400, 'invalid_parameter', 'Search text too long');
+}
+$qLower = function_exists('mb_strtolower') ? mb_strtolower($q, 'UTF-8') : strtolower($q);
+
+if ($action === 'init') {
+    tsrOut(array(
+        'status' => 'ok',
+        'code' => 200,
+        'context' => $context,
+        'filters' => array(
+            'suites' => $suiteList,
+            'bands' => $bandCatalogue,
+        ),
+        'filter' => array(
+            'suite_id' => $suiteId,
+            'band' => $bandFilter,
+            'q' => $q,
+        ),
+    ));
 }
 
 $scope = array();
@@ -335,8 +367,8 @@ $evaluate = function ($id) use ($cases, $latest, $stepsByVersion, $inactiveByVer
     $complete = 0;
     $mandatoryUploads = 0;
     foreach ($steps as $s) {
-        $hasAction = trim($s['actions']) !== '';
-        $hasExpected = trim($s['expected_results']) !== '';
+        $hasAction = tsrTrim($s['actions']) !== '';
+        $hasExpected = tsrTrim($s['expected_results']) !== '';
         if ($hasAction) { $withAction++; }
         if ($hasExpected) { $withExpected++; }
         if ($hasAction && $hasExpected) { $complete++; }
@@ -345,7 +377,7 @@ $evaluate = function ($id) use ($cases, $latest, $stepsByVersion, $inactiveByVer
     $numberingOk = tsrNumberingOk($steps);
     $expectedPct = $n > 0 ? round(100.0 * $withExpected / $n, 1) : 0.0;
     $completePct = $n > 0 ? round(100.0 * $complete / $n, 1) : 0.0;
-    $preconditions = $m ? trim($m['preconditions']) : '';
+    $preconditions = $m ? tsrTrim($m['preconditions']) : '';
 
     if ($n === 0) {
         $band = 'no_steps';
@@ -392,22 +424,6 @@ $allCases = array();
 foreach ($scope as $id => $c) {
     $allCases[] = $evaluate($id);
 }
-
-$bands = array('ready', 'partial', 'empty', 'no_steps');
-$bandCatalogue = array();
-foreach ($bands as $b) {
-    $bandCatalogue[] = array('key' => $b, 'label_key' => 'tsr.band.' . $b);
-}
-
-$bandFilter = strtolower(trim((string)($_GET['band'] ?? 'all')));
-if ($bandFilter !== 'all' && !in_array($bandFilter, $bands, true)) {
-    tsrFail(400, 'invalid_parameter', 'Unknown band');
-}
-$q = trim((string)($_GET['q'] ?? ''));
-if (strlen($q) > 200) {
-    tsrFail(400, 'invalid_parameter', 'Search text too long');
-}
-$qLower = function_exists('mb_strtolower') ? mb_strtolower($q, 'UTF-8') : strtolower($q);
 
 $countReady = 0;
 $countPartial = 0;
