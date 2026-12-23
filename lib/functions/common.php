@@ -3132,6 +3132,13 @@ function getActions(&$gui,$baseURL) {
   $actions->tcAuthorship =
     "/gui/templates/testcases/tcAuthorship.html?{$ctx}";
 
+  // Refs #2197: Test Case Step Readiness (net-new read-only project report).
+  // Profiles active steps of each test case's latest design version for action,
+  // expected-result and numbering completeness. Backed by api/tcstepreadiness,
+  // which enforces mgt_view_tc on the addressed project before resolving it.
+  $actions->tcStepReadiness =
+    "/gui/templates/testcases/tcStepReadiness.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 

@@ -2573,6 +2573,7 @@ $TLS_href_tc_reuse_audit = "Test Case Reuse Inventory"; // Test Case Reuse Inven
 $TLS_href_tc_req_coverage = "Test Case Requirement Coverage"; // Test Case Requirement Coverage (Refs #2168)
 $TLS_href_tc_design_profile = "Test Case Design Profile"; // Test Case Design Profile (Refs #2169)
 $TLS_href_tc_authorship = "Test Case Authorship Concentration"; // Test Case Authorship Concentration (Refs #2195)
+$TLS_href_tc_step_readiness = "Test Case Step Readiness"; // Test Case Step Readiness (Refs #2197)
 $TLS_link_report_tester_diversity = "테스터 다양성"; // Distinct testers per assigned test (Refs #2174)
 
 $TLS_link_report_version_drift = "Design Version Drift"; // Plan report: pinned vs latest design version (Refs #2177)

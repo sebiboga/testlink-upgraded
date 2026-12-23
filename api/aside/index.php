@@ -963,6 +963,10 @@ if ($show('tests_design')) {
         // specification and how concentrated that knowledge is (read-only report).
         $items[] = array('label' => lang_get('href_tc_authorship'),
                          'href' => (string)$u('tcAuthorship'));
+        // Refs #2197: Test Case Step Readiness - action, expected-result and
+        // numbering completeness of every test case's steps (read-only report).
+        $items[] = array('label' => lang_get('href_tc_step_readiness'),
+                         'href' => (string)$u('tcStepReadiness'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),
