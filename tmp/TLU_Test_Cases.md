@@ -51958,3 +51958,35 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2191-19 | Post-review guards: `ach.truncatedAssignments` key, localized server menu labels, PHP lint and i18n gate | Key present in all 10 bundles; coverage gate PASS 9/9 with 16790 keys; all touched PHP and locale files lint clean; no new Error/Warning events | exact | PASS |
 
 **Result:** PASS (19/19). The read-only plan report covers all five ownership-churn bands with scoped KPIs, build/platform/band/search filters, chronological detail modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and a role-3 denial card. Three browser-found defects were filed with the `bug` label and fixed: #2192 (tester names from `nodes_hierarchy`), #2193 (raw `ach.colSwitched`) and #2194 (`[object Blob]` CSV). Code review follow-ups scoped test-case metadata to the plan, tightened concrete-platform filtering, exposed assignment truncation, removed the unused CSV locale parameter and localized server menu labels. Event Viewer clean.
+
+## Issue #2195 — Test Case Authorship Concentration (tcAuthorship)
+
+**Suite:** Test Case Design > Test Case Authorship Concentration, screen `gui/templates/testcases/tcAuthorship.html`, BFF `api/tcauthorship/index.php`, wired through `api/aside/index.php` (`$TLS_href_tc_authorship` × 19 server locales) and `$actions->tcAuthorship` in `lib/functions/common.php`.
+
+**Preconditions**
+- App `http://localhost:8082`, admin `admin/admin`; fixture recreated with `php tmp/fixtures_2195.php` (project `TCA2195`, suites `TCA Core`/`TCA Edge`, 12 test cases, 13 design versions, 3 authors `tca_alice`/`tca_bob`/`tca_carol`, 2 handovers, 1 shared-authorship case, 2 high-priority, 3 automated, role-3 user `tcanorights`/`norights`).
+- BFF is read-only and requires session auth + same-origin proof (`X-Requested-With: XMLHttpRequest` + `Referer: http://localhost:8082/`).
+- 10 i18n bundles carry `tca.*` + `footers.tcAuthorship`; `bash ai/verify_i18n_coverage.sh` PASS 9/9 with 16880 keys.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2195-01 | Open ASIDE Test Case Design and click `Test Case Authorship Concentration` | Screen opens with context `TCA2195`, 14 KPI cards, `Moderate concentration` verdict, 3-row 12-column DataTable and no raw i18n keys | exact; screenshot `tmp/wiki-repo/screenshots/tcAuthorship-normal.png` | PASS |
+| 2195-02 | `GET ?action=init&tproject_id=<id>` | 200 JSON with project name/prefix, suite path list and author catalogue sorted by case count (`Alice 8, Bob 3, Carol 1`) | exact via authenticated fetch | PASS |
+| 2195-03 | `GET ?action=report&tproject_id=<id>` | 12 cases, 3 authors, top share `66.7%`, bus factor `1`, `Alice Author`, unattributed `0`, high `2`, automated `3`, with_steps `11`, handovers `2`, shared `1`, versions `13`, avg `1.1`, verdict `watch` | exact | PASS |
+| 2195-04 | Select Suite `TCA Edge`, search `Alice`, press Apply | Suite-scoped KPIs `4` cases / `3` authors / top share `50%` / `1` handover; only `Alice Author` row (`2` cases, `handover` badge); banner reports 50% | exact | PASS |
+| 2195-05 | Press Apply twice more after the first filtered Apply, inspect column header aria-labels | No duplicated `: activate to sort column ascending` suffix on `<th>` | bug #2196 reproduced pre-fix, fixed by clearing `aria-label aria-sort` before DataTables re-init and re-verified | PASS |
+| 2195-06 | Clear filters, select Author `Bob Author (3)` and press Apply | Only Bob's row (`3` cases, `2` high, `shared` + `handover` badges); author filter narrows rows but keeps 12-case universe KPIs | exact | PASS |
+| 2195-07 | Click Details on `Bob Author` | Accessible modal lists `TCA-8`, `TCA-11` and `TCA-14` (`TCA Core 1` v2, `Carol Author *`, `*` legend `* last updated by a different user`), ID/case/suite/version/priority/updater/steps/modified columns | exact; screenshot `tmp/wiki-repo/screenshots/tcAuthorship-detail.png` | PASS |
+| 2195-08 | Close modal via Close button, then click Refresh | Modal disappears with report intact; Refresh reloads the unfiltered 12-case report | exact | PASS |
+| 2195-09 | Click Export CSV | Browser requests `action=csv` and receives HTTP 200, `content-disposition: attachment; filename="tc-authorship-<id>.csv"`, `text/csv; charset=utf-8`, BOM, `;` separator, 14-column header and 3 data rows | exact; Network panel `reqid=120` | PASS |
+| 2195-10 | Switch footer locale EN -> `Română` | Title, subtitle, toolbar, banner, KPI cards, context, table headers, detail buttons, footer and locale switch render Romanian with no raw `tca.*` keys | exact; screenshot `tmp/wiki-repo/screenshots/tcAuthorship-ro.png` | PASS |
+| 2195-11 | Open screen with `tproject_id=99999` | Localized `Nu a fost găsit` / `tproject_not_found` card with `(HTTP 404)`, Export CSV disabled | exact; screenshot `tmp/wiki-repo/screenshots/tcAuthorship-notfound.png` | PASS |
+| 2195-12 | BFF without session cookie | `401 {"status":"error","code":"not_authenticated","message":"Not authenticated"}` | exact | PASS |
+| 2195-13 | BFF POST without same-origin proof | `403 Forbidden: missing or mismatched same-origin proof (CSRF protection)` | exact | PASS |
+| 2195-14 | Negative BFF matrix: unknown action, unknown `author_id`, unknown `suite_id`, unknown `tproject_id` | `400 invalid_request`, `400 invalid_request`, `400 invalid_request`, `404 tproject_not_found` | exact | PASS |
+| 2195-15 | Login `tcanorights` (role 3), open screen and BFF for `TCA2195` | Localized `Acces refuzat` / `no_right` card with `mgt_view_tc (HTTP 403)`, Export CSV disabled, no report data; BFF `403 no_right` for report and csv; AUDIT denial logged | exact; screenshot `tmp/wiki-repo/screenshots/tcAuthorship-noright.png` | PASS |
+| 2195-16 | Guards/gates: `php -l` on BFF + wiring files, `python3 -m json.tool` on all bundles, i18n coverage, suite gate | PHP lint clean; all bundles valid; i18n 9/9; `TLU_REQUIRE_SUITE="Issue #2195" bash ai/verify_test_suites.sh` PASS | exact | PASS |
+| 2195-17 | Browser console after normal EN/RO and modal interactions | No screen-generated JS errors (only expected 404/403 resource entries from deliberate probe navigations) | exact | PASS |
+| 2195-18 | Event Viewer / `events` table after the whole run | No new Error/Warning entries | exact | PASS |
+
+**Result:** PASS (18/18). The read-only project report profiles each test case's latest design version by author (top share, 50% bus factor, handovers, shared authorship, priority/automation/steps), with 14 KPI cards, suite/author/search filters, per-author detail modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and a role-3 denial card. Bug #2196 (duplicate DataTables `aria-label` on repeated Apply) was found while testing, filed with the `bug` label and fixed before the final pass.
