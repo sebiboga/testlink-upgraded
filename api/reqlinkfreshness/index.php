@@ -243,6 +243,27 @@ foreach (rlf_rows($db->get_recordset(
     $assignments[$tcv][] = (int)$row['platform_id'];
 }
 if (count($assignments) === 0) {
+    if ($action === 'detail') {
+        http_response_code(404);
+        echo json_encode(['status' => 'error', 'code' => 'link_not_found',
+                          'message' => 'Unknown requirement link']);
+        exit;
+    }
+    if ($action === 'csv') {
+        $ob = ob_get_level();
+        while ($ob > 0) { ob_end_clean(); $ob--; }
+        $out = "ï»¿";
+        $headers = ['req_doc_id', 'req_title', 'spec_doc_id', 'spec_title',
+                    'req_version', 'latest_req_version', 'tc_name', 'external_id',
+                    'suite_name', 'tc_version', 'latest_tc_version', 'verdict',
+                    'status', 'execution_ts', 'build_name', 'tester_name', 'age_days'];
+        $out .= implode(';', array_map('rlf_csv_cell', $headers)) . "
+";
+        header('Content-Type: text/csv; charset=utf-8');
+        header('Content-Disposition: attachment; filename="requirement-link-freshness.csv"');
+        echo $out;
+        exit;
+    }
     echo json_encode($empty);
     exit;
 }
@@ -272,13 +293,14 @@ $execRows = rlf_rows($db->get_recordset(
     . ' FROM ' . $tables['executions'] . ' E'
     . ' JOIN ' . $tables['builds'] . ' B ON B.id = E.build_id'
     . ' LEFT JOIN ' . $tables['nodes_hierarchy'] . ' NH ON NH.id = E.tester_id'
-    . ' JOIN (SELECT tcversion_id, platform_id, MAX(id) AS mid FROM ' . $tables['executions']
-    . ' WHERE testplan_id = ' . intval($tplan_id) . $buildWhereSql . $platformWhereSql
-    . ' GROUP BY tcversion_id, platform_id) L'
-    . ' ON L.mid = E.id WHERE E.testplan_id = ' . intval($tplan_id)));
+    . ' WHERE E.testplan_id = ' . intval($tplan_id) . $buildWhereSql . $platformWhereSql
+    . ' ORDER BY E.execution_ts DESC, E.id DESC'));
 $latestExec = [];
 foreach ($execRows as $row) {
     $key = (int)$row['tcversion_id'] . ':' . (int)$row['platform_id'];
+    if (isset($latestExec[$key])) {
+        continue; // rows are ordered newest-first
+    }
     $latestExec[$key] = [
         'id' => (int)$row['id'], 'status' => (string)$row['status'],
         'execution_ts' => (string)$row['execution_ts'],
@@ -313,6 +335,11 @@ foreach ($linkRows as $row) {
     if (!isset($assignments[$tcv])) {
         continue;
     }
+    $assignedPlatforms = $assignments[$tcv];
+    $hasDefault = in_array(0, $assignedPlatforms, true);
+    if ($platform_id > 0 && !$hasDefault && !in_array($platform_id, $assignedPlatforms, true)) {
+        continue;
+    }
     $reqId = (int)$row['req_id'];
     $reqVer = (int)$row['req_version'];
     $latestReqVer = isset($latestReq[(string)$row['req_id']])
@@ -323,10 +350,13 @@ foreach ($linkRows as $row) {
     $staleDesign = $tcVer < $latestTcVer;
     $staleReq = $reqVer < $latestReqVer;
 
-    $candidates = $platform_id > 0 ? [$platform_id, 0] : $assignments[$tcv];
+    $candidates = $platform_id > 0 ? [$platform_id, 0] : $assignedPlatforms;
     $candidates[] = 0;
     $exec = null;
     foreach (array_unique($candidates) as $candidate) {
+        if ($candidate !== 0 && $platform_id <= 0 && !$hasDefault && !in_array($candidate, $assignedPlatforms, true)) {
+            continue;
+        }
         if (isset($latestExec[$tcv . ':' . $candidate])) {
             $exec = $latestExec[$tcv . ':' . $candidate];
             break;

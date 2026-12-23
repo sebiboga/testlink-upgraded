@@ -65,6 +65,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
 .badge-v.p { background: #1e7a34; }
 .badge-v.f { background: #e05c5c; }
 .badge-v.b { background: #6c757d; }
+.badge-v.n { background: #6c757d; }
 .pill { display: inline-block; min-width: 22px; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 700; text-align: center; background: #eceef2; color: #33363f; }
 .pill.bad { background: #f5c6cb; color: #8a2b28; }
 .pill.good { background: #d4edda; color: #1e5d34; }
@@ -327,7 +328,7 @@ function renderTable(data) {
       + '<td>' + esc(r.suite_name || '-') + '</td>'
       + '<td class="num">' + esc(r.tc_version) + ' / ' + esc(r.latest_tc_version) + '</td>'
       + '<td><span class="badge-v ' + esc(r.verdict) + '">' + esc(verdictLabel(r.verdict)) + '</span></td>'
-      + '<td><span class="badge-v ' + esc(r.status || 'n') + '">' + esc(statusLabel(r.status)) + '</span></td>'
+      + '<td><span class="badge-v ' + esc(r.status || 'n') + '">' + esc(statusLabel(r.status || 'n')) + '</span></td>'
       + '<td>' + esc(r.execution_ts || '-') + '</td>'
       + '<td class="num">' + esc(r.age_days) + '</td>'
       + '<td>' + (r.risk === 'low' ? '<span class="pill good">' + esc(t('rlf.risk.low'))
