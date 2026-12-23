@@ -381,6 +381,9 @@ function load() {
       return;
     }
     currentData = data;
+    if (data.summary && data.summary.top_author === 'unknown') {
+      data.summary.top_author = TLi18n.t('tca.unknownAuthor');
+    }
     $('#btnCsv').prop('disabled', !(data.rows && data.rows.length));
     fillFilters(data.filters, data.filter);
     renderSummary(data);
@@ -478,6 +481,11 @@ function openDetailModal(authorKey, name, trigger) {
   }).fail(function (xhr) {
     var body = null;
     try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+    if (xhr.status === 401) {
+      window.location.href = '/login.php?note=expired&destination='
+        + encodeURIComponent(window.location.pathname + window.location.search);
+      return;
+    }
     $('#detailModalBody').html('<div class="detail-empty">' + esc(TLi18n.t('tca.detailsError'))
       + ' <span class="code">' + esc((body && body.code) || ('http_' + xhr.status)) + '</span></div>');
   });

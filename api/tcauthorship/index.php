@@ -321,7 +321,9 @@ if (count($scopeIds) > 0) {
                     'modification_ts' => (string)$r['modification_ts'],
                 );
                 $versionsByCase[$cid][] = $entry;
-                $versionAuthorSets[$cid][tcaAuthorKey($entry['author_id'])] = true;
+                if ($entry['author_id'] > 0) {
+                    $versionAuthorSets[$cid][tcaAuthorKey($entry['author_id'])] = true;
+                }
                 if (!isset($latest[$cid]) ||
                     $entry['version'] > $latest[$cid]['version'] ||
                     ($entry['version'] === $latest[$cid]['version'] &&
@@ -464,6 +466,7 @@ $maxShare = 0.0;
 $topAuthor = '';
 $busFactor = 0;
 $cumulative = 0;
+$coveredAuthors = 0;
 $sortedAuthors = array_values($authors);
 usort($sortedAuthors, function ($x, $y) {
     return $y['cases'] - $x['cases'];
@@ -475,14 +478,13 @@ foreach ($sortedAuthors as $a) {
         $topAuthor = $a['author_name'] !== '' ? $a['author_name'] : $a['author_key'];
     }
     $cumulative += $a['cases'];
+    $coveredAuthors++;
     if ($busFactor === 0 && $totalCases > 0 && $cumulative >= ($totalCases / 2)) {
-        $busFactor = count(array_filter($sortedAuthors, function ($x) use ($a) {
-            return $x['cases'] >= $a['cases'];
-        }));
+        $busFactor = $coveredAuthors;
     }
 }
 if ($busFactor === 0 && $totalCases > 0) {
-    $busFactor = count($sortedAuthors);
+    $busFactor = $coveredAuthors;
 }
 
 $summary = array(
@@ -589,11 +591,15 @@ if ($action === 'init') {
 }
 
 if ($action === 'detail') {
-    $detailKey = tcaPositiveInt($_GET['author_id'] ?? null);
-    if ($detailKey > 0) {
-        $detailKey = (string)$detailKey;
-    } else {
+    $rawDetail = trim((string)($_GET['author_id'] ?? ''));
+    if ($rawDetail === 'unknown') {
         $detailKey = 'unknown';
+    } else {
+        $detailKey = tcaPositiveInt($rawDetail);
+        if ($detailKey <= 0) {
+            tcaFail(400, 'invalid_request', 'Missing or invalid author_id');
+        }
+        $detailKey = (string)$detailKey;
     }
     if (!isset($authors[$detailKey])) {
         tcaFail(404, 'author_not_found', 'Author not found in this scope');
