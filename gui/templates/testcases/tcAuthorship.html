@@ -319,6 +319,7 @@ function renderTable(data) {
       + '</tr>';
   });
   if (dt) { dt.destroy(); dt = null; }
+  $('#tbl thead th').removeAttr('aria-label aria-sort');
   if (rows === '') {
     var emptyMsg = (parseInt(data.summary.total_cases, 10) || 0) === 0
       ? TLi18n.t('tca.bannerNoData') : TLi18n.t('tca.noRows');
