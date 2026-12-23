@@ -3124,6 +3124,14 @@ function getActions(&$gui,$baseURL) {
   $actions->tcDesignProfile =
     "/gui/templates/testcases/tcDesignProfile.html?{$ctx}";
 
+  // Refs #2195: Test Case Authorship Concentration (net-new read-only project
+  // report). Groups the latest design version of each test case by its author,
+  // measuring top-author share, bus factor, handovers and shared authorship.
+  // Backed by api/tcauthorship, which enforces mgt_view_tc on the addressed
+  // project before resolving it.
+  $actions->tcAuthorship =
+    "/gui/templates/testcases/tcAuthorship.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 

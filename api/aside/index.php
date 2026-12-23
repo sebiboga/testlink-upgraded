@@ -959,6 +959,10 @@ if ($show('tests_design')) {
         // execution-time shape of the whole specification (read-only report).
         $items[] = array('label' => lang_get('href_tc_design_profile'),
                          'href' => (string)$u('tcDesignProfile'));
+        // Refs #2195: Test Case Authorship Concentration - who authored the
+        // specification and how concentrated that knowledge is (read-only report).
+        $items[] = array('label' => lang_get('href_tc_authorship'),
+                         'href' => (string)$u('tcAuthorship'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

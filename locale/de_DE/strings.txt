@@ -3839,6 +3839,7 @@ $TLS_link_report_first_execution_latency = "Test Plan First Execution Latency"; 
 $TLS_href_tc_reuse_audit = "Test Case Reuse Inventory"; // Test Case Reuse Inventory (Refs #2167)
 $TLS_href_tc_req_coverage = "Test Case Requirement Coverage"; // Test Case Requirement Coverage (Refs #2168)
 $TLS_href_tc_design_profile = "Test Case Design Profile"; // Test Case Design Profile (Refs #2169)
+$TLS_href_tc_authorship = "Test Case Authorship Concentration"; // Test Case Authorship Concentration (Refs #2195)
 $TLS_link_report_tester_diversity = "Tester-Vielfalt"; // Distinct testers per assigned test (Refs #2174)
 
 $TLS_link_report_version_drift = "Design Version Drift"; // Plan report: pinned vs latest design version (Refs #2177)
