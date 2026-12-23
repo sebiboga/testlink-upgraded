@@ -51990,3 +51990,35 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2195-18 | Event Viewer / `events` table after the whole run | No new Error/Warning entries | exact | PASS |
 
 **Result:** PASS (18/18). The read-only project report profiles each test case's latest design version by author (top share, 50% bus factor, handovers, shared authorship, priority/automation/steps), with 14 KPI cards, suite/author/search filters, per-author detail modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and a role-3 denial card. Bug #2196 (duplicate DataTables `aria-label` on repeated Apply) was found while testing, filed with the `bug` label and fixed before the final pass.
+
+## Issue #2197 — Test Case Step Readiness (tcStepReadiness)
+
+**Suite:** Test Case Design > Test Case Step Readiness, screen `gui/templates/testcases/tcStepReadiness.html`, BFF `api/tcstepreadiness/index.php`, wired through `api/aside/index.php` (`$TLS_href_tc_step_readiness` × 19 server locales) and `$actions->tcStepReadiness` in `lib/functions/common.php`.
+
+**Preconditions**
+- App `http://localhost:8082`, admin `admin/admin`; fixture loaded with `mysql -h 127.0.0.1 -utestlink -ptestlink testlink < tmp/fixtures_2197.sql` (project `TSR Demo` id 9001, `TSR Other` id 9002, suites `Suite Alpha`/`Nested Suite`/`Suite Beta`/`Empty Suite`, 6 cases in `TSR Demo`, ready/partial/empty/no_steps bands, numbering gap, inactive step, mandatory upload, preconditions, role-3 user `tsrnorights`/`123456`).
+- BFF is read-only and requires session auth + same-origin proof (`X-Requested-With: XMLHttpRequest` + `Referer: http://localhost:8082/`).
+- 10 i18n bundles carry `tsr.*` + `footers.tcStepReadiness`; `bash ai/verify_i18n_coverage.sh` PASS 9/9 with 16991 keys.
+
+| # | Step | Expected | Actual | Result |
+|---|------|----------|--------|--------|
+| 2197-01 | Open ASIDE Test Case Design and click `Test Case Step Readiness` | Screen opens with context `TSR Demo`, 16 KPI cards, `Step readiness is at risk` verdict, 6-row 14-column DataTable and no raw `tsr.*` keys | exact; screenshot `docs/screenshots/issue-2197-tcStepReadiness-en-normal.png` | PASS |
+| 2197-02 | Inspect unfiltered KPIs for fixture `TSR Demo` | 6 cases, 2 ready, 2 partial, 1 empty actions, 1 no steps, 33.3% ready rate, 9 active steps, 8 with action, 8 with expected, 7 complete, 88.9% action/expected coverage, 2 with preconditions, 1 numbering issue, 1 mandatory upload, 1 inactive step | exact; latest design version selected for `TSR-6` (v2 ready, v1 ignored), inactive step excluded | PASS |
+| 2197-03 | Select Suite `Suite Alpha` and press Apply | Scope narrows to 4 cases (including nested suite), KPIs recompute (`50%` ready rate, 8 active steps, 7 complete, 87.5% expected coverage, 1 numbering issue, 1 mandatory upload, 1 inactive step), context shows `Suite Alpha`, 4 rows | exact | PASS |
+| 2197-04 | Reset Suite to `All suites`, select Readiness `Partial` and search `Numbering`, press Apply | Only `TSR-3 Numbering Gap` row (`Partial`, `Issue` numbering badge); context shows `All suites \| Partial \| Numbering` while KPIs stay scoped to all suites | exact | PASS |
+| 2197-05 | Click Details on `TSR-3 Numbering Gap` | Accessible modal shows case ID/name/suite/version/readiness/steps/expected %/inactive steps, summary, active steps table numbered `1` and `3` (gap visible), design versions table | exact; screenshot `docs/screenshots/issue-2197-tcStepReadiness-en-modal.png` | PASS |
+| 2197-06 | Close modal via Close button | Modal disappears with report intact and focus returned to the triggering button | exact | PASS |
+| 2197-07 | Click Refresh | Report reloads with current filters and no duplicated DataTables `aria-label` on column headers | exact | PASS |
+| 2197-08 | Click Export CSV | Browser requests `action=csv`, receives HTTP 200 `text/csv; charset=utf-8`, `content-disposition: attachment; filename="tc-step-readiness-9001.csv"`, BOM, `;` separator, 17-column header and 6 data rows sorted worst-first | exact via authenticated fetch | PASS |
+| 2197-09 | Open screen with `locale=ro_RO` | Title, subtitle, toolbar, banner, KPI cards, context, table headers, detail buttons, footer and locale switch render Romanian with no raw `tsr.*` keys | exact; screenshot `docs/screenshots/issue-2197-tcStepReadiness-ro-normal.png` | PASS |
+| 2197-10 | `GET ?action=init&tproject_id=9001` | 200 JSON with project name, suite path list, band catalogue with `tsr.band.*` labels, scope summary and rows | exact | PASS |
+| 2197-11 | `GET ?action=report&tproject_id=9002` and `?suite_id=9040` | 9002 yields `healthy` verdict (1 ready case); empty suite `9040` yields `no_data` verdict, 0 cases, 0 rows | exact | PASS |
+| 2197-12 | `GET ?action=detail&tproject_id=9001&tcase_id=9106` | Detail returns only the latest version (`v2`), 2 active steps (`upload_on_execution_mandatory` on step 1), `inactive_steps=1` from retired step, and both design versions | exact | PASS |
+| 2197-13 | `GET ?action=detail&tproject_id=9001&tcase_id=9201` (case from other project) | `404 tcase_not_found` | exact | PASS |
+| 2197-14 | Unknown `tproject_id`, invalid `band`, unknown `action` | `404 tproject_not_found`, `400 invalid_request`, `400 invalid_request` | exact | PASS |
+| 2197-15 | BFF without session cookie; BFF `POST` without same-origin proof | `401 not_authenticated`; `405 method_not_allowed` with `Allow: GET, HEAD` (and `403` on POST with cookie but no same-origin proof) | exact | PASS |
+| 2197-16 | Login `tsrnorights` (role 3), call BFF for `tproject_id=9001` | `403 no_right`, AUDIT event `BFF tcstepreadiness: user 9197 has no mgt_view_tc right on tproject 9001` logged | exact | PASS |
+| 2197-17 | Guards/gates: `php -l` on BFF + wiring files, `python3 -m json.tool` on all bundles, i18n coverage, suite gate | PHP lint clean; all bundles valid; i18n 9/9; `TLU_REQUIRE_SUITE="Issue #2197" bash ai/verify_test_suites.sh` PASS | exact | PASS |
+| 2197-18 | Browser console after normal EN/RO and modal interactions; Event Viewer / `events` table after the whole run | No screen-generated JS errors (only expected 400/404/405 resource entries from deliberate error probes); no new Error/Warning events | exact | PASS |
+
+**Result:** PASS (18/18). The read-only project report profiles active steps of each test case's latest design version (action/expected-result/numbering readiness), with 16 KPI cards, suite/readiness/search filters, per-case step+version detail modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI, latest-version/inactive-step handling and a role-3 denial AUDIT trail. A verdict-banner grammar polish was applied and re-verified before the final pass.
