@@ -967,6 +967,10 @@ if ($show('tests_design')) {
         // numbering completeness of every test case's steps (read-only report).
         $items[] = array('label' => lang_get('href_tc_step_readiness'),
                          'href' => (string)$u('tcStepReadiness'));
+        // Refs #2198: Test Case Custom Field Completeness - active design
+        // custom fields vs the latest version of every test case (read-only).
+        $items[] = array('label' => lang_get('href_tc_custom_field_coverage'),
+                         'href' => (string)$u('tcCustomFieldCoverage'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

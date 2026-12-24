@@ -336,6 +336,7 @@ $TLS_href_tc_req_coverage = "Test Case Requirement Coverage"; // Test Case Requi
 $TLS_href_tc_design_profile = "Profil de proiectare al cazurilor de test"; // Test Case Design Profile (Refs #2169)
 $TLS_href_tc_authorship = "Concentrarea autorilor cazurilor de test"; // Test Case Authorship Concentration (Refs #2195)
 $TLS_href_tc_step_readiness = "Pregătirea pașilor cazurilor de test"; // Test Case Step Readiness (Refs #2197)
+$TLS_href_tc_custom_field_coverage = "Test Case Custom Field Completeness"; // Test Case Custom Field Completeness (Refs #2198)
 $TLS_link_report_tester_diversity = "Diversitatea testerilor"; // Distinct testers per assigned test (Refs #2174)
 
 $TLS_link_report_version_drift = "Derivă de versiune de design"; // Plan report: pinned vs latest design version (Refs #2177)

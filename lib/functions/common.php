@@ -3139,6 +3139,13 @@ function getActions(&$gui,$baseURL) {
   $actions->tcStepReadiness =
     "/gui/templates/testcases/tcStepReadiness.html?{$ctx}";
 
+  // Refs #2198: Test Case Custom Field Completeness (net-new read-only project
+  // report). Profiles active design custom fields on each test case's latest
+  // design version. Backed by api/tccustomfieldcoverage, which enforces
+  // mgt_view_tc on the addressed project before resolving it.
+  $actions->tcCustomFieldCoverage =
+    "/gui/templates/testcases/tcCustomFieldCoverage.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 
