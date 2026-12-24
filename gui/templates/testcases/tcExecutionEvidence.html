@@ -388,13 +388,13 @@ function fillFilters(filters, filter) {
 }
 function buildParams(action) {
   var params = new URLSearchParams({ action: action, tproject_id: q('tproject_id') });
-  var suite = $('#selSuite').val();
+  var suite = $('#selSuite').val() || q('suite_id') || '0';
   if (suite && suite !== '0') { params.set('suite_id', suite); }
-  var band = $('#selBand').val();
+  var band = $('#selBand').val() || q('band') || 'all';
   if (band && band !== 'all') { params.set('band', band); }
-  var status = $('#selStatus').val();
+  var status = $('#selStatus').val() || q('status') || 'all';
   if (status && status !== 'all') { params.set('status', status); }
-  var term = $.trim($('#inpQ').val() || '');
+  var term = $.trim($('#inpQ').val() || q('q') || '');
   if (term) { params.set('q', term); }
   return params;
 }
