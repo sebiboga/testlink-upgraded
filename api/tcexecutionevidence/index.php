@@ -321,7 +321,9 @@ foreach ($versionsByCase as $cid => $list) {
 }
 
 $planRs = $db->get_recordset(
-    "SELECT id, name FROM {$tbl['testplans']} WHERE testproject_id = " . intval($tprojectId));
+    "SELECT tp.id, n.name FROM {$tbl['testplans']} tp " .
+    "JOIN {$tbl['nodes_hierarchy']} n ON n.id = tp.id " .
+    "WHERE tp.testproject_id = " . intval($tprojectId));
 $planNames = array();
 $planIds = array();
 if (is_array($planRs)) {
