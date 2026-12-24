@@ -217,7 +217,7 @@ if ($bandFilter !== 'all' && !in_array($bandFilter, $bands, true)) {
     tceeFail(400, 'invalid_parameter', 'Unknown band');
 }
 
-$statuses = array('passed', 'failed', 'blocked', 'not_run', 'unknown');
+$statuses = array('never', 'passed', 'failed', 'blocked', 'not_run', 'unknown');
 $statusCatalogue = array();
 foreach ($statuses as $st) {
     $statusCatalogue[] = array('key' => $st, 'label_key' => 'tcee.status.' . $st);
@@ -392,8 +392,8 @@ if (count($allVersionIds) > 0 && count($planIds) > 0) {
                     'total_runs' => 0, 'latest_version_runs' => 0,
                     'plans' => array(), 'builds' => array(), 'testers' => array(),
                     'passed' => 0, 'failed' => 0, 'blocked' => 0, 'not_run' => 0, 'unknown' => 0,
-                    'first_ts' => (string)$e['execution_ts'],
-                    'latest_ts' => (string)$e['execution_ts'],
+                    'first_ts' => '',
+                    'latest_ts' => '',
                     'latest_status' => tceeStatusKey($e['status']),
                     'latest_id' => intval($e['id']),
                 );
@@ -405,7 +405,9 @@ if (count($allVersionIds) > 0 && count($planIds) > 0) {
             }
             $a['plans'][intval($e['testplan_id'])] = true;
             $a['builds'][intval($e['build_id'])] = true;
-            $a['testers'][intval($e['tester_id'])] = true;
+            if (intval($e['tester_id']) > 0) {
+                $a['testers'][intval($e['tester_id'])] = true;
+            }
             $sk = tceeStatusKey($e['status']);
             if (isset($a[$sk])) {
                 $a[$sk]++;
@@ -414,10 +416,10 @@ if (count($allVersionIds) > 0 && count($planIds) > 0) {
             }
             $ts = (string)$e['execution_ts'];
             $eid = intval($e['id']);
-            if ($ts < $a['first_ts']) {
+            if ($a['first_ts'] === '' || $ts < $a['first_ts']) {
                 $a['first_ts'] = $ts;
             }
-            if ($ts > $a['latest_ts'] || ($ts === $a['latest_ts'] && $eid >= $a['latest_id'])) {
+            if ($a['latest_ts'] === '' || $ts > $a['latest_ts'] || ($ts === $a['latest_ts'] && $eid >= $a['latest_id'])) {
                 $a['latest_ts'] = $ts;
                 $a['latest_status'] = $sk;
                 $a['latest_id'] = $eid;
@@ -564,24 +566,24 @@ foreach ($allCases as $e) {
     $totalNotRun += $e['not_run'];
     $bandCounts[$e['band']]++;
 }
+$buildSet = array();
+$testerSet = array();
 foreach ($agg as $a) {
     foreach ($a['plans'] as $pid => $_) {
         $planSet[$pid] = true;
     }
+    foreach ($a['builds'] as $bid => $_) {
+        $buildSet[$bid] = true;
+    }
+    foreach ($a['testers'] as $tid => $_) {
+        if ($tid > 0) {
+            $testerSet[$tid] = true;
+        }
+    }
 }
 $planEvidence = count($planSet);
-$buildRsAll = $db->get_recordset(
-    "SELECT DISTINCT b.id FROM {$tbl['builds']} b " .
-    "JOIN {$tbl['executions']} e ON e.build_id = b.id " .
-    "JOIN {$tbl['testplans']} tp ON tp.id = e.testplan_id " .
-    "WHERE b.testproject_id = " . intval($tprojectId) .
-    " AND tp.testproject_id = " . intval($tprojectId));
-$totalBuilds = is_array($buildRsAll) ? count($buildRsAll) : 0;
-$testerRsAll = $db->get_recordset(
-    "SELECT DISTINCT e.tester_id FROM {$tbl['executions']} e " .
-    "JOIN {$tbl['testplans']} tp ON tp.id = e.testplan_id " .
-    "WHERE tp.testproject_id = " . intval($tprojectId) . " AND e.tester_id > 0");
-$totalTesters = is_array($testerRsAll) ? count($testerRsAll) : 0;
+$totalBuilds = count($buildSet);
+$totalTesters = count($testerSet);
 
 $passRate = $totalRuns > 0 ? round(100.0 * $totalPassed / $totalRuns, 1) : 0.0;
 $avgRuns = $totalCases > 0 ? round(1.0 * $totalRuns / $totalCases, 1) : 0.0;
