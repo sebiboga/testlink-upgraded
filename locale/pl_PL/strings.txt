@@ -3981,3 +3981,4 @@ $TLS_link_report_defect_linkage_gap = "Defect Linkage Gap"; // Plan report: fail
 $TLS_link_report_build_freshness = "Build Freshness"; // Plan report: build age vs last execution evidence (Refs #2182)
 $TLS_link_report_req_link_freshness = "Requirement Link Freshness";
 $TLS_link_report_assignment_churn = "Zmiana przypisania testerów"; // Tester ownership changes across assigned units (Refs #2191)
+$TLS_href_tc_execution_evidence = "Test Case Execution Evidence Coverage"; // Test Case Execution Evidence Coverage (Refs #2199)

@@ -971,6 +971,10 @@ if ($show('tests_design')) {
         // custom fields vs the latest version of every test case (read-only).
         $items[] = array('label' => lang_get('href_tc_custom_field_coverage'),
                          'href' => (string)$u('tcCustomFieldCoverage'));
+        // Refs #2199: Test Case Execution Evidence Coverage - execution evidence
+        // across all plans of the project for every latest test-case design.
+        $items[] = array('label' => lang_get('href_tc_execution_evidence'),
+                         'href' => (string)$u('tcExecutionEvidence'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

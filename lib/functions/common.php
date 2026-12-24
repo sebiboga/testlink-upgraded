@@ -3146,6 +3146,13 @@ function getActions(&$gui,$baseURL) {
   $actions->tcCustomFieldCoverage =
     "/gui/templates/testcases/tcCustomFieldCoverage.html?{$ctx}";
 
+  // Refs #2199: Test Case Execution Evidence Coverage (net-new read-only project
+  // report). Aggregates execution evidence across every test plan of the project
+  // for each test case's latest design version. Backed by api/tcexecutionevidence,
+  // which enforces mgt_view_tc on the addressed project before resolving it.
+  $actions->tcExecutionEvidence =
+    "/gui/templates/testcases/tcExecutionEvidence.html?{$ctx}";
+
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
 
