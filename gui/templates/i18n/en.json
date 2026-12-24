@@ -17098,5 +17098,7 @@
   "tcfc.vColModified": "Modified",
   "tcfc.vColState": "State",
   "tcfc.vColVersion": "Version",
-  "tcfc.yes": "Yes"
+  "tcfc.yes": "Yes",
+  "tcfc.bannerAtRiskRate": "Custom field completeness is at risk: only {completeness_rate}% of field slots are filled and {missing} values are missing.",
+  "tcfc.bannerWatchStale": "Custom field completeness needs attention: {stale} values exist only on older design versions."
 }

@@ -242,11 +242,21 @@ function renderBanner(s) {
   } else if (s.verdict === 'no_fields') {
     html = '<div class="banner info"><i class="fa fa-info-circle"></i><span>' + esc(TLi18n.t('tcfc.bannerNoFields')) + '</span></div>';
   } else if (s.verdict === 'at_risk') {
+    var atRiskKey = s.required_missing > 0 ? 'tcfc.bannerAtRisk' : 'tcfc.bannerAtRiskRate';
     html = '<div class="banner bad"><i class="fa fa-circle-exclamation"></i><span>'
-      + esc(TLi18n.t('tcfc.bannerAtRisk', { required_missing: s.required_missing, completeness_rate: s.completeness_rate })) + '</span></div>';
+      + esc(TLi18n.t(atRiskKey, {
+          required_missing: s.required_missing,
+          completeness_rate: s.completeness_rate,
+          missing: s.missing_values,
+        })) + '</span></div>';
   } else if (s.verdict === 'watch') {
+    var watchKey = s.missing_values > 0 ? 'tcfc.bannerWatch' : 'tcfc.bannerWatchStale';
     html = '<div class="banner warn"><i class="fa fa-scale-unbalanced"></i><span>'
-      + esc(TLi18n.t('tcfc.bannerWatch', { completeness_rate: s.completeness_rate, missing: s.missing_values })) + '</span></div>';
+      + esc(TLi18n.t(watchKey, {
+          completeness_rate: s.completeness_rate,
+          missing: s.missing_values,
+          stale: s.stale_values,
+        })) + '</span></div>';
   } else {
     html = '<div class="banner good"><i class="fa fa-circle-check"></i><span>'
       + esc(TLi18n.t('tcfc.bannerHealthy', { completeness_rate: s.completeness_rate })) + '</span></div>';

@@ -17098,5 +17098,7 @@
   "tcfc.vColModified": "Modificat",
   "tcfc.vColState": "Stare",
   "tcfc.vColVersion": "Versiune",
-  "tcfc.yes": "Da"
+  "tcfc.yes": "Da",
+  "tcfc.bannerAtRiskRate": "Completitudinea câmpurilor personalizate este la risc: doar {completeness_rate}% dintre câmpuri sunt completate și lipsesc {missing} valori.",
+  "tcfc.bannerWatchStale": "Completitudinea câmpurilor personalizate necesită atenție: {stale} valori există doar în versiuni de proiectare mai vechi."
 }

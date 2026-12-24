@@ -52046,4 +52046,8 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2198-17 | Guards/gates: `php -l` on BFF + wiring files, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #2198" bash ai/verify_test_suites.sh` | PHP lint clean; i18n 9/9 (17097 keys, 0 missing); suite gate PASS | exact | PASS |
 | 2198-18 | Browser console after normal EN/RO and modal interactions; Event Viewer / `events` table after the whole run | No screen-generated JS errors; no new Error/Warning events | exact | PASS |
 
+| 2198-19 | `GET ?action=report&tproject_id=16&field_id=4` (Required Env filled-on-latest) and `?field_id=5` (Owner filled-on-latest) | Field filter keeps only cases where the selected field has a value on the latest version: `field_id=4` -> `TCFC Partial Case` + `TCFC Complete Case`; `field_id=5` -> `TCFC Required Gap Case` + `TCFC Complete Case`; KPIs stay scoped to all 4 cases | exact; code-review fix | PASS |
+
 **Result:** PASS (18/18). The read-only project report evaluates active design custom fields on each test case's latest design version (required/optional completeness plus stale older-version values), with 15 KPI cards, suite/field/band/search filters, per-case field+version detail modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract and EN/RO UI.
+
+**Final result after code-review fix:** PASS (19/19), including explicit `field_id` filled-on-latest row semantics.

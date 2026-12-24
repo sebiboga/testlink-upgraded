@@ -51,7 +51,7 @@ Computed over the whole selected scope (project or suite subtree):
 | `no_data` | 0 test cases in scope |
 | `no_fields` | 0 active design fields assigned |
 | `at_risk` | any required value missing, or completeness rate < 50 % |
-| `watch` | completeness rate < 80 % or any required gap |
+| `watch` | not every case is complete, or any older-version value exists |
 | `healthy` | otherwise |
 
 ## Project KPIs
@@ -64,9 +64,10 @@ required gap, required coverage and older-version values.
 ## Filters
 
 - **Suite** narrows the whole scope — KPIs, verdict, suite catalogue **and** the table.
-- **Custom field**, **completeness band** and **search** (case name or external
-  id) narrow **only** the main table, so the KPI tiles and verdict keep
-  describing the selected scope.
+- **Custom field** keeps only cases where the selected field has a filled value
+  on the latest version; **completeness band** and **search** (case name or
+  external id) further narrow **only** the main table, so the KPI tiles and
+  verdict keep describing the selected scope.
 
 ## Detail drill-down
 
@@ -89,14 +90,14 @@ disabled. Exports are guarded UTF-8 CSV (BOM, `;` separator, formula guard).
   accessible per-case detail modal, guarded CSV blob download, `TLi18n`.
 - `api/tccustomfieldcoverage/index.php` — REST BFF (`init`, `report`, `detail`, `csv`;
   `GET|HEAD` only).
-- `gui/templates/i18n/*.json` — `tcfc.*` (106 keys) + `footers.tcCustomFieldCoverage`
-  in all 10 bundles (`bash ai/verify_i18n_coverage.sh` PASS 9/9, 17097 keys).
+- `gui/templates/i18n/*.json` — `tcfc.*` (108 keys) + `footers.tcCustomFieldCoverage`
+  in all 10 bundles (`bash ai/verify_i18n_coverage.sh` PASS 9/9, 17099 keys).
 - `locale/*/strings.txt` — `$TLS_href_tc_custom_field_coverage` × 19 server locales.
 - Wired through `api/aside/index.php` and
   `$actions->tcCustomFieldCoverage` in `lib/functions/common.php`.
 
 ## Verification
 
-Suite `Issue #2198` = 18/18 PASS (browser EN/RO, suite/field/band/search filters,
+Suite `Issue #2198` = 19/19 PASS (browser EN/RO, suite/field/band/search filters,
 detail modal, Refresh, Close, CSV, 400/401/403/404/405 BFF contract, role-3
 denial, Event Viewer clean). Screenshots: normal EN, detail modal and filtered EN.

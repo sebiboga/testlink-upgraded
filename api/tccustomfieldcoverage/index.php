@@ -69,13 +69,13 @@ function tcfcDecode($value)
 
 function tcfcTrim($value)
 {
-    return trim((string)$value, " \t\n\r\0\x0B\xC2\xA0");
+    return preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', (string)$value);
 }
 
 function tcfcCsvCell($v)
 {
     $s = (string)$v;
-    if ($s !== '' && preg_match('/^[=+\-@\t\r]/', $s)) {
+    if ($s !== '' && preg_match('/^[\s\x{00A0}]*[=+\-@\t\r]/u', $s)) {
         $s = "'" . $s;
     }
     return '"' . str_replace('"', '""', $s) . '"';
@@ -356,8 +356,16 @@ if (count($latestVersionIds) > 0 && count($fieldIds) > 0) {
     }
     if (count($fieldIds) > 0) {
         $fieldIn = implode(',', array_map('intval', $fieldIds));
-        $latestSet = array_map('intval', $latestVersionIds);
         foreach (array_chunk($scopeIds, 300) as $chunk) {
+            $chunkLatest = array();
+            foreach ($chunk as $cid) {
+                if (isset($latest[$cid])) {
+                    $chunkLatest[] = intval($latest[$cid]['tcversion_id']);
+                }
+            }
+            if (count($chunkLatest) === 0) {
+                continue;
+            }
             $caseIn = implode(',', array_map('intval', $chunk));
             $oldRs = $db->get_recordset(
                 "SELECT vn.parent_id AS tcase_id, COUNT(*) AS cnt " .
@@ -365,7 +373,7 @@ if (count($latestVersionIds) > 0 && count($fieldIds) > 0) {
                 "JOIN {$tbl['nodes_hierarchy']} vn ON vn.id = cdv.node_id " .
                 "WHERE vn.node_type_id = 4 AND vn.parent_id IN (" . $caseIn . ") " .
                 "  AND cdv.field_id IN (" . $fieldIn . ") " .
-                "  AND cdv.node_id NOT IN (" . implode(',', $latestSet) . ") " .
+                "  AND cdv.node_id NOT IN (" . implode(',', $chunkLatest) . ") " .
                 "GROUP BY vn.parent_id");
             if (is_array($oldRs)) {
                 foreach ($oldRs as $r) {
@@ -520,14 +528,14 @@ foreach ($allCases as $e) {
         continue;
     }
     if ($fieldId > 0) {
-        $present = false;
+        $filledSelected = false;
         foreach ($e['fields'] as $fe) {
-            if (intval($fe['field_id']) === $fieldId) {
-                $present = true;
+            if (intval($fe['field_id']) === $fieldId && !empty($fe['filled'])) {
+                $filledSelected = true;
                 break;
             }
         }
-        if (!$present) {
+        if (!$filledSelected) {
             continue;
         }
     }
