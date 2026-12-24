@@ -337,8 +337,7 @@ if (is_array($planRs)) {
 $buildNames = array();
 $buildRs = $db->get_recordset(
     "SELECT b.id, b.name FROM {$tbl['builds']} b " .
-    "JOIN {$tbl['testplans']} tp ON tp.id = b.testplan_id " .
-    "WHERE tp.testproject_id = " . intval($tprojectId));
+    "WHERE b.testproject_id = " . intval($tprojectId));
 if (is_array($buildRs)) {
     foreach ($buildRs as $r) {
         $buildNames[intval($r['id'])] = tceeDecode($r['name']);
@@ -574,8 +573,9 @@ $planEvidence = count($planSet);
 $buildRsAll = $db->get_recordset(
     "SELECT DISTINCT b.id FROM {$tbl['builds']} b " .
     "JOIN {$tbl['executions']} e ON e.build_id = b.id " .
-    "JOIN {$tbl['testplans']} tp ON tp.id = b.testplan_id " .
-    "WHERE tp.testproject_id = " . intval($tprojectId));
+    "JOIN {$tbl['testplans']} tp ON tp.id = e.testplan_id " .
+    "WHERE b.testproject_id = " . intval($tprojectId) .
+    " AND tp.testproject_id = " . intval($tprojectId));
 $totalBuilds = is_array($buildRsAll) ? count($buildRsAll) : 0;
 $testerRsAll = $db->get_recordset(
     "SELECT DISTINCT e.tester_id FROM {$tbl['executions']} e " .
