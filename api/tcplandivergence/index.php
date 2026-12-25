@@ -540,7 +540,7 @@ $evaluate = function ($id) use ($cases, $latest, $assignments, $resultsByCasePla
             }
             $planRows[] = array(
                 'plan_id' => $pid,
-                'plan' => $planNamesFallback = ('#' . $pid),
+                'plan' => ('#' . $pid),
                 'status' => $res['status'],
                 'execution_ts' => $res['execution_ts'],
                 'build' => $res['build'],
@@ -633,6 +633,7 @@ $divergentCases = 0;
 $consistentPassCases = 0;
 $consistentFailCases = 0;
 $executedCases = 0;
+$assignedCases = 0;
 $neverCases = 0;
 $totalRuns = 0;
 $totalPassedPlans = 0;
@@ -645,6 +646,9 @@ foreach ($allCases as $e) {
     $bandCounts[$e['band']]++;
     if ($e['band'] === 'divergent') { $divergentCases++; }
     if ($e['band'] === 'consistent_fail') { $consistentFailCases++; }
+    if ($e['assigned_plans'] > 0) {
+        $assignedCases++;
+    }
     if ($e['executed_plans'] > 0) {
         $executedCases++;
     } else {
@@ -663,8 +667,7 @@ foreach ($allCases as $e) {
 }
 
 $planVerdictCount = $totalExecutedPlans > 0
-    ? round(100.0 * ($totalPassedPlans + $totalFailedPlans + $totalBlockedPlans +
-                    $totalNotRunPlans) / $totalExecutedPlans, 1)
+    ? round(100.0 * $totalPassedPlans / $totalExecutedPlans, 1)
     : 0.0;
 $divergenceRate = $executedCases > 0
     ? round(100.0 * $divergentCases / $executedCases, 1)
@@ -688,7 +691,7 @@ $summary = array(
     'cases' => $totalCases,
     'plans' => count($planNames),
     'plans_with_evidence' => count($planSet),
-    'assigned_cases' => $totalCases - $neverCases,
+    'assigned_cases' => $assignedCases,
     'executed_cases' => $executedCases,
     'never_cases' => $neverCases,
     'divergent_cases' => $divergentCases,
