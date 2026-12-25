@@ -975,6 +975,10 @@ if ($show('tests_design')) {
         // across all plans of the project for every latest test-case design.
         $items[] = array('label' => lang_get('href_tc_execution_evidence'),
                          'href' => (string)$u('tcExecutionEvidence'));
+        // Refs #2201: Test Case Cross-Plan Result Divergence - latest-design
+        // result compared across every plan of the project (read-only report).
+        $items[] = array('label' => lang_get('href_tc_plan_divergence'),
+                         'href' => (string)$u('tcPlanDivergence'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

@@ -346,3 +346,4 @@ $TLS_link_report_build_freshness = "Prospețimea build-urilor"; // Plan report: 
 $TLS_link_report_req_link_freshness = "Actualitatea legăturilor cerințelor planului de test";
 $TLS_link_report_assignment_churn = "Fluctuația atribuirii testerilor"; // Tester ownership changes across assigned units (Refs #2191)
 $TLS_href_tc_execution_evidence = "Acoperirea dovezilor de execuție ale cazurilor de test"; // Test Case Execution Evidence Coverage (Refs #2199)
+$TLS_href_tc_plan_divergence = "Divergența rezultatelor cazurilor de test între planuri"; // Test Case Cross-Plan Result Divergence (Refs #2201)

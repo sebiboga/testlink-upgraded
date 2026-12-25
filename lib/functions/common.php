@@ -3152,6 +3152,12 @@ function getActions(&$gui,$baseURL) {
   // which enforces mgt_view_tc on the addressed project before resolving it.
   $actions->tcExecutionEvidence =
     "/gui/templates/testcases/tcExecutionEvidence.html?{$ctx}";
+  // Refs #2201: Test Case Cross-Plan Result Divergence (net-new read-only
+  // project report). Compares the latest design version's execution result
+  // across every test plan of the project. Backed by api/tcplandivergence,
+  // which enforces mgt_view_tc on the addressed project before resolution.
+  $actions->tcPlanDivergence =
+    "/gui/templates/testcases/tcPlanDivergence.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
