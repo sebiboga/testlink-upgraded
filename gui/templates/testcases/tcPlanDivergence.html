@@ -329,7 +329,7 @@ function renderTable(data) {
       flags += ' <span class="chip bad" title="' + esc(TLi18n.t('tcpd.chipDivergent')) + '">'
         + esc(TLi18n.t('tcpd.chipIssue')) + '</span>';
     }
-    if (parseInt(r.assigned_plans, 10) > parseInt(r.executed_plans, 10)) {
+    if (parseInt(r.unexecuted_assigned_plans, 10) > 0) {
       flags += ' <span class="chip warn" title="' + esc(TLi18n.t('tcpd.chipUnexecutedPlans')) + '">'
         + esc(TLi18n.t('tcpd.chipIssue')) + '</span>';
     }
@@ -457,7 +457,7 @@ function load() {
 
 var detailTrigger = null;
 function setBackgroundInert(inert) {
-  $('.header, .toolbar, #report, .footer').each(function () {
+  $('.header, .toolbar, #bannerBox, #stateBox, #report, .footer').each(function () {
     if (inert) {
       this.setAttribute('inert', 'inert');
       this.setAttribute('aria-hidden', 'true');

@@ -67,7 +67,13 @@ function tcpdDecode($value)
 
 function tcpdTrim($value)
 {
-    return preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', (string)$value);
+    $s = (string)$value;
+    if (function_exists('mb_scrub') && function_exists('mb_check_encoding') &&
+        !mb_check_encoding($s, 'UTF-8')) {
+        $s = mb_scrub($s, 'UTF-8');
+    }
+    $t = preg_replace('/^[\s\x{00A0}]+|[\s\x{00A0}]+$/u', '', $s);
+    return is_string($t) ? $t : $s;
 }
 
 function tcpdCsvCell($v)
@@ -481,11 +487,17 @@ if (count($allVersionIds) > 0 && count($planIds) > 0) {
             if (!isset($recent[$cid])) {
                 $recent[$cid] = array();
             }
-            array_unshift($recent[$cid], $entry);
-            if (count($recent[$cid]) > 20) {
-                array_pop($recent[$cid]);
-            }
+            $recent[$cid][] = $entry;
         }
+    }
+    foreach ($recent as $cid => $entries) {
+        usort($entries, function ($a, $b) {
+            if ($a['execution_ts'] === $b['execution_ts']) {
+                return $b['id'] <=> $a['id'];
+            }
+            return strcmp($b['execution_ts'], $a['execution_ts']);
+        });
+        $recent[$cid] = array_slice($entries, 0, 20);
     }
 }
 
@@ -505,6 +517,7 @@ $evaluate = function ($id) use ($cases, $latest, $assignments, $resultsByCasePla
     $latestTs = '';
     $latestStatus = 'never';
     $latestId = 0;
+    $unexecutedAssignedPlans = 0;
     foreach ($assignedPlans as $pid => $a) {
         $res = $results[$pid] ?? null;
         $st = $res ? $res['status'] : 'never';
@@ -516,6 +529,8 @@ $evaluate = function ($id) use ($cases, $latest, $assignments, $resultsByCasePla
                 $latestStatus = $st;
                 $latestId = $res['id'];
             }
+        } else {
+            $unexecutedAssignedPlans++;
         }
         $planRows[] = array(
             'plan_id' => $pid,
@@ -540,7 +555,7 @@ $evaluate = function ($id) use ($cases, $latest, $assignments, $resultsByCasePla
             }
             $planRows[] = array(
                 'plan_id' => $pid,
-                'plan' => ('#' . $pid),
+                'plan' => ($planNames[$pid] ?? ('#' . $pid)),
                 'status' => $res['status'],
                 'execution_ts' => $res['execution_ts'],
                 'build' => $res['build'],
@@ -603,6 +618,7 @@ $evaluate = function ($id) use ($cases, $latest, $assignments, $resultsByCasePla
         'modification_ts' => $m ? $m['modification_ts'] : '',
         'assigned_plans' => count($assignedPlans),
         'executed_plans' => $executedPlans,
+        'unexecuted_assigned_plans' => $unexecutedAssignedPlans,
         'passed_plans' => intval($statusCounts['passed']),
         'failed_plans' => intval($statusCounts['failed']),
         'blocked_plans' => intval($statusCounts['blocked']),
@@ -630,12 +646,10 @@ foreach ($bands as $b) {
 }
 $planSet = array();
 $divergentCases = 0;
-$consistentPassCases = 0;
 $consistentFailCases = 0;
 $executedCases = 0;
 $assignedCases = 0;
 $neverCases = 0;
-$totalRuns = 0;
 $totalPassedPlans = 0;
 $totalFailedPlans = 0;
 $totalBlockedPlans = 0;
@@ -654,7 +668,6 @@ foreach ($allCases as $e) {
     } else {
         $neverCases++;
     }
-    $totalRuns += count($e['recent']);
     $totalPassedPlans += $e['passed_plans'];
     $totalFailedPlans += $e['failed_plans'];
     $totalBlockedPlans += $e['blocked_plans'];
@@ -662,7 +675,9 @@ foreach ($allCases as $e) {
     $totalAssignedPlans += $e['assigned_plans'];
     $totalExecutedPlans += $e['executed_plans'];
     foreach ($e['plan_results'] as $pr) {
-        $planSet[intval($pr['plan_id'])] = true;
+        if ($pr['status'] !== 'never') {
+            $planSet[intval($pr['plan_id'])] = true;
+        }
     }
 }
 
