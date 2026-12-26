@@ -304,12 +304,17 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     document.getElementById('kAdded').textContent = k.added || 0;
     document.getElementById('kStable').textContent = k.stable || 0;
     document.getElementById('kSingle').textContent = k.single || 0;
-    document.getElementById('kUntagged').textContent = k.untagged || 0;
+    document.getElementById('kUntagged').textContent = k.untagged_cases || k.untagged || 0;
   }
 
+  function names(list) {
+    if (!list || !list.length) { return []; }
+    return list.map(function (x) { return (x && typeof x === 'object') ? (x.name || '') : String(x); }).filter(Boolean);
+  }
   function tagsHtml(list, cls) {
-    if (!list || !list.length) { return '<span style="color:#999">—</span>'; }
-    return list.map(function (x) { return '<span class="tag ' + (cls||'') + '">' + esc(x) + '</span>'; }).join(' ');
+    var arr = names(list);
+    if (!arr.length) { return '<span style="color:#999">—</span>'; }
+    return arr.map(function (x) { return '<span class="tag ' + (cls||'') + '">' + esc(x) + '</span>'; }).join(' ');
   }
 
   function renderTable(rows) {
@@ -319,14 +324,14 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     (rows || []).forEach(function (r) {
       var tr = document.createElement('tr');
       tr.innerHTML = ''
-        + '<td>' + esc(r.external_id) + '</td>'
-        + '<td>' + esc(r.name) + '</td>'
+        + '<td>' + esc(r.external_full || r.external_id) + '</td>'
+        + '<td>' + esc(r.tcase_name || r.name || '') + '</td>'
         + '<td>' + esc(r.suite_path || '') + '</td>'
-        + '<td>' + esc(r.latest_version) + '</td>'
-        + '<td>' + esc(r.version_count) + '</td>'
-        + '<td>' + tagsHtml(r.latest_keywords, '') + '</td>'
-        + '<td>' + tagsHtml(r.lost_tags, 'lost') + '</td>'
-        + '<td>' + tagsHtml(r.added_tags, 'added') + '</td>'
+        + '<td>' + esc(r.version) + '</td>'
+        + '<td>' + esc(r.versions_count || r.version_count || 0) + '</td>'
+        + '<td>' + tagsHtml(r.latest_tags || r.latest_keywords, '') + '</td>'
+        + '<td>' + tagsHtml(r.lost || r.lost_tags, 'lost') + '</td>'
+        + '<td>' + tagsHtml(r.added || r.added_tags, 'added') + '</td>'
         + '<td><span class="badge-band ' + esc(r.band) + '">' + esc(bandLabel(r.band)) + '</span></td>'
         + '<td><button class="btn-detail" data-tcase-id="' + esc(r.tcase_id) + '" data-suite-id="' + esc(r.suite_id) + '">' + esc(t('tkd.btn.detail','History')) + '</button></td>';
       tbody.appendChild(tr);
@@ -341,17 +346,18 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
 
   function openDetail(tcaseId, suiteId) {
     fetchJson(buildUrl('detail', {tcase_id: tcaseId, suite_id: suiteId || 0})).then(function (data) {
-      var item = data.item || {};
-      document.getElementById('dExtId').textContent = item.external_id || '';
-      document.getElementById('dName').textContent = item.name || '';
+      var item = data.case || data.item || data.tcase || {};
+      document.getElementById('dExtId').textContent = item.external_full || item.external_id || '';
+      document.getElementById('dName').textContent = item.tcase_name || item.name || '';
       document.getElementById('dSuite').textContent = item.suite_path || '';
       document.getElementById('dBand').textContent = bandLabel(item.band || '');
       var body = document.getElementById('detailBody');
       body.innerHTML = '';
       (item.versions || []).forEach(function (v) {
         var tr = document.createElement('tr');
-        var latestMark = v.is_latest ? ('<span class="badge-band stable">' + esc(t('tkd.detail.yes','Yes')) + '</span>') : esc(t('tkd.detail.no','No'));
-        tr.innerHTML = '<td>' + esc(v.version) + '</td><td>' + latestMark + '</td><td>' + tagsHtml(v.keywords, '') + '</td>';
+        var latestMark = (v.is_latest || v.latest) ? ('<span class="badge-band stable">' + esc(t('tkd.detail.yes','Yes')) + '</span>') : esc(t('tkd.detail.no','No'));
+        var vTags = v.latest_tags || v.keywords || [];
+        tr.innerHTML = '<td>' + esc(v.version) + '</td><td>' + latestMark + '</td><td>' + tagsHtml(vTags, '') + '</td>';
         body.appendChild(tr);
       });
       document.getElementById('detailModal').classList.add('show');
@@ -369,14 +375,16 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
       var rows = data.rows || [];
       if (!rows.length) { show('stateEmpty', true); show('reportBody', false); document.getElementById('btnCsv').disabled = true; return; }
       show('stateEmpty', false); show('reportBody', true);
-      document.getElementById('hdrProject').textContent = data.project ? ('— ' + data.project.name) : '';
-      document.getElementById('ctxProject').textContent = data.project ? ((data.project.prefix ? (data.project.prefix + ' — ') : '') + data.project.name) : '';
+      var proj = data.context || data.project || {};
+      document.getElementById('hdrProject').textContent = proj.tproject_name ? ('— ' + proj.tproject_name) : (proj.name ? ('— ' + proj.name) : '');
+      document.getElementById('ctxProject').textContent = proj.tproject_name ? ((proj.prefix ? (proj.prefix + ' — ') : '') + proj.tproject_name) : (proj.name || '');
       var suiteName = t('tkd.filter.allSuites','All suites');
-      (data.filters && data.filters.suites || []).forEach(function (s) { if (String(s.id) === String(f.suite_id)) { suiteName = s.path_label || s.name; } });
+      (data.filters && data.filters.suites || []).forEach(function (s) { if (String(s.id) === String(f.suite_id)) { suiteName = s.path || s.path_label || s.name; } });
       document.getElementById('ctxSuite').textContent = suiteName;
       document.getElementById('ctxBand').textContent = (f.band === 'all') ? t('tkd.filter.allBands','All bands') : bandLabel(f.band);
-      renderBanner(data.verdict || 'no_data');
-      renderKpis(data.kpis || {});
+      var summary = data.summary || data.kpis || {};
+      renderBanner(summary.verdict || data.verdict || 'no_data');
+      renderKpis(summary);
       renderTable(rows);
       document.getElementById('btnCsv').disabled = false;
     }).catch(function (e) {
@@ -387,13 +395,14 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   function loadInit() {
     stateLoading();
     fetchJson(buildUrl('init')).then(function (data) {
-      if (data.project && data.project.id) { tprojectId = parseInt(data.project.id, 10) || tprojectId; }
+      var proj = data.context || data.project || {};
+      if (proj.tproject_id || proj.id) { tprojectId = parseInt(proj.tproject_id || proj.id, 10) || tprojectId; }
       fillSelect('suiteFilter', (data.filters && data.filters.suites) || [], 'tkd.filter.allSuites', 'All suites', params.get('suite_id') || '0');
       fillBandSelect(params.get('band') || 'all');
       var kwSel = document.getElementById('keywordFilter');
       kwSel.innerHTML = '<option value="0">' + esc(t('tkd.filter.allKeywords','All keywords')) + '</option>';
       ((data.filters && data.filters.keywords) || []).forEach(function (k) {
-        var o = document.createElement('option'); o.value = String(k.id); o.textContent = k.keyword; kwSel.appendChild(o);
+        var o = document.createElement('option'); o.value = String(k.id); o.textContent = k.name || k.keyword || ''; kwSel.appendChild(o);
       });
       var q0 = params.get('q') || ''; document.getElementById('qFilter').value = q0;
       loadReport();
