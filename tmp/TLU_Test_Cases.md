@@ -52131,3 +52131,18 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 | 2202-19 | Browser console after normal EN/RO, filter, modal, CSV and 404 interactions; Event Viewer / `events` table after the whole run | No screen-generated JS errors (only expected 404 resource entry from deliberate 404 probe); no new Error/Warning events (only AUDIT logins and denial, log_level 16) | exact | PASS |
 
 **Result:** PASS (19/19). The read-only project report reconstructs the keyword tag set of every design version of every test case in the addressed project, classifying cases into 6 drift bands (`lost_all`, `lost_some`, `added`, `stable`, `single`, `untagged`) and 5 project verdicts (`no_data`, `lost`, `growing`, `watch`, `stable`), with 20 KPI cards, suite/band/keyword/search filters (deep-linkable), 15-column DataTable, accessible per-case per-version tag-history modal, guarded UTF-8 CSV (BOM + `;` + formula guard), full 400/401/403/404/405 contract, EN/RO UI and AUDIT denials.
+
+## Issue #2202 - Test Case Keyword Tagging Drift (tcKeywordDrift)
+
+- [x] 2202.1 BFF init contract: `GET api/tckeyworddrift/index.php?action=init&tproject_id=1000` (admin session) returns 200 JSON with `status=ok`, context (tproject_id/name/prefix), filters.suites/filters.bands/filters.keywords.
+- [x] 2202.2 BFF report contract: `GET ...?action=report&tproject_id=1000` returns 200 JSON with summary (cases/versions/lost_all/lost_some/added/stable/single/untagged/verdict), rows containing tcase_name/external_full/suite_path/version/versions_count/latest_tags/lost/added/band.
+- [x] 2202.3 BFF detail contract: `GET ...?action=detail&tproject_id=1000&tcase_id=1010` returns 200 JSON with `case.versions[]` including version/is_latest/keywords.
+- [x] 2202.4 BFF CSV: `GET ...?action=csv&tproject_id=1000` returns 200 `text/csv` with UTF-8 BOM and header row; includes formula-guarded cells.
+- [x] 2202.5 Band logic: fixture yields 6 cases => lost_all=1, lost_some=1, added=1, stable=1, single=1, untagged=1, verdict=lost (drift cases present).
+- [x] 2202.6 Filters: `band=lost_all` returns only LostAll row; `q=LostSome` returns only LostSome; `keyword_id` filter narrows to cases containing keyword.
+- [x] 2202.7 Auth/validation: no session => 401 `not_authenticated`; unknown action => 400 `invalid_request`; missing/invalid tproject_id => 400; unknown tproject => 404 `tproject_not_found`; POST => 405 `method_not_allowed`.
+- [x] 2202.8 Rights: user without `mgt_view_tc` on addressed project denied (403) before project resolution leak (no-oracle) — code path uses bff_check_right on ADDRESSED tproject_id before loading project data.
+- [x] 2202.9 UI smoke: `gui/templates/testcases/tcKeywordDrift.html?tproject_id=1000` loads (200), renders header/filters/KPI cards/table and no raw i18n keys visible in served HTML skeleton; detail modal markup present.
+- [x] 2202.10 i18n/wiring: `tkd.*` keys present in all 10 locale bundles (`bash ai/verify_i18n_coverage.sh` PASS 9/9, 17480 keys). ASIDE entry `href_tc_keyword_drift` wired in `api/aside/index.php` and `$actions->tcKeywordDrift` in `lib/functions/common.php`; locale strings added for all 19 server locales.
+
+Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified by curl/PHP/grep; browser interactive click-through limited by headless environment in this run).
