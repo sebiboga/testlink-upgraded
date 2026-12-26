@@ -979,6 +979,10 @@ if ($show('tests_design')) {
         // result compared across every plan of the project (read-only report).
         $items[] = array('label' => lang_get('href_tc_plan_divergence'),
                          'href' => (string)$u('tcPlanDivergence'));
+        // Refs #2202: Test Case Keyword Tagging Drift - keyword continuity
+        // across every design version of the project's test cases (read-only).
+        $items[] = array('label' => lang_get('href_tc_keyword_drift'),
+                         'href' => (string)$u('tcKeywordDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

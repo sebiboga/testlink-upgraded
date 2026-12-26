@@ -3158,6 +3158,12 @@ function getActions(&$gui,$baseURL) {
   // which enforces mgt_view_tc on the addressed project before resolution.
   $actions->tcPlanDivergence =
     "/gui/templates/testcases/tcPlanDivergence.html?{$ctx}";
+  // Refs #2202: Test Case Keyword Tagging Drift (net-new read-only project
+  // report). Reconstructs keyword tag sets for every design version and
+  // detects lost/added tags after redesign. Backed by api/tckeyworddrift,
+  // which enforces mgt_view_tc on the addressed project before resolution.
+  $actions->tcKeywordDrift =
+    "/gui/templates/testcases/tcKeywordDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";

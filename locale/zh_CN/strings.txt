@@ -4293,3 +4293,4 @@ $TLS_link_report_req_link_freshness = "Requirement Link Freshness";
 $TLS_link_report_assignment_churn = "测试人员分配变动"; // Tester ownership changes across assigned units (Refs #2191)
 $TLS_href_tc_execution_evidence = "Test Case Execution Evidence Coverage"; // Test Case Execution Evidence Coverage (Refs #2199)
 $TLS_href_tc_plan_divergence = "Test Case Cross-Plan Result Divergence"; // Test Case Cross-Plan Result Divergence (Refs #2201)
+$TLS_href_tc_keyword_drift = "Test Case Keyword Tagging Drift"; // Test Case Keyword Tagging Drift (Refs #2202)
