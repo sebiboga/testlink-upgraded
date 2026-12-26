@@ -402,6 +402,10 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
         return $b['version'] - $a['version'];
     });
 
+    $nVersions = count($versionRows);
+    $nLatest = count($latestMap);
+    $nOlder = count($olderMap);
+
     $lostMap = array();
     foreach ($olderMap as $kid => $name) {
         if (!isset($latestMap[$kid])) {
@@ -409,9 +413,11 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
         }
     }
     $addedMap = array();
-    foreach ($latestMap as $kid => $name) {
-        if (!isset($olderMap[$kid])) {
-            $addedMap[$kid] = $name;
+    if ($nVersions > 1) {
+        foreach ($latestMap as $kid => $name) {
+            if (!isset($olderMap[$kid])) {
+                $addedMap[$kid] = $name;
+            }
         }
     }
     $stableMap = array();
@@ -433,9 +439,6 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
     $lost = $toList($lostMap);
     $added = $toList($addedMap);
     $stable = $toList($stableMap);
-    $nVersions = count($versionRows);
-    $nLatest = count($latestMap);
-    $nOlder = count($olderMap);
     $nLost = count($lost);
     $nAdded = count($added);
     $nStable = count($stable);
@@ -444,7 +447,7 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
         $band = 'lost_all';
     } elseif ($nLost > 0) {
         $band = 'lost_some';
-    } elseif ($nAdded > 0) {
+    } elseif ($nAdded > 0 && $nVersions > 1) {
         $band = 'added';
     } elseif ($nLatest > 0 && $nVersions > 1) {
         $band = 'stable';
