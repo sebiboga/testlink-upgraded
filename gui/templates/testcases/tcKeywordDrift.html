@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Case Keyword Tagging Drift of TestLink 2.0.1 (Refs #2202)">
+<title>Test Case Keyword Tagging Drift</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select, .toolbar input { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 220px; }
+.toolbar input::placeholder { color: #9aa0aa; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 112px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 13px; padding: 10px 14px; }
+table.dataTable tbody td { padding: 9px 14px; font-size: 13px; vertical-align: middle; }
+.badge-band { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; text-align: center; white-space: nowrap; }
+.badge-band.lost_all { background: #e05c5c; }
+.badge-band.lost_some { background: #d97706; }
+.badge-band.added { background: #2f9e44; }
+.badge-band.stable { background: #4ECDC4; color: #0d3f3c; }
+.badge-band.single { background: #7a828e; }
+.badge-band.untagged { background: #b0b5bd; }
+.chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #eef7f7; color: #17756e; }
+.chip.bad { background: #fdecea; color: #8a2b28; }
+.chip.warn { background: #fff6e5; color: #8a6216; }
+.tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; margin: 0 3px 3px 0; background: #eef7f7; color: #17756e; }
+.tag.lost { background: #fdecea; color: #8a2b28; }
+.tag.added { background: #eaf7ee; color: #23633a; }
+.tag.stable { background: #eef7f7; color: #17756e; }
+.btn-detail { background: #4ECDC4; color: #0d3f3c; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.btn-detail:hover { background: #3dbdb5; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+.modalbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9998; align-items: center; justify-content: center; }
+.modalbox.show { display: flex; }
+.modalwin { background: #fff; border-radius: 8px; width: 1000px; max-width: 94vw; max-height: 88vh; overflow: hidden; display: flex; flex-direction: column; }
+.modalhead { background: #22242a; color: #fff; padding: 12px 18px; font-size: 15px; font-weight: 700; }
+.modalbody { padding: 18px; font-size: 13px; overflow: auto; }
+.modalfoot { padding: 12px 18px; border-top: 1px solid #eee; text-align: right; background: #fafafa; }
+.modalfoot button { border-radius: 4px; padding: 6px 16px; font-size: 13px; cursor: pointer; border: 1px solid #ccc; background: #fff; }
+.detail-grid { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 14px; }
+.detail-grid .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.detail-grid .v { font-size: 13px; color: #22242a; font-weight: 600; max-width: 320px; }
+.detail-h { font-size: 13px; font-weight: 700; color: #22242a; margin: 16px 0 6px 0; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { background: #f2f4f7; color: #445; text-align: left; padding: 7px 9px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.data-table td { border-bottom: 1px solid #eee; padding: 7px 9px; vertical-align: top; }
+.detail-empty { color: #5c6470; padding: 10px 0; font-size: 12px; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-tags" style="margin-right:8px;"></i>
+  <span data-i18n="tkd.title">Test Case Keyword Tagging Drift</span>
+  <span class="sub" data-i18n="tkd.subtitle">keyword continuity across every design version of the project's test cases</span>
+</div>
+
+<div class="toolbar">
+  <button class="btn-teal" id="btnRefresh"><i class="fa fa-refresh"></i> <span data-i18n="tkd.refresh">Refresh</span></button>
+  <button class="btn-dark" id="btnCsv" disabled><i class="fa fa-download"></i> <span data-i18n="tkd.exportCsv">Export CSV</span></button>
+  <span class="spacer"></span>
+  <label for="selSuite" data-i18n="tkd.suite">Suite</label>
+  <select id="selSuite"></select>
+  <label for="selBand" data-i18n="tkd.band">Drift</label>
+  <select id="selBand"></select>
+  <label for="selKeyword" data-i18n="tkd.keyword">Keyword</label>
+  <select id="selKeyword"></select>
+  <label for="inpQ" data-i18n="tkd.search">Search</label>
+  <input id="inpQ" type="search" data-i18n-placeholder="tkd.searchPlaceholder" placeholder="Case, id, suite or keyword">
+  <button class="btn-dark" id="btnApply"><i class="fa fa-filter"></i> <span data-i18n="tkd.apply">Apply</span></button>
+  <button class="btn-dark" id="btnClose"><i class="fa fa-times"></i> <span data-i18n="tkd.close">Close</span></button>
+</div>
+
+<div id="stateBox"></div>
+<div id="bannerBox"></div>
+
+<div id="report" style="display:none;">
+  <div class="panel">
+    <h3><i class="fa fa-info-circle"></i><span data-i18n="tkd.contextTitle">Report context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="tkd.ctxProject">Test project</span><span class="v" id="ctxProject">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tkd.ctxScope">Scope</span><span class="v" id="ctxScope">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tkd.ctxBand">Drift filter</span><span class="v" id="ctxBand">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tkd.ctxKeyword">Keyword filter</span><span class="v" id="ctxKeyword">&mdash;</span></div>
+      <div class="ctx-item"><span class="k" data-i18n="tkd.ctxSearch">Search</span><span class="v" id="ctxSearch">&mdash;</span></div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3><i class="fa fa-gauge-high"></i><span data-i18n="tkd.summaryTitle">Keyword tagging drift overview</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="tkd.kpiCases">Test cases</div><div class="v" id="sCases">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiVersions">Design versions</div><div class="v" id="sVersions">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiKeywordsCatalogue">Project keywords</div><div class="v" id="sKeywordsCatalogue">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiKeywordsInUse">Keywords in use</div><div class="v" id="sKeywordsInUse">0</div></div>
+      <div class="card good"><div class="k" data-i18n="tkd.kpiTaggedCases">Tagged (latest)</div><div class="v" id="sTaggedCases">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="tkd.kpiUntaggedCases">Untagged (latest)</div><div class="v" id="sUntaggedCases">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiEverTaggedCases">Ever tagged</div><div class="v" id="sEverTaggedCases">0</div></div>
+      <div class="card good"><div class="k" data-i18n="tkd.kpiCoveragePct">Latest coverage %</div><div class="v" id="sCoveragePct">0%</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiLatestLinks">Latest tag links</div><div class="v" id="sLatestLinks">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiOlderLinks">Older tag links</div><div class="v" id="sOlderLinks">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="tkd.kpiLostLinks">Lost tag links</div><div class="v" id="sLostLinks">0</div></div>
+      <div class="card good"><div class="k" data-i18n="tkd.kpiAddedLinks">Added tag links</div><div class="v" id="sAddedLinks">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiStableLinks">Retained tag links</div><div class="v" id="sStableLinks">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="tkd.kpiLostAll">All tags lost</div><div class="v" id="sLostAll">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="tkd.kpiLostSome">Some tags lost</div><div class="v" id="sLostSome">0</div></div>
+      <div class="card good"><div class="k" data-i18n="tkd.kpiAdded">Tags added</div><div class="v" id="sAdded">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiStable">Stable tags</div><div class="v" id="sStable">0</div></div>
+      <div class="card info"><div class="k" data-i18n="tkd.kpiSingle">Single version</div><div class="v" id="sSingle">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="tkd.kpiDriftCases">Drift cases</div><div class="v" id="sDriftCases">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="tkd.kpiDriftRate">Drift %</div><div class="v" id="sDriftRate">0%</div></div>
+    </div>
+  </div>
+
+  <div class="table-wrap">
+    <table id="tbl" class="display" style="width:100%;">
+      <caption class="sr-only" data-i18n="tkd.tableCaption">Keyword tagging drift of every test case in the selected scope</caption>
+      <thead>
+        <tr>
+          <th scope="col" data-i18n="tkd.colExternalId">ID</th>
+          <th scope="col" data-i18n="tkd.colCaseName">Test case</th>
+          <th scope="col" data-i18n="tkd.colSuite">Suite</th>
+          <th scope="col" data-i18n="tkd.colVersion">Ver.</th>
+          <th scope="col" data-i18n="tkd.colVersionsCount">Versions</th>
+          <th scope="col" data-i18n="tkd.colBand">Drift</th>
+          <th scope="col" data-i18n="tkd.colLatestKeywords">Latest tags</th>
+          <th scope="col" data-i18n="tkd.colOlderKeywords">Older tags</th>
+          <th scope="col" data-i18n="tkd.colLostCount">Lost</th>
+          <th scope="col" data-i18n="tkd.colAddedCount">Added</th>
+          <th scope="col" data-i18n="tkd.colStableCount">Retained</th>
+          <th scope="col" data-i18n="tkd.colLostTags">Lost tags</th>
+          <th scope="col" data-i18n="tkd.colAddedTags">Added tags</th>
+          <th scope="col" data-i18n="tkd.colLatestTags">Latest tag set</th>
+          <th scope="col" data-i18n="tkd.colActions">Details</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</div>
+</main>
+
+<div class="footer"><span data-i18n="footers.tcKeywordDrift"></span><span id="localeSwitcher"></span></div>
+<div class="toast" id="toast"></div>
+
+<div class="modalbox" id="detailModal">
+  <div class="modalwin" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle" tabindex="-1">
+    <div class="modalhead"><i class="fa fa-tags"></i> <span id="detailModalTitle" data-i18n="tkd.detailsTitle">Test case keyword tagging drift details</span></div>
+    <div class="modalbody" id="detailModalBody"></div>
+    <div class="modalfoot"><button id="detailModalClose"><span data-i18n="tkd.closeModal">Close</span></button></div>
+  </div>
+</div>
+
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script>
+var API = '/api/tckeyworddrift/index.php';
+var currentData = null;
+var dt = null;
+
+function esc(v) {
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+function q(name) { return new URLSearchParams(window.location.search).get(name); }
+function stateFor(code, httpStatus, rawMessage) {
+  var map = {
+    not_authenticated: { cls: 'deny', title: 'tkd.deniedTitle', body: 'tkd.deniedBody' },
+    session_expired: { cls: 'deny', title: 'tkd.deniedTitle', body: 'tkd.expiredBody' },
+    no_right: { cls: 'deny', title: 'tkd.deniedTitle', body: 'tkd.noRightBody' },
+    tproject_not_found: { cls: 'warn', title: 'tkd.notFoundTitle', body: 'tkd.notFoundBody' },
+    tcase_not_found: { cls: 'warn', title: 'tkd.notFoundTitle', body: 'tkd.notFoundBody' },
+    invalid_request: { cls: 'warn', title: 'tkd.badRequestTitle', body: 'tkd.badRequestBody' },
+    invalid_parameter: { cls: 'warn', title: 'tkd.badRequestTitle', body: 'tkd.badRequestBody' },
+    method_not_allowed: { cls: 'warn', title: 'tkd.badRequestTitle', body: 'tkd.badRequestBody' }
+  };
+  var m = map[code] || { cls: 'warn', title: 'tkd.serverErrorTitle', body: 'tkd.serverErrorBody' };
+  var detail = (!map[code] && rawMessage) ? '<div class="code">' + esc(rawMessage) + '</div>' : '';
+  return '<div class="state ' + m.cls + '"><h4>' + esc(TLi18n.t(m.title)) + '</h4><div>'
+    + esc(TLi18n.t(m.body, { status: httpStatus })) + '</div>' + detail
+    + '<div class="code">' + esc(code || ('http_' + httpStatus)) + '</div></div>';
+}
+function showState(html) {
+  currentData = null;
+  $('#btnCsv').prop('disabled', true);
+  $('#report').hide();
+  $('#bannerBox').html('');
+  $('#stateBox').html(html);
+}
+function showLoading() {
+  showState('<div class="state"><div class="spinner"></div>' + esc(TLi18n.t('tkd.loading')) + '</div>');
+}
+function toast(msg, kind) {
+  var $t = $('#toast');
+  $t.attr('class', 'toast' + (kind ? ' ' + kind : '')).text(msg).fadeIn(180);
+  window.clearTimeout(toast._h);
+  toast._h = window.setTimeout(function () { $t.fadeOut(220); }, 3200);
+}
+function renderBanner(s) {
+  var html = '';
+  if (s.verdict === 'no_data') {
+    html = '<div class="banner info"><i class="fa fa-info-circle"></i><span>' + esc(TLi18n.t('tkd.bannerNoData')) + '</span></div>';
+  } else if (s.verdict === 'lost') {
+    html = '<div class="banner bad"><i class="fa fa-triangle-exclamation"></i><span>'
+      + esc(TLi18n.t('tkd.bannerLost', { loss_cases: s.loss_cases, lost_links: s.lost_links }))
+      + '</span></div>';
+  } else if (s.verdict === 'growing') {
+    html = '<div class="banner good"><i class="fa fa-circle-plus"></i><span>'
+      + esc(TLi18n.t('tkd.bannerGrowing', { added: s.added, added_links: s.added_links }))
+      + '</span></div>';
+  } else if (s.verdict === 'watch') {
+    html = '<div class="banner warn"><i class="fa fa-circle-exclamation"></i><span>'
+      + esc(TLi18n.t('tkd.bannerWatch', { untagged_cases: s.untagged_cases, coverage_pct: s.coverage_pct }))
+      + '</span></div>';
+  } else {
+    html = '<div class="banner good"><i class="fa fa-circle-check"></i><span>'
+      + esc(TLi18n.t('tkd.bannerStable', { stable: s.stable, single: s.single }))
+      + '</span></div>';
+  }
+  $('#bannerBox').html(html);
+}
+function scopeLabel(suiteId) {
+  if (!suiteId || String(suiteId) === '0') { return TLi18n.t('tkd.allSuites'); }
+  var found = '-';
+  $.each(currentData && currentData.filters ? currentData.filters.suites : [], function (i, s) {
+    if (String(s.id) === String(suiteId)) { found = s.path; }
+  });
+  return found;
+}
+function keywordLabel(kwId) {
+  if (!kwId || String(kwId) === '0') { return TLi18n.t('tkd.allKeywords'); }
+  var found = '-';
+  $.each(currentData && currentData.filters ? currentData.filters.keywords : [], function (i, k) {
+    if (String(k.id) === String(kwId)) { found = k.name; }
+  });
+  return found;
+}
+function bandLabel(band) { return TLi18n.t('tkd.band.' + band); }
+function tagChips(list, cls) {
+  if (!list || !list.length) { return '<span style="color:#9aa0aa;">-</span>'; }
+  var html = '';
+  $.each(list, function (i, t) {
+    html += '<span class="tag ' + cls + '">' + esc(t.name) + '</span>';
+  });
+  return html;
+}
+function renderSummary(data) {
+  var s = data.summary;
+  var f = data.filter || {};
+  $('#ctxProject').text(data.context.tproject_name || '-');
+  $('#ctxScope').text(scopeLabel(f.suite_id));
+  $('#ctxBand').text(f.band && f.band !== 'all' ? bandLabel(f.band) : TLi18n.t('tkd.allBands'));
+  $('#ctxKeyword').text(keywordLabel(f.keyword_id));
+  $('#ctxSearch').text(f.q || TLi18n.t('tkd.noSearch'));
+  $('#sCases').text(s.cases);
+  $('#sVersions').text(s.versions);
+  $('#sKeywordsCatalogue').text(s.keywords_catalogue);
+  $('#sKeywordsInUse').text(s.keywords_in_use);
+  $('#sTaggedCases').text(s.tagged_cases);
+  $('#sUntaggedCases').text(s.untagged_cases);
+  $('#sEverTaggedCases').text(s.ever_tagged_cases);
+  $('#sCoveragePct').text(String(s.coverage_pct || 0) + '%');
+  $('#sLatestLinks').text(s.latest_links);
+  $('#sOlderLinks').text(s.older_links);
+  $('#sLostLinks').text(s.lost_links);
+  $('#sAddedLinks').text(s.added_links);
+  $('#sStableLinks').text(s.stable_links);
+  $('#sLostAll').text(s.lost_all);
+  $('#sLostSome').text(s.lost_some);
+  $('#sAdded').text(s.added);
+  $('#sStable').text(s.stable);
+  $('#sSingle').text(s.single);
+  $('#sDriftCases').text(s.drift_cases);
+  $('#sDriftRate').text(String(s.drift_rate || 0) + '%');
+}
+function renderTable(data) {
+  var rows = '';
+  $.each(data.rows, function (i, r) {
+    var flags = '';
+    if (parseInt(r.lost_count, 10) > 0) {
+      flags += ' <span class="chip bad" title="' + esc(TLi18n.t('tkd.chipLost')) + '">'
+        + esc(TLi18n.t('tkd.chipIssue')) + '</span>';
+    }
+    if (parseInt(r.added_count, 10) > 0) {
+      flags += ' <span class="chip warn" title="' + esc(TLi18n.t('tkd.chipAdded')) + '">'
+        + esc(TLi18n.t('tkd.chipIssue')) + '</span>';
+    }
+    rows += '<tr>'
+      + '<td>' + esc(r.external_full || r.external_id || '-') + '</td>'
+      + '<td><strong>' + esc(r.tcase_name) + '</strong>' + flags + '</td>'
+      + '<td>' + esc(r.suite_path || '-') + '</td>'
+      + '<td>' + (parseInt(r.version, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.versions_count, 10) || 0) + '</td>'
+      + '<td><span class="badge-band ' + esc(r.band) + '">' + esc(bandLabel(r.band)) + '</span></td>'
+      + '<td>' + (parseInt(r.latest_keywords, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.older_keywords, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.lost_count, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.added_count, 10) || 0) + '</td>'
+      + '<td>' + (parseInt(r.stable_count, 10) || 0) + '</td>'
+      + '<td>' + tagChips(r.lost, 'lost') + '</td>'
+      + '<td>' + tagChips(r.added, 'added') + '</td>'
+      + '<td>' + tagChips(r.latest_tags, 'stable') + '</td>'
+      + '<td><button type="button" class="btn-detail" data-case="' + esc(r.tcase_id) + '" '
+      + 'data-name="' + esc(r.tcase_name) + '"><i class="fa fa-eye"></i> '
+      + esc(TLi18n.t('tkd.detailsBtn')) + '</button></td>'
+      + '</tr>';
+  });
+  if (dt) { dt.destroy(); dt = null; }
+  $('#tbl thead th').removeAttr('aria-label aria-sort');
+  if (rows === '') {
+    var emptyMsg = (parseInt(data.summary.cases, 10) || 0) === 0
+      ? TLi18n.t('tkd.bannerNoData') : TLi18n.t('tkd.noRows');
+    $('#tbl tbody').html('<tr><td colspan="15" style="color:#5c6470;text-align:center;">'
+      + esc(emptyMsg) + '</td></tr>');
+    return;
+  }
+  $('#tbl tbody').html(rows);
+  dt = $('#tbl').DataTable({
+    paging: true, pageLength: 25, searching: true, info: true,
+    order: [], columnDefs: [{ targets: [14], orderable: false }]
+  });
+  setTimeout(function () {
+    var $inp = $('#tbl').closest('.dataTables_wrapper').find('.dataTables_filter input[type=search]');
+    if ($inp.length) {
+      if (!$inp.attr('id')) { $inp.attr('id', 'tcKeywordDriftTableSearch'); }
+      if (!$inp.attr('name')) { $inp.attr('name', 'tcKeywordDriftTableSearch'); }
+    }
+  }, 0);
+}
+var filtersInitialised = false;
+function fillFilters(filters, filter) {
+  var suite = '<option value="0">' + esc(TLi18n.t('tkd.allSuites')) + '</option>';
+  $.each(filters.suites || [], function (i, s) {
+    suite += '<option value="' + s.id + '">' + esc(s.path) + '</option>';
+  });
+  $('#selSuite').html(suite).val(String(filter && filter.suite_id ? filter.suite_id : 0));
+  var band = '<option value="all">' + esc(TLi18n.t('tkd.allBands')) + '</option>';
+  $.each(filters.bands || [], function (i, b) {
+    band += '<option value="' + esc(b.key) + '">' + esc(TLi18n.t(b.label_key)) + '</option>';
+  });
+  $('#selBand').html(band).val(filter && filter.band ? String(filter.band) : 'all');
+  var keyword = '<option value="0">' + esc(TLi18n.t('tkd.allKeywords')) + '</option>';
+  $.each(filters.keywords || [], function (i, k) {
+    keyword += '<option value="' + k.id + '">' + esc(k.name) + '</option>';
+  });
+  $('#selKeyword').html(keyword).val(String(filter && filter.keyword_id ? filter.keyword_id : 0));
+  $('#inpQ').val(filter && filter.q ? filter.q : '');
+  filtersInitialised = true;
+}
+function buildParams(action) {
+  var params = new URLSearchParams({ action: action, tproject_id: q('tproject_id') });
+  var suite = $('#selSuite').val() || (filtersInitialised ? '' : q('suite_id')) || '0';
+  if (suite && suite !== '0') { params.set('suite_id', suite); }
+  var band = $('#selBand').val() || (filtersInitialised ? '' : q('band')) || 'all';
+  if (band && band !== 'all') { params.set('band', band); }
+  var keyword = $('#selKeyword').val() || (filtersInitialised ? '' : q('keyword_id')) || '0';
+  if (keyword && keyword !== '0') { params.set('keyword_id', keyword); }
+  var term = $.trim($('#inpQ').val() || (filtersInitialised ? '' : q('q')) || '');
+  if (term) { params.set('q', term); }
+  return params;
+}
+function load() {
+  var tprojectId = q('tproject_id');
+  if (!tprojectId || !/^[0-9]+$/.test(String(tprojectId))) {
+    showState('<div class="state warn"><h4>' + esc(TLi18n.t('tkd.badRequestTitle')) + '</h4><div>'
+      + esc(TLi18n.t('tkd.missingContext')) + '</div><div class="code">tproject_id</div></div>');
+    return;
+  }
+  showLoading();
+  var params = buildParams('report');
+  $.ajax({
+    url: API, method: 'GET', data: params.toString(), dataType: 'json',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).done(function (data) {
+    if (!data || data.status !== 'ok') {
+      showState(stateFor(data && data.code, 200, data && data.message));
+      return;
+    }
+    currentData = data;
+    $('#btnCsv').prop('disabled', !(data.rows && data.rows.length));
+    fillFilters(data.filters, data.filter);
+    renderSummary(data);
+    renderBanner(data.summary);
+    $('#stateBox').html('');
+    $('#report').show();
+    renderTable(data);
+  }).fail(function (xhr) {
+    var body = null;
+    try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+    if (xhr.status === 401) {
+      var code = (body && body.code) || 'not_authenticated';
+      if (code === 'session_expired' || code === 'not_authenticated') {
+        window.location.href = '/login.php?note=expired&destination='
+          + encodeURIComponent(window.location.pathname + window.location.search);
+        return;
+      }
+    }
+    showState(stateFor(body && body.code, xhr.status, (body && body.message) || null));
+  });
+}
+
+var detailTrigger = null;
+function setBackgroundInert(inert) {
+  $('.header, .toolbar, #bannerBox, #stateBox, #report, .footer').each(function () {
+    if (inert) {
+      this.setAttribute('inert', 'inert');
+      this.setAttribute('aria-hidden', 'true');
+    } else {
+      this.removeAttribute('inert');
+      this.removeAttribute('aria-hidden');
+    }
+  });
+}
+function closeDetailModal() {
+  $('#detailModal').removeClass('show');
+  setBackgroundInert(false);
+  if (detailTrigger && detailTrigger.length) { detailTrigger.trigger('focus'); }
+  detailTrigger = null;
+}
+function openDetailModal(tcaseId, name, trigger) {
+  detailTrigger = trigger ? $(trigger) : null;
+  $('#detailModal').addClass('show');
+  setBackgroundInert(true);
+  $('.modalwin').trigger('focus');
+  $('#detailModalTitle').text(TLi18n.t('tkd.detailsTitle') + ' - ' + name);
+  $('#detailModalBody').html('<div class="detail-empty"><span class="spinner"></span>'
+    + esc(TLi18n.t('tkd.loading')) + '</div>');
+  var params = new URLSearchParams({ action: 'detail', tproject_id: q('tproject_id'), tcase_id: tcaseId });
+  var suite = $('#selSuite').val();
+  if (suite && suite !== '0') { params.set('suite_id', suite); }
+  $.ajax({
+    url: API, method: 'GET', data: params.toString(), dataType: 'json',
+    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+  }).done(function (data) {
+    if (!data || data.status !== 'ok' || !data.case) {
+      $('#detailModalBody').html('<div class="detail-empty">' + esc(TLi18n.t('tkd.detailsError')) + '</div>');
+      return;
+    }
+    var c = data.case;
+    var html = '<div class="detail-grid">'
+      + '<div><span class="k">' + esc(TLi18n.t('tkd.colExternalId')) + '</span><span class="v">' + esc(c.external_full || '-') + '</span></div>'
+      + '<div><span class="k">' + esc(TLi18n.t('tkd.colCaseName')) + '</span><span class="v">' + esc(c.tcase_name) + '</span></div>'
+      + '<div><span class="k">' + esc(TLi18n.t('tkd.colSuite')) + '</span><span class="v">' + esc(c.suite_path || '-') + '</span></div>'
+      + '<div><span class="k">' + esc(TLi18n.t('tkd.colBand')) + '</span><span class="v">' + esc(bandLabel(c.band)) + '</span></div>'
+      + '<div><span class="k">' + esc(TLi18n.t('tkd.colVersionsCount')) + '</span><span class="v">' + (parseInt(c.versions_count, 10) || 0) + '</span></div>'
+      + '<div><span class="k">' + esc(TLi18n.t('tkd.colLatestKeywords')) + '</span><span class="v">' + (parseInt(c.latest_keywords, 10) || 0) + '</span></div>'
+      + '</div>';
+    if (c.summary) {
+      html += '<div class="detail-h">' + esc(TLi18n.t('tkd.detailSummary')) + '</div><div class="detail-empty">' + esc(c.summary) + '</div>';
+    }
+    html += '<div class="detail-h">' + esc(TLi18n.t('tkd.detailsDiffTitle')) + '</div>';
+    html += '<table class="data-table"><tbody>';
+    var metrics = [
+      ['tkd.dMetricLost', c.lost_count],
+      ['tkd.dMetricAdded', c.added_count],
+      ['tkd.dMetricStable', c.stable_count],
+      ['tkd.dMetricOlderLinks', c.older_links],
+      ['tkd.dMetricLatestLinks', c.latest_keywords],
+      ['tkd.dMetricModTs', c.modification_ts || '-'],
+    ];
+    $.each(metrics, function (i, m) {
+      html += '<tr><th style="width:220px;">' + esc(TLi18n.t(m[0])) + '</th><td>' + esc(m[1]) + '</td></tr>';
+    });
+    html += '</tbody></table>';
+    html += '<div class="detail-h">' + esc(TLi18n.t('tkd.detailsLostTitle')) + '</div>'
+      + '<div class="detail-empty">' + tagChips(c.lost, 'lost') + '</div>';
+    html += '<div class="detail-h">' + esc(TLi18n.t('tkd.detailsAddedTitle')) + '</div>'
+      + '<div class="detail-empty">' + tagChips(c.added, 'added') + '</div>';
+    html += '<div class="detail-h">' + esc(TLi18n.t('tkd.detailsStableTitle')) + '</div>'
+      + '<div class="detail-empty">' + tagChips(c.stable, 'stable') + '</div>';
+    html += '<div class="detail-h">' + esc(TLi18n.t('tkd.detailsVersionsTitle')) + '</div>';
+    if (!c.versions || !c.versions.length) {
+      html += '<div class="detail-empty">' + esc(TLi18n.t('tkd.detailsNoVersions')) + '</div>';
+    } else {
+      html += '<table class="data-table"><thead><tr>'
+        + '<th>' + esc(TLi18n.t('tkd.vColVersion')) + '</th>'
+        + '<th>' + esc(TLi18n.t('tkd.vColLatest')) + '</th>'
+        + '<th>' + esc(TLi18n.t('tkd.vColCreation')) + '</th>'
+        + '<th>' + esc(TLi18n.t('tkd.vColTags')) + '</th></tr></thead><tbody>';
+      $.each(c.versions, function (i, v) {
+        html += '<tr>'
+          + '<td>' + (parseInt(v.version, 10) || 0) + '</td>'
+          + '<td>' + (v.is_latest ? esc(TLi18n.t('tkd.yes')) : '-') + '</td>'
+          + '<td>' + esc(v.creation_ts || '-') + '</td>'
+          + '<td>' + tagChips(v.keywords, 'stable') + '</td></tr>';
+      });
+      html += '</tbody></table>';
+    }
+    $('#detailModalBody').html(html);
+  }).fail(function (xhr) {
+    var body = null;
+    try { body = JSON.parse(xhr.responseText); } catch (e) { body = null; }
+    if (xhr.status === 401) {
+      window.location.href = '/login.php?note=expired&destination='
+        + encodeURIComponent(window.location.pathname + window.location.search);
+      return;
+    }
+    $('#detailModalBody').html('<div class="detail-empty">' + esc(TLi18n.t('tkd.detailsError'))
+      + ' <span class="code">' + esc((body && body.code) || ('http_' + xhr.status)) + '</span></div>');
+  });
+}
+function exportCsv() {
+  if (!currentData || !currentData.rows || !currentData.rows.length) {
+    toast(TLi18n.t('tkd.nothingToExport'), 'err');
+    return;
+  }
+  $('#btnCsv').prop('disabled', true);
+  var params = buildParams('csv');
+  var xhr = new XMLHttpRequest();
+  xhr.open('GET', API + '?' + params.toString(), true);
+  xhr.responseType = 'blob';
+  xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
+  xhr.onload = function () {
+    $('#btnCsv').prop('disabled', false);
+    if (xhr.status === 401) {
+      window.location.href = '/login.php?note=expired&destination='
+        + encodeURIComponent(window.location.pathname + window.location.search);
+      return;
+    }
+    if (xhr.status !== 200) {
+      toast(TLi18n.t('tkd.csvFailed'), 'err');
+      return;
+    }
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(xhr.response);
+    a.download = 'test-case-keyword-drift-tproject-' + (currentData.context.tproject_id || 0) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    window.setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    toast(TLi18n.t('tkd.csvDone'));
+  };
+  xhr.onerror = function () {
+    $('#btnCsv').prop('disabled', false);
+    toast(TLi18n.t('tkd.csvFailed'), 'err');
+  };
+  xhr.send();
+}
+$(function () {
+  $('#btnRefresh').on('click', load);
+  $('#btnApply').on('click', load);
+  $('#inpQ').on('keydown', function (e) { if (e.key === 'Enter') { load(); } });
+  $('#btnCsv').on('click', exportCsv);
+  $('#btnClose').on('click', function () {
+    if (window.opener && !window.opener.closed) { window.close(); return; }
+    window.location.href = '/index.php';
+  });
+  $('#detailModal').on('click', function (e) { if (e.target === this) { closeDetailModal(); } });
+  $(document).on('keydown', function (e) {
+    if (e.key === 'Escape' && $('#detailModal').hasClass('show')) { closeDetailModal(); }
+  });
+  $('#detailModal').on('keydown', function (e) {
+    if (e.key !== 'Tab') { return; }
+    var $f = $('.modalwin').find('a[href], button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])');
+    if (!$f.length) { return; }
+    var first = $f.first().get(0);
+    var last = $f.last().get(0);
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
+  $('#detailModalClose').on('click', closeDetailModal);
+  $('#tbl tbody').on('click', '.btn-detail', function () {
+    openDetailModal($(this).attr('data-case'), $(this).attr('data-name'), this);
+  });
+  TLi18n.load(function () {
+    TLi18n.apply();
+    document.title = TLi18n.t('tkd.title') + ' - TestLink 2.0.1';
+    TLi18n.initLocaleSwitcher('#localeSwitcher');
+    load();
+  });
+});
+</script>
+</body>
+</html>
