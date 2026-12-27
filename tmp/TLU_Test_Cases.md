@@ -52146,3 +52146,29 @@ Suite executed: 2026-12-18 on sebiboga branch. Fixture builds 10010/10011 in pro
 - [x] 2202.10 i18n/wiring: `tkd.*` keys present in all 10 locale bundles (`bash ai/verify_i18n_coverage.sh` PASS 9/9, 17480 keys). ASIDE entry `href_tc_keyword_drift` wired in `api/aside/index.php` and `$actions->tcKeywordDrift` in `lib/functions/common.php`; locale strings added for all 19 server locales.
 
 Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified by curl/PHP/grep; browser interactive click-through limited by headless environment in this run).
+
+## Issue #2203 — Test Case Step Continuity Drift (tcStepDrift)
+
+| ID | Step | Expected | Evidence | Result |
+|---|---|---|---|---|
+| 2203-01 | Log in admin/admin, expand ASIDE `Test Case Design` and open `Test Case Step Continuity Drift` | Screen opens with context `TSD2203`, 10 KPI cards, `Step loss detected` banner, 7-row 13-column DataTable and no raw `tsd.*` keys | exact; fixture `tmp/fixtures_2203.php` (2 suites, 7 cases, 12 design versions covering all 7 bands); screenshot `docs/screenshots/2203-stepdrift-normal.png` | PASS |
+| 2203-02 | Inspect unfiltered KPIs for fixture `TSD2203` | 7 cases, 12 design versions, 11 latest active steps, band counts lost_all 1, lost_some 1, expected_drift 1, added 1, stable 1, single 1, no_steps 1; verdict `at_risk` | exact; BFF `report` payload verified | PASS |
+| 2203-03 | Verify all 7 band classifications on the fixture | `Lost All Steps`=lost_all, `Lost Some Steps`=lost_some, `Expected Result Drift`=expected_drift, `Growing Steps`=added, `Stable Steps`=stable, `Single Version`=single, `Empty Case`=no_steps | exact; row level metrics (lost/dropped/added/changed_expected) match version step sets | PASS |
+| 2203-04 | Select Suite `TSD2203 / Drift Root / Drift Child` and Band `Steps added`, press Apply | Context shows child suite and `Steps added`, KPI cases=4 (suite scope), only `Growing Steps` row in table; Export CSV enabled | exact; screenshot `docs/screenshots/2203-stepdrift-filtered.png` | PASS |
+| 2203-05 | Reset filters, click History on `Expected Result Drift` | Modal shows 2 version blocks: v2 (Latest, 2 active steps, `submit form`→`silent success`, `check mail`→empty) and v1 (`confirmation dialog`, `mail received`), band `Expected result drift` | exact; screenshot `docs/screenshots/2203-stepdrift-detail.png` | PASS |
+| 2203-06 | Close modal via Escape | Modal disappears, report intact, no console errors | exact | PASS |
+| 2203-07 | Click Export CSV | `GET action=csv&tproject_id=197` returns HTTP 200 `text/csv` with UTF-8 BOM, `;` separator, 14-column header and 7 rows (header + 7 data lines) | exact | PASS |
+| 2203-08 | Set Language `Română` (`locale=ro_RO`) | Header, subtitle, toolbar, 7 band options, banner, KPI cards, column headers, footer and verdict localized in Romanian with no raw `tsd.*` keys | exact; screenshot `docs/screenshots/2203-stepdrift-ro.png` | PASS |
+| 2203-09 | Open with deep-link `?tproject_id=197&suite_id=199&band=lost_all` | Suite and band selects prefilled, scoped KPIs empty for child suite and `No test cases` state card shown | exact | PASS |
+| 2203-10 | Open with `?tproject_id=197&band=expected_drift&q=Expected` | Prefills band + search, single `Expected Result Drift` row, context shows band + search text | exact | PASS |
+| 2203-11 | `GET ?action=init&tproject_id=197` | 200 JSON with `TSD2203`/`TSD`, 2 suite options, 7 bands, 5 verdicts | exact | PASS |
+| 2203-12 | `GET ?action=report&tproject_id=197&band=lost_some` and `&suite_id=198` and `&q=Growing` | 1 / 3 / 1 rows respectively; `q` matches name, suite path and external id | exact | PASS |
+| 2203-13 | `GET ?action=detail&tproject_id=197&tcase_id=<Lost All Steps>` and `?tcase_id=999999` | 200 detail with 2 versions (v2 zero steps, v1 3 steps); `404 tcase_not_found` for unknown case | exact | PASS |
+| 2203-14 | `GET ?action=csv` with band + suite filters | Filtered rows only, BOM + `;` + formula guard on leading `=+-@` cells | exact | PASS |
+| 2203-15 | Invalid `action=bogus`, missing `tproject_id`, unknown `tproject_id=999999` | `400 invalid_request`, `400 invalid_request`, `404 tproject_not_found` | exact | PASS |
+| 2203-16 | `POST ?action=report&tproject_id=197` | `405 method_not_allowed` with `Allow: GET, HEAD` | exact | PASS |
+| 2203-17 | Login `tsd_norights` (role 3), call BFF for `tproject_id=197` and open the screen | `403 no_right` (before project resolution, no existence oracle), AUDIT denial logged, screen renders `Report unavailable` / `code: no_right` card with CSV disabled | exact; screenshot `docs/screenshots/2203-stepdrift-norights.png` | PASS |
+| 2203-18 | Guards/gates: `php -l` on BFF, `bash ai/verify_i18n_coverage.sh`, `TLU_REQUIRE_SUITE="Issue #2203" bash ai/verify_test_suites.sh` | PHP lint clean; i18n 9/9 (17622 keys, 0 missing); suite gate PASS | exact | PASS |
+| 2203-19 | Browser console after EN/RO, filter, modal, CSV and negative probes; Event Viewer / `events` table | No JS errors (only expected HTTP status entry from deliberate negative probes); no new Error/Warning events (AUDIT log_level 16 only) | exact | PASS |
+
+**Result:** PASS (19/19). Net-new read-only project report reconstructing active steps for every design version of every test case, classifying 7 continuity bands (`lost_all`, `lost_some`, `expected_drift`, `added`, `stable`, `single`, `no_steps`) and 5 verdicts, with 10 KPI cards, deep-linkable suite/band/search filters, 13-column DataTable, accessible per-case per-version step-history modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and AUDIT denials.
