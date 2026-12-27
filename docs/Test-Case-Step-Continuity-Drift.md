@@ -66,7 +66,7 @@ Security: `bffSameOriginGuard()` + `bffEnforceSession()`; `mgt_view_tc` checked 
 ## Wiring and i18n
 - ASIDE `Test Case Design` entry via `$TLS_href_tc_step_drift` (19 server locales).
 - `$actions->tcStepDrift` in `lib/functions/common.php`.
-- `tsd.*` (86 keys) + `footers.tcStepDrift` in all 10 client locale bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS, 17622 keys, 0 missing).
+- `tsd.*` (85 keys) + `footers.tcStepDrift` in all 10 client locale bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS, 17622 keys, 0 missing).
 
 ## Verification
 Fixture `tmp/fixtures_2203.php` (2 suites, 7 cases, 12 design versions covering all 7 bands, 1 no-rights user). Suite `Issue #2203` 19/19 PASS; browser-verified EN/RO normal, filters, deep links, empty state, step-history modal, Escape, CSV, 403 and negative API states; console clean; Event Viewer AUDIT only. Screenshots: normal, filtered, detail, RO, no-rights. Bug #2204 (`TLi18n.ready` undefined → raw keys on load) fixed with `TLi18n.load`.
