@@ -449,7 +449,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   });
 
   function boot() { applyI18n(); fillBandSelect(params.get('band') || 'all'); loadInit(); }
-  if (window.TLi18n && typeof TLi18n.ready === 'function') { TLi18n.ready(boot); }
+  if (window.TLi18n && typeof TLi18n.load === 'function') { TLi18n.load(boot); }
   else if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }
   else { boot(); }
 })();
