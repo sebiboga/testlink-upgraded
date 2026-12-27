@@ -354,7 +354,12 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
         pageLength: 25,
         order: [[9, 'asc'], [1, 'asc']],
         autoWidth: false,
-        language: lang
+        language: lang,
+        initComplete: function () {
+          var searchInput = document.querySelector('#reportTable_filter input');
+          if (searchInput && !searchInput.id) { searchInput.id = 'reportTableSearch'; }
+          if (searchInput && !searchInput.name) { searchInput.name = 'reportTableSearch'; }
+        }
       });
     } else {
       dt.clear();
