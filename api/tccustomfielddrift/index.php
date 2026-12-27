@@ -478,6 +478,7 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
         'external_id' => $ext,
         'external_full' => ($ext > 0)
             ? (($projectPrefix !== '' ? $projectPrefix . '-' : '') . $ext) : '',
+        'has_external_id' => ($ext > 0),
         'suite_id' => intval($cases[$id]['suite']),
         'suite_path' => $tcfdWalk($cases[$id]['suite']),
         'version' => $m ? intval($m['version']) : 0,

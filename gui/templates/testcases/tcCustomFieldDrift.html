@@ -338,7 +338,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     (rows || []).forEach(function (r) {
       var tr = document.createElement('tr');
       tr.innerHTML = ''
-        + '<td>' + esc(r.external_full || r.external_id) + '</td>'
+        + '<td>' + esc((r.has_external_id === false) ? '' : (r.external_full || r.external_id)) + '</td>'
         + '<td>' + esc(r.tcase_name || '') + '</td>'
         + '<td>' + esc(r.suite_path || '') + '</td>'
         + '<td>' + esc(r.version) + '</td>'
