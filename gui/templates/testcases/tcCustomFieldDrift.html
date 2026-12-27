@@ -332,31 +332,35 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   }
 
   function renderTable(rows) {
-    if (dt) { dt.destroy(); dt = null; }
-    var tbody = document.getElementById('reportTbody');
-    tbody.innerHTML = '';
-    (rows || []).forEach(function (r) {
-      var tr = document.createElement('tr');
-      tr.innerHTML = ''
-        + '<td>' + esc((r.has_external_id === false) ? '' : (r.external_full || r.external_id)) + '</td>'
-        + '<td>' + esc(r.tcase_name || '') + '</td>'
-        + '<td>' + esc(r.suite_path || '') + '</td>'
-        + '<td>' + esc(r.version) + '</td>'
-        + '<td>' + esc(r.versions_count || 0) + '</td>'
-        + '<td>' + fieldTags(r.latest_field_values, '') + '</td>'
-        + '<td>' + fieldTags(r.lost, 'lost') + '</td>'
-        + '<td>' + fieldTags(r.changed, 'changed') + '</td>'
-        + '<td>' + fieldTags(r.added, 'added') + '</td>'
-        + '<td><span class="badge-band ' + esc(r.band) + '">' + esc(bandLabel(r.band)) + '</span></td>'
-        + '<td><button class="btn-detail" data-tcase-id="' + esc(r.tcase_id) + '">' + esc(t('tcfd.btn.detail','History')) + '</button></td>';
-      tbody.appendChild(tr);
+    var data = (rows || []).map(function (r) {
+      return [
+        esc((r.has_external_id === false) ? '' : (r.external_full || r.external_id)),
+        esc(r.tcase_name || ''),
+        esc(r.suite_path || ''),
+        esc(r.version),
+        esc(r.versions_count || 0),
+        fieldTags(r.latest_field_values, ''),
+        fieldTags(r.lost, 'lost'),
+        fieldTags(r.changed, 'changed'),
+        fieldTags(r.added, 'added'),
+        '<span class="badge-band ' + esc(r.band) + '">' + esc(bandLabel(r.band)) + '</span>',
+        '<button class="btn-detail" data-tcase-id="' + esc(r.tcase_id) + '">' + esc(t('tcfd.btn.detail','History')) + '</button>'
+      ];
     });
-    dt = $('#reportTable').DataTable({
-      pageLength: 25,
-      order: [[9, 'asc'], [1, 'asc']],
-      autoWidth: false,
-      language: { search: t('tcfd.dt.search','Search:'), lengthMenu: t('tcfd.dt.length','Show _MENU_'), info: t('tcfd.dt.info','Showing _START_ to _END_ of _TOTAL_'), infoEmpty: t('tcfd.dt.empty','No entries'), zeroRecords: t('tcfd.dt.zero','No matching records'), paginate: { previous: t('tcfd.dt.prev','Previous'), next: t('tcfd.dt.next','Next') } }
-    });
+    var lang = { search: t('tcfd.dt.search','Search:'), lengthMenu: t('tcfd.dt.length','Show _MENU_'), info: t('tcfd.dt.info','Showing _START_ to _END_ of _TOTAL_'), infoEmpty: t('tcfd.dt.empty','No entries'), zeroRecords: t('tcfd.dt.zero','No matching records'), paginate: { previous: t('tcfd.dt.prev','Previous'), next: t('tcfd.dt.next','Next') } };
+    if (!dt) {
+      dt = $('#reportTable').DataTable({
+        data: data,
+        pageLength: 25,
+        order: [[9, 'asc'], [1, 'asc']],
+        autoWidth: false,
+        language: lang
+      });
+    } else {
+      dt.clear();
+      dt.rows.add(data);
+      dt.draw();
+    }
   }
 
   function driftLine(title, list, cls) {
