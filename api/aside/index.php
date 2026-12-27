@@ -987,6 +987,10 @@ if ($show('tests_design')) {
         // every design version of the project's test cases (read-only).
         $items[] = array('label' => lang_get('href_tc_step_drift'),
                          'href' => (string)$u('tcStepDrift'));
+        // Refs #2205: Test Case Custom Field Value Drift - active design
+        // custom-field value continuity across every design version (read-only).
+        $items[] = array('label' => lang_get('href_tc_custom_field_drift'),
+                         'href' => (string)$u('tcCustomFieldDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

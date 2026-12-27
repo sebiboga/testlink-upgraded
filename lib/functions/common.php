@@ -3170,6 +3170,12 @@ function getActions(&$gui,$baseURL) {
   // api/tcstepdrift, which enforces mgt_view_tc on the addressed project.
   $actions->tcStepDrift =
     "/gui/templates/testcases/tcStepDrift.html?{$ctx}";
+  // Refs #2205: Test Case Custom Field Value Drift (net-new read-only project
+  // report). Reconstructs active design custom-field values of every design
+  // version and detects lost/changed/added values after redesign. Backed by
+  // api/tccustomfielddrift, which enforces mgt_view_tc on the addressed project.
+  $actions->tcCustomFieldDrift =
+    "/gui/templates/testcases/tcCustomFieldDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
