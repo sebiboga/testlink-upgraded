@@ -64,8 +64,17 @@ function tctdDecode($value)
     return html_entity_decode((string)$value, ENT_QUOTES | ENT_HTML5, 'UTF-8');
 }
 
+function tctdLen($value)
+{
+    $s = (string)$value;
+    return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
+}
+
 function tctdTrim($value)
 {
+    if (is_array($value)) {
+        tctdFail(400, 'invalid_parameter', 'Invalid text parameter');
+    }
     $s = (string)$value;
     if (function_exists('mb_scrub') && function_exists('mb_check_encoding') &&
         !mb_check_encoding($s, 'UTF-8')) {
@@ -135,6 +144,9 @@ if (is_null($user)) {
     tctdFail(401, 'not_authenticated', 'User not found');
 }
 
+if (isset($_GET['action']) && is_array($_GET['action'])) {
+    tctdFail(400, 'invalid_request', 'Unknown action');
+}
 $action = strtolower(trim((string)($_GET['action'] ?? 'init')));
 if (!in_array($action, array('init', 'report', 'detail', 'csv'), true)) {
     tctdFail(400, 'invalid_request', 'Unknown action');
@@ -233,12 +245,18 @@ $bandCatalogue = array();
 foreach ($bands as $b) {
     $bandCatalogue[] = array('key' => $b, 'label_key' => 'tctd.band.' . $b);
 }
+if (isset($_GET['band']) && is_array($_GET['band'])) {
+    tctdFail(400, 'invalid_parameter', 'Unknown band');
+}
 $bandFilter = strtolower(trim((string)($_GET['band'] ?? 'all')));
 if ($bandFilter !== 'all' && !in_array($bandFilter, $bands, true)) {
     tctdFail(400, 'invalid_parameter', 'Unknown band');
 }
 
 $fields = array('summary', 'preconditions');
+if (isset($_GET['field']) && is_array($_GET['field'])) {
+    tctdFail(400, 'invalid_parameter', 'Unknown field');
+}
 $fieldFilter = strtolower(trim((string)($_GET['field'] ?? 'all')));
 if ($fieldFilter !== 'all' && !in_array($fieldFilter, $fields, true)) {
     tctdFail(400, 'invalid_parameter', 'Unknown field');
@@ -384,7 +402,7 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase, $fields,
             'label_key' => 'tctd.field.' . $f,
             'status' => 'blank',
             'retention_pct' => 0,
-            'latest_len' => strlen($latestVal),
+            'latest_len' => tctdLen($latestVal),
             'older_count' => count($olderVals),
             'value' => $latestVal,
             'older_value' => '',
@@ -481,8 +499,8 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase, $fields,
             'is_latest' => ($m !== null && intval($v['tcversion_id']) === intval($m['tcversion_id'])),
             'summary' => $v['summary'],
             'preconditions' => $v['preconditions'],
-            'summary_len' => strlen($v['summary']),
-            'preconditions_len' => strlen($v['preconditions']),
+            'summary_len' => tctdLen($v['summary']),
+            'preconditions_len' => tctdLen($v['preconditions']),
         );
     }
     usort($versionRows, function ($a, $b) {
@@ -522,7 +540,7 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase, $fields,
         'changed' => $changed,
         'added' => $added,
         'stable' => $stable,
-        'narrative_chars' => ($m ? strlen($m['summary']) + strlen($m['preconditions']) : 0),
+        'narrative_chars' => ($m ? tctdLen($m['summary']) + tctdLen($m['preconditions']) : 0),
         'band' => $band,
         'versions' => $versionRows,
         'search_text' => $searchText,
