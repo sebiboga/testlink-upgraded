@@ -204,6 +204,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   var params = new URLSearchParams(window.location.search);
   var tprojectId = parseInt(params.get('tproject_id') || '0', 10) || 0;
   var dt = null;
+  var lastFocus = null;
 
   function t(key, fallback) {
     if (window.TLi18n && typeof TLi18n.t === 'function') {
@@ -348,6 +349,21 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     });
   }
 
+  function setBackgroundInert(on) {
+    var main = document.querySelector('main');
+    if (!main) { return; }
+    Array.prototype.forEach.call(main.children, function (el) {
+      if (el.id === 'detailModal') { return; }
+      if (on) {
+        el.setAttribute('inert', '');
+        el.setAttribute('aria-hidden', 'true');
+      } else {
+        el.removeAttribute('inert');
+        el.removeAttribute('aria-hidden');
+      }
+    });
+  }
+
   function openDetail(tcaseId, suiteId) {
     fetchJson(buildUrl('detail', {tcase_id: tcaseId, suite_id: suiteId || 0})).then(function (data) {
       var item = data.tcase || {};
@@ -392,20 +408,29 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
         block.innerHTML = head + table;
         host.appendChild(block);
       });
+      lastFocus = document.activeElement;
+      setBackgroundInert(true);
       document.getElementById('detailModal').classList.add('show');
+      document.getElementById('detailClose').focus();
     }).catch(function (e) { toast((e && e.message) || t('tsd.err.detail', 'Detail load failed'), true); });
   }
 
-  function closeDetail() { document.getElementById('detailModal').classList.remove('show'); }
+  function closeDetail() {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    modal.classList.remove('show');
+    setBackgroundInert(false);
+    if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+    lastFocus = null;
+  }
 
   function loadReport() {
     stateLoading();
     var f = currentFilters();
     fetchJson(buildUrl('report', f)).then(function (data) {
-      show('stateLoading', false); show('stateError', false);
+      show('stateLoading', false); show('stateError', false); show('reportBody', true);
       var rows = data.rows || [];
-      if (!rows.length) { show('stateEmpty', true); show('reportBody', false); document.getElementById('btnCsv').disabled = true; return; }
-      show('stateEmpty', false); show('reportBody', true);
+      show('stateEmpty', rows.length === 0);
       document.getElementById('hdrProject').textContent = data.project_name ? ('— ' + data.project_name) : '';
       document.getElementById('ctxProject').textContent = (data.prefix ? (data.prefix + ' — ') : '') + (data.project_name || '');
       var suiteName = t('tsd.filter.allSuites', 'All suites');
@@ -416,7 +441,12 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
       renderBanner(data.verdict || 'no_data');
       renderKpis(data.kpi || {}, data.band_counts || {});
       renderTable(rows);
-      document.getElementById('btnCsv').disabled = false;
+      document.getElementById('btnCsv').disabled = !(data.kpi && data.kpi.cases > 0);
+      var nextParams = new URLSearchParams(window.location.search);
+      nextParams.set('suite_id', f.suite_id);
+      nextParams.set('band', f.band);
+      if (f.q) { nextParams.set('q', f.q); } else { nextParams.delete('q'); }
+      history.replaceState(null, '', window.location.pathname + '?' + nextParams.toString());
     }).catch(function (e) {
       stateError(e.code || 'error', e.message || t('tsd.state.error', 'Report unavailable'));
     });
@@ -437,11 +467,19 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   function exportCsv() { window.location = buildUrl('csv', currentFilters()); }
 
   document.getElementById('btnApply').addEventListener('click', loadReport);
-  document.getElementById('btnRefresh').addEventListener('click', loadInit);
+  document.getElementById('btnRefresh').addEventListener('click', loadReport);
   document.getElementById('btnCsv').addEventListener('click', exportCsv);
   document.getElementById('detailClose').addEventListener('click', closeDetail);
   document.getElementById('detailModal').addEventListener('click', function (e) { if (e.target === this) { closeDetail(); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDetail(); } });
+  document.addEventListener('keydown', function (e) {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    if (e.key === 'Escape') { closeDetail(); return; }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      document.getElementById('detailClose').focus();
+    }
+  });
   document.getElementById('reportTable').addEventListener('click', function (e) {
     var btn = e.target.closest('.btn-detail');
     if (!btn) { return; }

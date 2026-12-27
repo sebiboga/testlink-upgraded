@@ -250,7 +250,7 @@ if (count($caseIds) > 0) {
             "SELECT v.id AS version_node_id, v.parent_id AS tcase_id, " .
             "       v.name AS version_name, v.node_order, " .
             "       tv.id AS tcversion_id, tv.version, tv.status, tv.active, " .
-            "       tv.is_open, tv.summary, tv.preconditions, " .
+            "       tv.is_open, tv.tc_external_id, tv.summary, tv.preconditions, " .
             "       tv.creation_ts, tv.modification_ts, tv.author_id, tv.updater_id " .
             "FROM {$tbl['nodes_hierarchy']} v " .
             "JOIN {$tbl['tcversions']} tv ON tv.id = v.id " .
@@ -374,7 +374,7 @@ foreach ($cases as $c) {
 
     $olderSigs = array();
     $olderMaxSteps = 0;
-    $changedExpected = 0;
+    $changedExpectedKeys = array();
     foreach ($older as $v) {
         $vn = intval($v['version_node_id']);
         $oSteps = array_values(array_filter(
@@ -391,11 +391,12 @@ foreach ($cases as $c) {
             if ($a !== '' && array_key_exists($a, $latestActionToExpected)) {
                 $oldExpected = tsdTrim(tsdDecode($s['expected_results']));
                 if ($oldExpected !== '' && $latestActionToExpected[$a] !== $oldExpected) {
-                    $changedExpected++;
+                    $changedExpectedKeys[$a] = true;
                 }
             }
         }
     }
+    $changedExpected = count($changedExpectedKeys);
 
     $droppedSigs = count(array_diff(array_keys($olderSigs), array_keys($latestSigs)));
     $newSigs = count(array_diff(array_keys($latestSigs), array_keys($olderSigs)));
@@ -434,7 +435,9 @@ foreach ($cases as $c) {
     $rows[] = array(
         'tcase_id' => $tc,
         'name' => tsdDecode(tsdTrim($c['name'])),
-        'external_id' => intval($latest['tc_external_id'] ?? 0),
+        'external_id' => intval($latest['tc_external_id']),
+        'external_full' => (intval($latest['tc_external_id']) > 0)
+            ? ((string)$project['prefix'] . '-' . intval($latest['tc_external_id'])) : '',
         'suite_path' => $pathOf(intval($c['parent_id'])),
         'suite_id' => intval($c['parent_id']),
         'version_count' => count($vers),
@@ -463,12 +466,13 @@ if ($kpi['cases'] === 0) {
     $verdict = 'stable';
 }
 
+$allRows = $rows;
 if ($q !== '') {
     $needle = mb_strtolower($q, 'UTF-8');
     $rows = array_values(array_filter($rows, function ($r) use ($needle) {
         return mb_strpos(mb_strtolower($r['name'], 'UTF-8'), $needle, 0, 'UTF-8') !== false
             || mb_strpos(mb_strtolower($r['suite_path'], 'UTF-8'), $needle, 0, 'UTF-8') !== false
-            || mb_strpos((string)$r['external_id'], $needle, 0, 'UTF-8') !== false;
+            || mb_strpos(mb_strtolower($r['external_full'], 'UTF-8'), $needle, 0, 'UTF-8') !== false;
     }));
 }
 if ($band !== '') {
@@ -517,22 +521,10 @@ if ($action === 'detail') {
         tsdFail(404, 'tcase_not_found', 'Test case not found in project scope');
     }
     $match = null;
-    foreach ($rows as $r) {
+    foreach ($allRows as $r) {
         if ($r['tcase_id'] === $tcaseId) {
             $match = $r;
             break;
-        }
-    }
-    if ($match === null) {
-        foreach ($cases as $c) {
-            if (intval($c['id']) === $tcaseId) {
-                $match = array(
-                    'tcase_id' => $tcaseId,
-                    'name' => tsdDecode(tsdTrim($c['name'])),
-                    'suite_path' => $pathOf(intval($c['parent_id'])),
-                );
-                break;
-            }
         }
     }
     tsdOut($base + array(
@@ -545,7 +537,7 @@ if ($action === 'csv') {
     header('Content-Type: text/csv; charset=utf-8');
     header('Content-Disposition: attachment; filename="tc_step_drift_' .
            intval($tprojectId) . '.csv"');
-    $cols = array('tcase_id', 'external_id', 'name', 'suite_path',
+    $cols = array('tcase_id', 'external_full', 'name', 'suite_path',
                   'band', 'version_count', 'latest_version', 'latest_steps',
                   'older_max_steps', 'lost_steps', 'dropped_signatures',
                   'added_steps', 'changed_expected', 'modification_ts');
