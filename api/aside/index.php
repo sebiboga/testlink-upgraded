@@ -991,6 +991,10 @@ if ($show('tests_design')) {
         // custom-field value continuity across every design version (read-only).
         $items[] = array('label' => lang_get('href_tc_custom_field_drift'),
                          'href' => (string)$u('tcCustomFieldDrift'));
+        // Refs #2206: Test Case Narrative Drift - summary/preconditions
+        // continuity across every design version (read-only).
+        $items[] = array('label' => lang_get('href_tc_text_drift'),
+                         'href' => (string)$u('tcTextDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

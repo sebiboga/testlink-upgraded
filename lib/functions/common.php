@@ -3176,6 +3176,12 @@ function getActions(&$gui,$baseURL) {
   // api/tccustomfielddrift, which enforces mgt_view_tc on the addressed project.
   $actions->tcCustomFieldDrift =
     "/gui/templates/testcases/tcCustomFieldDrift.html?{$ctx}";
+  // Refs #2206: Test Case Narrative Drift (net-new read-only project
+  // report). Reconstructs summary and preconditions of every design version
+  // and detects lost/changed/added narrative after redesign. Backed by
+  // api/tctextdrift, which enforces mgt_view_tc on the addressed project.
+  $actions->tcTextDrift =
+    "/gui/templates/testcases/tcTextDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
