@@ -3164,6 +3164,12 @@ function getActions(&$gui,$baseURL) {
   // which enforces mgt_view_tc on the addressed project before resolution.
   $actions->tcKeywordDrift =
     "/gui/templates/testcases/tcKeywordDrift.html?{$ctx}";
+  // Refs #2203: Test Case Step Continuity Drift (net-new read-only project
+  // report). Reconstructs active steps of every design version and detects
+  // lost steps / changed expected results after redesign. Backed by
+  // api/tcstepdrift, which enforces mgt_view_tc on the addressed project.
+  $actions->tcStepDrift =
+    "/gui/templates/testcases/tcStepDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";

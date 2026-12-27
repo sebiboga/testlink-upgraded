@@ -983,6 +983,10 @@ if ($show('tests_design')) {
         // across every design version of the project's test cases (read-only).
         $items[] = array('label' => lang_get('href_tc_keyword_drift'),
                          'href' => (string)$u('tcKeywordDrift'));
+        // Refs #2203: Test Case Step Continuity Drift - step survival across
+        // every design version of the project's test cases (read-only).
+        $items[] = array('label' => lang_get('href_tc_step_drift'),
+                         'href' => (string)$u('tcStepDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),
