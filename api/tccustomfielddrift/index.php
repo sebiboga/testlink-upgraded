@@ -76,6 +76,13 @@ function tcfdTrim($value)
     return is_string($t) ? $t : $s;
 }
 
+function tcfdLower($s)
+{
+    return function_exists('mb_strtolower')
+        ? mb_strtolower((string)$s, 'UTF-8')
+        : strtolower((string)$s);
+}
+
 function tcfdCsvCell($v)
 {
     $s = (string)$v;
@@ -384,6 +391,7 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
     $versionList = $versionsByCase[$id] ?? array();
     $latestMap = array();
     $olderMap = array();
+    $olderMulti = array();
     $versionRows = array();
     foreach ($versionList as $v) {
         $isLatest = ($m !== null && intval($v['tcversion_id']) === intval($m['tcversion_id']));
@@ -396,8 +404,8 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
             } else {
                 if (!isset($olderMap[$fid])) {
                     $olderMap[$fid] = $f['value'];
-                } elseif (strcasecmp((string)$olderMap[$fid], (string)$f['value']) !== 0) {
-                    $olderMap[$fid] = '__MULTI__';
+                } elseif (tcfdLower($olderMap[$fid]) !== tcfdLower($f['value'])) {
+                    $olderMulti[$fid] = true;
                 }
             }
         }
@@ -430,15 +438,15 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
             if ($nVersions > 1) {
                 $added[] = array('field_id' => intval($fid), 'name' => $fieldNames[$fid], 'label' => $fieldLabels[$fid], 'value' => $val);
             }
-        } elseif ($olderMap[$fid] === '__MULTI__' || strcasecmp((string)$olderMap[$fid], (string)$val) !== 0) {
-            $changed[] = array('field_id' => intval($fid), 'name' => $fieldNames[$fid], 'label' => $fieldLabels[$fid], 'value' => $val, 'older_value' => $olderMap[$fid] === '__MULTI__' ? '' : $olderMap[$fid]);
+        } elseif (!empty($olderMulti[$fid]) || tcfdLower($olderMap[$fid]) !== tcfdLower($val)) {
+            $changed[] = array('field_id' => intval($fid), 'name' => $fieldNames[$fid], 'label' => $fieldLabels[$fid], 'value' => $val, 'older_value' => empty($olderMulti[$fid]) ? $olderMap[$fid] : '');
         } else {
             $stable[] = array('field_id' => intval($fid), 'name' => $fieldNames[$fid], 'label' => $fieldLabels[$fid], 'value' => $val);
         }
     }
     foreach ($olderMap as $fid => $val) {
         if (!isset($latestMap[$fid])) {
-            $lost[] = array('field_id' => intval($fid), 'name' => $fieldNames[$fid], 'label' => $fieldLabels[$fid], 'value' => $val === '__MULTI__' ? '' : $val);
+            $lost[] = array('field_id' => intval($fid), 'name' => $fieldNames[$fid], 'label' => $fieldLabels[$fid], 'value' => $val);
         }
     }
     usort($lost, function ($a, $b) { return strcasecmp($a['label'], $b['label']); });
@@ -652,7 +660,7 @@ if ($action === 'csv') {
     $name = 'tc-custom-field-drift-' . intval($tprojectId) . '.csv';
     header('Content-Disposition: attachment; filename="' . $name . '"');
     $cols = array(
-        'tcase_id', 'external_id', 'tcase_name', 'suite_path', 'version',
+        'tcase_id', 'external_full', 'tcase_name', 'suite_path', 'version',
         'versions_count', 'band', 'latest_fields', 'older_fields',
         'lost_count', 'changed_count', 'added_count', 'stable_count',
         'lost_fields', 'changed_fields', 'added_fields', 'latest_values',
@@ -664,6 +672,9 @@ if ($action === 'csv') {
     foreach ($rows as $r) {
         $pairs = function ($list) {
             return implode(', ', array_map(function ($f) {
+                if (isset($f['older_value']) && $f['older_value'] !== '') {
+                    return $f['label'] . ': ' . $f['older_value'] . ' -> ' . $f['value'];
+                }
                 return $f['label'] . ': ' . $f['value'];
             }, $list));
         };

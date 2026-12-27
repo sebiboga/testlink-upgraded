@@ -214,6 +214,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   var params = new URLSearchParams(window.location.search);
   var tprojectId = parseInt(params.get('tproject_id') || '0', 10) || 0;
   var dt = null;
+  var lastFocus = null;
 
   function t(key, fallback) {
     if (window.TLi18n && typeof TLi18n.t === 'function') {
@@ -249,6 +250,11 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
         var data = null;
         try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
         if (!r.ok || !data || data.status !== 'ok') {
+          var code = (data && data.code) || ('http_' + r.status);
+          if (code === 'session_expired' || code === 'not_authenticated' || r.status === 401) {
+            window.location.href = '/login.php?note=expired';
+            return;
+          }
           var err = (data && (data.message || data.code)) || ('HTTP ' + r.status);
           var code = (data && data.code) || ('http_' + r.status);
           var eobj = new Error(err); eobj.code = code; throw eobj;
@@ -327,6 +333,9 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     return list.map(function (f) {
       var label = f.label || f.name || '';
       var val = (f.value !== undefined && f.value !== null && f.value !== '') ? (': ' + f.value) : '';
+      if (cls === 'changed' && f.older_value !== undefined && f.older_value !== null && f.older_value !== '') {
+        val = ': ' + f.older_value + ' → ' + (f.value !== undefined && f.value !== null ? f.value : '');
+      }
       return '<span class="tag ' + (cls || '') + '">' + esc(label + val) + '</span>';
     }).join(' ');
   }
@@ -352,7 +361,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
       dt = $('#reportTable').DataTable({
         data: data,
         pageLength: 25,
-        order: [[9, 'asc'], [1, 'asc']],
+        order: [],
         autoWidth: false,
         language: lang,
         initComplete: function () {
@@ -371,6 +380,21 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   function driftLine(title, list, cls) {
     if (!list || !list.length) { return ''; }
     return '<div style="margin-bottom:6px;"><strong>' + esc(title) + ':</strong> ' + fieldTags(list, cls) + '</div>';
+  }
+
+  function setBackgroundInert(on) {
+    var main = document.querySelector('main');
+    if (!main) { return; }
+    Array.prototype.forEach.call(main.children, function (el) {
+      if (el.id === 'detailModal') { return; }
+      if (on) {
+        el.setAttribute('inert', '');
+        el.setAttribute('aria-hidden', 'true');
+      } else {
+        el.removeAttribute('inert');
+        el.removeAttribute('aria-hidden');
+      }
+    });
   }
 
   function openDetail(tcaseId) {
@@ -393,14 +417,20 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
         tr.innerHTML = '<td>' + esc(v.version) + '</td><td>' + latestMark + '</td><td>' + fieldTags(v.fields, '') + '</td>';
         body.appendChild(tr);
       });
+      lastFocus = document.activeElement;
+      setBackgroundInert(true);
       document.getElementById('detailModal').classList.add('show');
+      document.getElementById('detailClose').focus();
     }).catch(function (e) { toast((e && e.message) || t('tcfd.err.detail','Detail load failed'), true); });
   }
 
   function closeDetail() {
-    document.getElementById('detailModal').classList.remove('show');
-    var btn = document.querySelector('.btn-detail:focus');
-    if (btn) { btn.focus(); }
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    modal.classList.remove('show');
+    setBackgroundInert(false);
+    if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+    lastFocus = null;
   }
 
   function loadReport() {
@@ -453,7 +483,12 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   document.getElementById('btnCsv').addEventListener('click', exportCsv);
   document.getElementById('detailClose').addEventListener('click', closeDetail);
   document.getElementById('detailModal').addEventListener('click', function (e) { if (e.target === this) { closeDetail(); } });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDetail(); } });
+  document.addEventListener('keydown', function (e) {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    if (e.key === 'Escape') { closeDetail(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); document.getElementById('detailClose').focus(); }
+  });
   document.getElementById('reportTable').addEventListener('click', function (e) {
     var btn = e.target.closest('.btn-detail');
     if (!btn) { return; }
