@@ -3037,3 +3037,5 @@ $TLS_href_tc_keyword_drift = "Test Case Keyword Tagging Drift"; // Test Case Key
 $TLS_href_tc_step_drift = "Test Case Step Continuity Drift"; // Test Case Step Continuity Drift (Refs #2203)
 $TLS_href_tc_custom_field_drift = "Test Case Custom Field Value Drift"; // Test Case Custom Field Value Drift (Refs #2205)
 $TLS_href_tc_text_drift = "Test Case Narrative Drift"; // Test Case Narrative Drift (Refs #2206)
+
+$TLS_href_tc_req_drift = "Test Case Requirement Link Drift"; // Test Case Requirement Link Drift (Refs #2207)

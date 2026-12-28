@@ -3182,6 +3182,12 @@ function getActions(&$gui,$baseURL) {
   // api/tctextdrift, which enforces mgt_view_tc on the addressed project.
   $actions->tcTextDrift =
     "/gui/templates/testcases/tcTextDrift.html?{$ctx}";
+  // Refs #2207: Test Case Requirement Link Drift (net-new read-only project
+  // report). Reconstructs active requirement links of every design version
+  // and detects lost/added links after redesign. Backed by api/tcreqdrift,
+  // which enforces mgt_view_tc on the addressed project.
+  $actions->tcReqDrift =
+    "/gui/templates/testcases/tcReqDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";

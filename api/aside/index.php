@@ -995,6 +995,10 @@ if ($show('tests_design')) {
         // continuity across every design version (read-only).
         $items[] = array('label' => lang_get('href_tc_text_drift'),
                          'href' => (string)$u('tcTextDrift'));
+        // Refs #2207: Test Case Requirement Link Drift - requirement-link
+        // continuity across every design version (read-only).
+        $items[] = array('label' => lang_get('href_tc_req_drift'),
+                         'href' => (string)$u('tcReqDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),
