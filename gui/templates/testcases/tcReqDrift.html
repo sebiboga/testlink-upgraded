@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Test Case Requirement Link Drift report of TestLink 2.0.1 (Refs #2207)">
+<title>Test Case Requirement Link Drift</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin-right: 4px; }
+.toolbar select, .toolbar input { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 260px; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #444; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #4ECDC4; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.cards { display: flex; flex-wrap: wrap; gap: 14px; }
+.card { flex: 1 1 116px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #777; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 0 24px 24px 24px; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 12px; padding: 10px 10px; white-space: nowrap; }
+table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: middle; }
+.badge-band { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; }
+.badge-band.lost_all { background: #c0392b; }
+.badge-band.lost_some { background: #e08a2c; }
+.badge-band.added { background: #3a87ad; }
+.badge-band.stable { background: #2f9e44; }
+.badge-band.single { background: #6c757d; }
+.badge-band.unlinked { background: #8a6d3b; }
+.btn-detail { background: #4ECDC4; color: #0d3f3c; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-weight: 600; }
+.btn-detail:hover { background: #3dbdb5; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: none !important; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ddd; border-radius: 4px; padding: 4px 8px; }
+.footer { padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 2000; display: none; }
+.toast.err { background: #e05c5c; }
+.modalbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9998; align-items: center; justify-content: center; }
+.modalbox.show { display: flex; }
+.modalwin { background: #fff; border-radius: 8px; width: 900px; max-width: 95vw; max-height: 88vh; overflow: hidden; display: flex; flex-direction: column; }
+.modalhead { background: #22242a; color: #fff; padding: 12px 18px; font-size: 15px; font-weight: 700; }
+.modalbody { padding: 18px; font-size: 13px; overflow: auto; }
+.modalfoot { padding: 12px 18px; border-top: 1px solid #eee; text-align: right; background: #fafafa; }
+.modalfoot button { border-radius: 4px; padding: 6px 16px; font-size: 13px; cursor: pointer; border: 1px solid #ccc; background: #fff; }
+.detail-grid { display: flex; flex-wrap: wrap; gap: 8px 26px; margin-bottom: 14px; }
+.detail-grid .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.detail-grid .v { font-size: 13px; color: #22242a; font-weight: 600; }
+.detail-lines { margin-bottom: 14px; }
+.detail-line { margin-bottom: 6px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { background: #f2f4f7; color: #445; text-align: left; padding: 7px 9px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.data-table td { border-bottom: 1px solid #eee; padding: 7px 9px; vertical-align: top; }
+.tag { display: inline-block; background: #eef7f7; color: #17756e; border: 1px solid #cfe8e6; border-radius: 10px; padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 11px; }
+.tag.lost { background: #fdecea; color: #8a2b28; border-color: #f2c9c7; }
+.tag.added { background: #eaf4fb; color: #1f5f86; border-color: #cfe3f1; }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+</style>
+</head>
+<body>
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-link" style="margin-right:8px;"></i>
+  <span data-i18n="trdr.title">Test Case Requirement Link Drift</span>
+  <span class="sub" data-i18n="trdr.subtitle">Requirement traceability across design versions</span>
+  <span class="sub" id="hdrProject"></span>
+</div>
+<div class="toolbar">
+  <label for="suiteFilter" data-i18n="trdr.filter.suite">Suite</label>
+  <select id="suiteFilter"><option value="0" data-i18n="trdr.filter.allSuites">All suites</option></select>
+  <label for="bandFilter" data-i18n="trdr.filter.band">Band</label>
+  <select id="bandFilter">
+    <option value="all" data-i18n="trdr.filter.allBands">All bands</option>
+    <option value="lost_all" data-i18n="trdr.band.lost_all">Lost all</option>
+    <option value="lost_some" data-i18n="trdr.band.lost_some">Lost some</option>
+    <option value="added" data-i18n="trdr.band.added">Added</option>
+    <option value="stable" data-i18n="trdr.band.stable">Stable</option>
+    <option value="single" data-i18n="trdr.band.single">Single version</option>
+    <option value="unlinked" data-i18n="trdr.band.unlinked">Unlinked</option>
+  </select>
+  <label for="reqFilter" data-i18n="trdr.filter.requirement">Requirement</label>
+  <select id="reqFilter"><option value="0" data-i18n="trdr.filter.allRequirements">All requirements</option></select>
+  <label for="qFilter" data-i18n="trdr.filter.search">Search</label>
+  <input id="qFilter" type="text" data-i18n-placeholder="trdr.filter.searchPh" placeholder="External ID or name">
+  <button id="btnApply" class="btn-teal" data-i18n="trdr.filter.apply">Apply</button>
+  <div class="spacer"></div>
+  <button id="btnCsv" class="btn-dark" disabled><i class="fa fa-download"></i> <span data-i18n="trdr.btn.csv">Export CSV</span></button>
+  <button id="btnRefresh" class="btn-dark"><i class="fa fa-refresh"></i> <span data-i18n="trdr.btn.refresh">Refresh</span></button>
+</div>
+
+<div id="stateLoading" class="state"><span class="spinner"></span><span data-i18n="trdr.state.loading">Loading report...</span></div>
+<div id="stateError" class="state deny" style="display:none;"><h4 id="errTitle" data-i18n="trdr.state.error">Report unavailable</h4><div id="errMsg"></div><div id="errCode" class="code"></div></div>
+<div id="stateEmpty" class="state warn" style="display:none;"><h4 data-i18n="trdr.state.emptyTitle">No test cases</h4><div data-i18n="trdr.state.empty">No test cases found for the selected filters.</div></div>
+
+<div id="reportBody" style="display:none;">
+  <div id="banner" class="banner info"><i id="bannerIcon" class="fa fa-info-circle"></i><div><strong id="bannerTitle"></strong> <span id="bannerMsg"></span></div></div>
+  <div class="panel">
+    <h3><i class="fa fa-folder-open"></i><span data-i18n="trdr.ctx.title">Project context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="trdr.ctx.project">Project</span><span class="v" id="ctxProject"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="trdr.ctx.suite">Suite filter</span><span class="v" id="ctxSuite"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="trdr.ctx.band">Band filter</span><span class="v" id="ctxBand"></span></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h3><i class="fa fa-bar-chart"></i><span data-i18n="trdr.kpi.title">Summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="trdr.kpi.cases">Test cases</div><div class="v" id="kCases">0</div></div>
+      <div class="card info"><div class="k" data-i18n="trdr.kpi.versions">Versions</div><div class="v" id="kVersions">0</div></div>
+      <div class="card info"><div class="k" data-i18n="trdr.kpi.coverage">Linked cases %</div><div class="v" id="kCoverage">0</div></div>
+      <div class="card good"><div class="k" data-i18n="trdr.kpi.linkedCases">Linked cases</div><div class="v" id="kLinkedCases">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="trdr.kpi.unlinkedCases">Unlinked cases</div><div class="v" id="kUnlinkedCases">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="trdr.kpi.lostAll">Lost all links</div><div class="v" id="kLostAll">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="trdr.kpi.lostSome">Lost some links</div><div class="v" id="kLostSome">0</div></div>
+      <div class="card info"><div class="k" data-i18n="trdr.kpi.added">Links added</div><div class="v" id="kAdded">0</div></div>
+      <div class="card good"><div class="k" data-i18n="trdr.kpi.stable">Stable</div><div class="v" id="kStable">0</div></div>
+      <div class="card"><div class="k" data-i18n="trdr.kpi.single">Single version</div><div class="v" id="kSingle">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="trdr.kpi.lostLinks">Lost links</div><div class="v" id="kLostLinks">0</div></div>
+      <div class="card info"><div class="k" data-i18n="trdr.kpi.reqsInUse">Requirements in use</div><div class="v" id="kReqsInUse">0</div></div>
+    </div>
+  </div>
+  <div class="panel table-wrap">
+    <h3><i class="fa fa-table"></i><span data-i18n="trdr.table.title">Test cases</span></h3>
+    <table id="reportTable" class="table table-striped table-bordered" style="width:100%">
+      <thead><tr>
+        <th data-i18n="trdr.col.externalId">External ID</th>
+        <th data-i18n="trdr.col.name">Test case</th>
+        <th data-i18n="trdr.col.suite">Suite</th>
+        <th data-i18n="trdr.col.latest">Latest version</th>
+        <th data-i18n="trdr.col.versions">Versions</th>
+        <th data-i18n="trdr.col.latestReqs">Latest requirements</th>
+        <th data-i18n="trdr.col.lost">Lost requirements</th>
+        <th data-i18n="trdr.col.added">Added requirements</th>
+        <th data-i18n="trdr.col.band">Band</th>
+        <th data-i18n="trdr.col.actions">Actions</th>
+      </tr></thead>
+      <tbody id="reportTbody"></tbody>
+    </table>
+  </div>
+</div>
+
+<div id="detailModal" class="modalbox" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modalwin">
+    <div class="modalhead"><span id="detailTitle" data-i18n="trdr.detail.title">Requirement link history</span></div>
+    <div class="modalbody">
+      <div class="detail-grid">
+        <div><span class="k" data-i18n="trdr.col.externalId">External ID</span><span class="v" id="dExtId"></span></div>
+        <div><span class="k" data-i18n="trdr.col.name">Test case</span><span class="v" id="dName"></span></div>
+        <div><span class="k" data-i18n="trdr.col.suite">Suite</span><span class="v" id="dSuite"></span></div>
+        <div><span class="k" data-i18n="trdr.col.band">Band</span><span class="v" id="dBand"></span></div>
+      </div>
+      <div class="detail-lines" id="dLines"></div>
+      <table class="data-table">
+        <thead><tr>
+          <th data-i18n="trdr.detail.version">Version</th>
+          <th data-i18n="trdr.detail.latest">Latest?</th>
+          <th data-i18n="trdr.detail.requirements">Requirements</th>
+          <th data-i18n="trdr.detail.modified">Modified</th>
+        </tr></thead>
+        <tbody id="detailBody"></tbody>
+      </table>
+    </div>
+    <div class="modalfoot"><button id="detailClose" data-i18n="trdr.btn.close">Close</button></div>
+  </div>
+</div>
+<div id="toast" class="toast"></div>
+<div class="footer" data-i18n="trdr.footer">TestLink 2.0.1 — Test Case Requirement Link Drift (read-only)</div>
+</main>
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BFF = '/api/tcreqdrift/index.php';
+  var params = new URLSearchParams(window.location.search);
+  var tprojectId = parseInt(params.get('tproject_id') || '0', 10) || 0;
+  var dt = null;
+  var lastFocus = null;
+
+  function t(key, fallback) {
+    if (window.TLi18n && typeof TLi18n.t === 'function') {
+      var v = TLi18n.t(key);
+      if (v && v !== key) { return v; }
+    }
+    return fallback || key;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function show(id, on) { var el = document.getElementById(id); if (el) { el.style.display = on ? '' : 'none'; } }
+  function toast(msg, err) { var el = document.getElementById('toast'); el.textContent = msg; el.className = 'toast' + (err ? ' err' : ''); el.style.display = 'block'; setTimeout(function(){ el.style.display='none'; }, 2600); }
+
+  function bandLabel(band) { return t('trdr.band.' + band, band); }
+  function verdictLabel(v) { return t('trdr.verdict.' + v, v); }
+  function verdictMsg(v) { return t('trdr.verdictMsg.' + v, ''); }
+
+  function stateMessage(code, msg) {
+    var known = ['invalid_request', 'invalid_parameter', 'not_authenticated', 'session_expired',
+                 'no_right', 'tproject_not_found', 'tcase_not_found', 'method_not_allowed'];
+    if (code && known.indexOf(code) >= 0) {
+      return t('trdr.state.' + code, msg || code);
+    }
+    return msg || code || t('trdr.state.error', 'Report unavailable');
+  }
+
+  function applyI18n() {
+    document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n'), el.textContent); });
+    document.querySelectorAll('[data-i18n-placeholder]').forEach(function (el) { el.placeholder = t(el.getAttribute('data-i18n-placeholder'), el.placeholder); });
+  }
+
+  function stateLoading() { show('stateLoading', true); show('stateError', false); show('stateEmpty', false); show('reportBody', false); }
+  function stateError(code, msg) {
+    show('stateLoading', false); show('stateEmpty', false); show('reportBody', false); show('stateError', true);
+    document.getElementById('errTitle').textContent = t('trdr.state.error', 'Report unavailable');
+    document.getElementById('errMsg').textContent = stateMessage(code, msg);
+    document.getElementById('errCode').textContent = code ? ('code: ' + code) : '';
+  }
+
+  function fetchJson(url) {
+    return fetch(url, {credentials: 'same-origin', headers: {'Accept': 'application/json'}}).then(function (r) {
+      return r.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!r.ok || !data || data.status !== 'ok') {
+          var err = (data && (data.message || data.code)) || ('HTTP ' + r.status);
+          var code = (data && data.code) || ('http_' + r.status);
+          var eobj = new Error(err); eobj.code = code; throw eobj;
+        }
+        return data;
+      });
+    });
+  }
+
+  function buildUrl(action, extra) {
+    var u = BFF + '?action=' + encodeURIComponent(action) + '&tproject_id=' + encodeURIComponent(String(tprojectId));
+    if (extra) { Object.keys(extra).forEach(function (k) { if (extra[k] !== '' && extra[k] !== null && extra[k] !== undefined) { u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(extra[k])); } }); }
+    return u;
+  }
+
+  function currentFilters() {
+    return {
+      suite_id: document.getElementById('suiteFilter').value || '0',
+      band: document.getElementById('bandFilter').value || 'all',
+      req_id: document.getElementById('reqFilter').value || '0',
+      q: document.getElementById('qFilter').value || ''
+    };
+  }
+
+  function fillSelect(id, items, allKey, allFallback, selected) {
+    var sel = document.getElementById(id);
+    var keep = sel.value;
+    sel.innerHTML = '';
+    var opt0 = document.createElement('option');
+    opt0.value = '0'; opt0.textContent = t(allKey, allFallback);
+    sel.appendChild(opt0);
+    (items || []).forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = String(it.id);
+      o.textContent = (it.path || it.name || ('#' + it.id));
+      sel.appendChild(o);
+    });
+    var want = selected != null ? String(selected) : keep;
+    if (want && sel.querySelector('option[value="' + CSS.escape(want) + '"]')) { sel.value = want; }
+  }
+
+  function fillBandSelect(selected) {
+    var sel = document.getElementById('bandFilter');
+    var want = selected || sel.value || 'all';
+    Array.prototype.forEach.call(sel.options, function (o) {
+      if (o.value === 'all') { o.textContent = t('trdr.filter.allBands', 'All bands'); }
+      else { o.textContent = bandLabel(o.value); }
+    });
+    if (sel.querySelector('option[value="' + CSS.escape(want) + '"]')) { sel.value = want; }
+  }
+
+  function renderBanner(verdict) {
+    var b = document.getElementById('banner');
+    b.className = 'banner ' + (verdict === 'lost' ? 'bad' : (verdict === 'growing' ? 'warn' : (verdict === 'watch' ? 'warn' : (verdict === 'stable' ? 'good' : 'info'))));
+    document.getElementById('bannerIcon').className = 'fa ' + (verdict === 'lost' ? 'fa-exclamation-circle' : (verdict === 'stable' ? 'fa-check-circle' : 'fa-info-circle'));
+    document.getElementById('bannerTitle').textContent = verdictLabel(verdict);
+    document.getElementById('bannerMsg').textContent = verdictMsg(verdict);
+  }
+
+  function renderKpis(k) {
+    document.getElementById('kCases').textContent = k.cases || 0;
+    document.getElementById('kVersions').textContent = k.versions || 0;
+    document.getElementById('kCoverage').textContent = (k.coverage_pct || 0) + '%';
+    document.getElementById('kLinkedCases').textContent = k.linked_cases || 0;
+    document.getElementById('kUnlinkedCases').textContent = k.unlinked_cases || 0;
+    document.getElementById('kLostAll').textContent = k.lost_all || 0;
+    document.getElementById('kLostSome').textContent = k.lost_some || 0;
+    document.getElementById('kAdded').textContent = k.added || 0;
+    document.getElementById('kStable').textContent = k.stable || 0;
+    document.getElementById('kSingle').textContent = k.single || 0;
+    document.getElementById('kLostLinks').textContent = k.lost_links || 0;
+    document.getElementById('kReqsInUse').textContent = k.reqs_in_use || 0;
+  }
+
+  function reqNames(list) {
+    if (!list || !list.length) { return []; }
+    return list.map(function (x) { return (x && typeof x === 'object') ? (x.display || x.req_doc_id || x.req_name || '') : String(x); }).filter(Boolean);
+  }
+  function tagsHtml(list, cls) {
+    var arr = reqNames(list);
+    if (!arr.length) { return '<span style="color:#999">—</span>'; }
+    return arr.map(function (x) { return '<span class="tag ' + (cls||'') + '">' + esc(x) + '</span>'; }).join(' ');
+  }
+
+  function renderTable(rows) {
+    var data = (rows || []).map(function (r) {
+      return [
+        esc(r.external_full || r.external_id),
+        esc(r.tcase_name || ''),
+        esc(r.suite_path || ''),
+        esc(r.version),
+        esc(r.versions_count || 0),
+        tagsHtml(r.latest_reqs, ''),
+        tagsHtml(r.lost, 'lost'),
+        tagsHtml(r.added, 'added'),
+        '<span class="badge-band ' + esc(r.band) + '">' + esc(bandLabel(r.band)) + '</span>',
+        '<button type="button" class="btn-detail" data-tcase-id="' + esc(r.tcase_id) + '" data-suite-id="' + esc(r.suite_id) + '">' + esc(t('trdr.btn.detail','History')) + '</button>'
+      ];
+    });
+    var lang = { search: t('trdr.dt.search','Search:'), lengthMenu: t('trdr.dt.length','Show _MENU_'), info: t('trdr.dt.info','Showing _START_ to _END_ of _TOTAL_'), infoEmpty: t('trdr.dt.empty','No entries'), zeroRecords: t('trdr.dt.zero','No matching records'), paginate: { previous: t('trdr.dt.prev','Previous'), next: t('trdr.dt.next','Next') } };
+    if (!dt) {
+      dt = $('#reportTable').DataTable({
+        data: data,
+        pageLength: 25,
+        order: [[8, 'asc'], [1, 'asc']],
+        autoWidth: false,
+        language: lang,
+        initComplete: function () {
+          var searchInput = document.querySelector('#reportTable_filter input');
+          if (searchInput && !searchInput.id) { searchInput.id = 'reportTableSearch'; }
+          if (searchInput && !searchInput.name) { searchInput.name = 'reportTableSearch'; }
+        }
+      });
+    } else {
+      dt.clear();
+      dt.rows.add(data);
+      dt.draw();
+    }
+  }
+
+  function setBackgroundInert(on) {
+    var main = document.querySelector('main');
+    if (!main) { return; }
+    Array.prototype.forEach.call(main.children, function (el) {
+      if (el.id === 'detailModal') { return; }
+      if (on) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
+      else { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); }
+    });
+  }
+
+  function detailLine(title, list, cls) {
+    if (!list || !list.length) { return ''; }
+    return '<div class="detail-line"><strong>' + esc(title) + ':</strong> ' + tagsHtml(list, cls) + '</div>';
+  }
+
+  function openDetail(tcaseId, suiteId) {
+    fetchJson(buildUrl('detail', {tcase_id: tcaseId, suite_id: suiteId || 0})).then(function (data) {
+      var item = data.case || {};
+      document.getElementById('dExtId').textContent = item.external_full || item.external_id || '';
+      document.getElementById('dName').textContent = item.tcase_name || '';
+      document.getElementById('dSuite').textContent = item.suite_path || '';
+      document.getElementById('dBand').textContent = bandLabel(item.band || '');
+      document.getElementById('dLines').innerHTML =
+        detailLine(t('trdr.detail.lost','Lost'), item.lost, 'lost') +
+        detailLine(t('trdr.detail.added','Added'), item.added, 'added') +
+        detailLine(t('trdr.detail.stable','Stable'), item.stable, '');
+      var body = document.getElementById('detailBody');
+      body.innerHTML = '';
+      (item.versions || []).forEach(function (v) {
+        var tr = document.createElement('tr');
+        var latestMark = v.is_latest ? ('<span class="badge-band stable">' + esc(t('trdr.detail.yes','Yes')) + '</span>') : esc(t('trdr.detail.no','No'));
+        tr.innerHTML = '<td>' + esc(v.version) + '</td><td>' + latestMark + '</td><td>' + tagsHtml(v.requirements, '') + '</td><td>' + esc(v.modification_ts || '') + '</td>';
+        body.appendChild(tr);
+      });
+      lastFocus = document.activeElement;
+      setBackgroundInert(true);
+      document.getElementById('detailModal').classList.add('show');
+      document.getElementById('detailClose').focus();
+    }).catch(function (e) { toast((e && e.message) || t('trdr.err.detail','Detail load failed'), true); });
+  }
+
+  function closeDetail() {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    modal.classList.remove('show');
+    setBackgroundInert(false);
+    if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+    lastFocus = null;
+  }
+
+  function loadReport() {
+    stateLoading();
+    var f = currentFilters();
+    fetchJson(buildUrl('report', f)).then(function (data) {
+      show('stateLoading', false); show('stateError', false);
+      var rows = data.rows || [];
+      if (!rows.length) { show('stateEmpty', true); show('reportBody', false); document.getElementById('btnCsv').disabled = true; return; }
+      show('stateEmpty', false); show('reportBody', true);
+      var proj = data.context || {};
+      document.getElementById('hdrProject').textContent = proj.tproject_name ? ('— ' + proj.tproject_name) : '';
+      document.getElementById('ctxProject').textContent = proj.tproject_name ? ((proj.prefix ? (proj.prefix + ' — ') : '') + proj.tproject_name) : '';
+      var suiteName = t('trdr.filter.allSuites','All suites');
+      ((data.filters && data.filters.suites) || []).forEach(function (s) { if (String(s.id) === String(f.suite_id)) { suiteName = s.path || s.name; } });
+      document.getElementById('ctxSuite').textContent = suiteName;
+      document.getElementById('ctxBand').textContent = (f.band === 'all') ? t('trdr.filter.allBands','All bands') : bandLabel(f.band);
+      var summary = data.summary || {};
+      renderBanner(summary.verdict || 'no_data');
+      renderKpis(summary);
+      renderTable(rows);
+      document.getElementById('btnCsv').disabled = false;
+    }).catch(function (e) {
+      stateError(e.code || 'error', e.message || t('trdr.state.error','Report unavailable'));
+    });
+  }
+
+  function loadInit() {
+    stateLoading();
+    fetchJson(buildUrl('init')).then(function (data) {
+      var proj = data.context || {};
+      if (proj.tproject_id) { tprojectId = parseInt(proj.tproject_id, 10) || tprojectId; }
+      fillSelect('suiteFilter', (data.filters && data.filters.suites) || [], 'trdr.filter.allSuites', 'All suites', params.get('suite_id') || '0');
+      fillBandSelect(params.get('band') || 'all');
+      fillSelect('reqFilter', (data.filters && data.filters.requirements) || [], 'trdr.filter.allRequirements', 'All requirements', params.get('req_id') || '0');
+      document.getElementById('qFilter').value = params.get('q') || '';
+      loadReport();
+    }).catch(function (e) {
+      stateError(e.code || 'error', e.message || t('trdr.state.error','Report unavailable'));
+    });
+  }
+
+  function exportCsv() { window.location = buildUrl('csv', currentFilters()); }
+
+  document.getElementById('btnApply').addEventListener('click', loadReport);
+  document.getElementById('btnRefresh').addEventListener('click', loadInit);
+  document.getElementById('btnCsv').addEventListener('click', exportCsv);
+  document.getElementById('detailClose').addEventListener('click', closeDetail);
+  document.getElementById('detailModal').addEventListener('click', function (e) { if (e.target === this) { closeDetail(); } });
+  document.addEventListener('keydown', function (e) {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    if (e.key === 'Escape') { closeDetail(); return; }
+    if (e.key === 'Tab') { e.preventDefault(); document.getElementById('detailClose').focus(); }
+  });
+  document.getElementById('reportTable').addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-detail');
+    if (!btn) { return; }
+    openDetail(btn.getAttribute('data-tcase-id'), btn.getAttribute('data-suite-id'));
+  });
+
+  function boot() { applyI18n(); fillBandSelect(params.get('band') || 'all'); loadInit(); }
+  if (window.TLi18n && typeof TLi18n.load === 'function') { TLi18n.load(boot); }
+  else if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }
+  else { boot(); }
+})();
+</script>
+</body>
+</html>
