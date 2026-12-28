@@ -42,7 +42,7 @@ Complements **Test Case Requirement Coverage** (#1828), **Test Case Custom Field
 ## Screen
 - Teal Dashio header, dark toolbar and TLi18n locale switcher.
 - Toolbar filters: Suite, Band, Requirement, Search (deep-linkable via `tproject_id`, `suite_id`, `band`, `req_id`, `q`), Apply, Export CSV, Refresh.
-- Report context panel, 12 KPI cards, verdict banner and 11-column searchable / sortable DataTable.
+- Report context panel, 12 KPI cards, verdict banner and 10-column searchable / sortable DataTable.
 - Accessible per-case per-version requirement-link history modal (`inert` background, focus trap, Escape, focus restore): lost/added/stable breakdown plus version-by-version requirement lists.
 - Guarded UTF-8 CSV export (BOM, `;` separator, formula-injection guard).
 - Localized 400 / 401 / 403 / 404 / 405 state cards.
@@ -62,7 +62,7 @@ Security: `bffSameOriginGuard()` + `bffEnforceSession()`; `mgt_view_tc` checked 
 ## Wiring and i18n
 - ASIDE `Test Design` entry via `$TLS_href_tc_req_drift` (19 server locales).
 - `$actions->tcReqDrift` in `lib/functions/common.php`.
-- `trdr.*` (91 keys incl. `footers.tcReqDrift`) in all 10 client locale bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS, 17899 keys, 0 missing).
+- `trdr.*` (90 keys + `footers.tcReqDrift`) in all 10 client locale bundles (`ai/verify_i18n_coverage.sh`: 9/9 PASS, 17899 keys, 0 missing).
 
 ## Verification
 Fixture `tmp/fixtures_2207.php` (2 suites, 3 requirements, 7 cases, 12 design versions covering all 6 bands plus a formula-guard case, 1 no-rights user). Suite `Issue #2207` 18/18 PASS; browser-verified EN/RO normal, filters, deep links, empty state, history modal, Escape, Refresh, CSV, 403 and negative API states; console clean; Event Viewer AUDIT only, 0 new Error/Warning. Screenshots: normal, filtered, detail, no-right, RO, shell.
