@@ -17815,7 +17815,7 @@
 "trdr.footer": "TestLink 2.0.1 — Derivă a legăturilor cu cerințele (doar citire)",
 "footers.tcReqDrift": "Refs #2207 — raport doar pentru citire, nicio modificare a datelor.",
 "trdr.filter.suite": "Suite",
-"trdr.filter.allSuites": "Toate suita",
+"trdr.filter.allSuites": "Toate suitele",
 "trdr.filter.band": "Bandă",
 "trdr.filter.allBands": "Toate benzile",
 "trdr.filter.requirement": "Cerință",
