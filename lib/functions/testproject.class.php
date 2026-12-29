@@ -2240,7 +2240,7 @@ function setPublicStatus($id,$status)
     $info['name'] = '';
     if($this->auditCfg->logEnabled)
     {
-      $info = $this->tree_manager->get_node_hierarchy_info($id);
+      $info = array_merge(array('name' => ''), (array)$this->tree_manager->get_node_hierarchy_info($id));
       $event = new stdClass();
       $event->message = TLS("audit_testproject_deleted",$info['name']);
       $event->objectID = $id;
