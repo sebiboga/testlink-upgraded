@@ -999,6 +999,10 @@ if ($show('tests_design')) {
         // continuity across every design version (read-only).
         $items[] = array('label' => lang_get('href_tc_req_drift'),
                          'href' => (string)$u('tcReqDrift'));
+        // Refs #2208: Test Case Design Attribute Drift - importance, urgency
+        // and execution type continuity across every design version (read-only).
+        $items[] = array('label' => lang_get('href_tc_attribute_drift'),
+                         'href' => (string)$u('tcAttributeDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

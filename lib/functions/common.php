@@ -3188,6 +3188,12 @@ function getActions(&$gui,$baseURL) {
   // which enforces mgt_view_tc on the addressed project.
   $actions->tcReqDrift =
     "/gui/templates/testcases/tcReqDrift.html?{$ctx}";
+  // Refs #2208: Test Case Design Attribute Drift (net-new read-only project
+  // report). Compares importance, urgency and execution type of the latest
+  // design version against earlier design versions. Backed by
+  // api/tcattributedrift, which enforces mgt_view_tc on the addressed project.
+  $actions->tcAttributeDrift =
+    "/gui/templates/testcases/tcAttributeDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
