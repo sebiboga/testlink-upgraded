@@ -52247,3 +52247,28 @@ Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified
 | 2207-18 | Browser console after EN/RO, filters, repeated Apply, modal, Refresh and negative probes; Event Viewer / `events` table | No JS errors on screen (only expected HTTP status entries from deliberate negative probes); no new Error/Warning events (AUDIT log_level 16 only) | exact | PASS |
 
 **Result:** PASS (18/18). Net-new read-only project report comparing latest design active requirement links against the union of earlier design versions, classifying 6 continuity bands (`lost_all`, `lost_some`, `added`, `stable`, `single`, `unlinked`) and 5 verdicts, with 12 KPI cards, deep-linkable suite/band/requirement/search filters, 11-column DataTable, accessible per-case per-version history modal, guarded UTF-8 CSV, full 400/401/403/404/405 contract, EN/RO UI and AUDIT denials.
+
+## Issue #2209 — Test Case Execution Estimate Drift (tcEstimateDrift)
+
+**Date:** 2026-12-29
+**Screen:** `gui/templates/testcases/tcEstimateDrift.html` (BFF `api/tcestimatedrift/index.php`, read-only)
+**Fixture:** `php tmp/fixtures_2209.php` (projects `EDR2209`/EDR id=1, `EDR2209_EMPTY`/EDR2 id=2; suites A/B/C empty/D/E nested; 10 TCs covering 7 bands: increased, decreased, fluctuating, stable, no_estimate removed, no_baseline newly estimated, single, never-estimated 2-version, nested increased, formula-name `=SUM(A1:A9)`)
+**Users:** admin/admin; `tednoright`/`tednoright` (role 3, no right); `tedview`/`tedview` (role 3 + project role 6 on EDR2209)
+
+| ID | Steps | Expected | Actual | Result |
+|---|---|---|---|---|
+| 2209-01 | Log in admin, open ASIDE Test Case Design → `Test Case Execution Estimate Drift` for EDR2209 | Screen loads with project context `EDR — EDR2209`, 10 rows, KPIs/banner, suite/band/direction filters populated, no raw `ted.*` keys | Rendered 10 rows, banner "Estimates removed", KPIs (10 cases, 10 matching, 20 versions, 8 estimated, 80%, 5 drift cases) | PASS |
+| 2209-02 | Verify band coverage in table | Rows include increased, decreased, fluctuating, stable, no_estimate (removed + never estimated), no_baseline, single; nested case visible under Suite D/E path; formula-name case shown safely | All 7 bands present; `Suite D Nested Parent / Suite E Child` row visible; `=SUM(A1:A9)` rendered as text | PASS |
+| 2209-03 | Click History on a row and close modal | Modal opens with case details/version history; Close dismisses; report intact | Modal opened (details shown) and Close dismissed it | PASS |
+| 2209-04 | Switch locale to Romanian (`?locale=ro`) | UI labels/banner translate, no raw keys, rows still render | Header `Deriva estimării de execuție a cazurilor de test`, banner `Estimări eliminate`, 10 rows | PASS |
+| 2209-05 | Export CSV | HTTP 200 CSV with BOM, Content-Disposition filename, header + 10 data rows, formula-guarded name | `200 text/csv`, BOM present, 11 lines, filename `tc-estimate-drift-1.csv` | PASS |
+| 2209-06 | `GET action=init/report/detail&tproject_id=1` (admin, XHR) | 200 JSON `status=ok`, context/filters/summary/rows present; detail returns versions | init/report 200 ok; report rows=10 with expected keys | PASS |
+| 2209-07 | `GET action=report` unauthenticated | 401 `not_authenticated` JSON | 401 `{"code":"not_authenticated"...}` | PASS |
+| 2209-08 | `GET action=report&tproject_id=999999` (admin) | 404 `tproject_not_found` JSON | 404 `tproject_not_found` | PASS |
+| 2209-09 | `POST action=report&tproject_id=1` (admin) | 405 `method_not_allowed` | 405 `method_not_allowed` | PASS |
+| 2209-10 | `GET action=report&tproject_id=abc` (admin) | 400 `invalid_request` | 400 `invalid_request` | PASS |
+| 2209-11 | `GET action=report&tproject_id=1` as `tednoright` (no right) | 403 `no_right`, AUDIT denial logged | 403 `no_right`; Event Viewer shows AUDIT denial row only | PASS |
+| 2209-12 | `GET action=report&tproject_id=1` as `tedview` (project role) | 200 report for authorized project user | 200 ok, project EDR2209, cases summary present | PASS |
+| 2209-13 | Event Viewer / gates | No new Error/Warning events (only AUDIT); i18n gate 9/9; PHP lint clean | Events show AUDIT only; `ai/verify_i18n_coverage.sh` 9/9 PASS (18108 keys); `php -l` no syntax errors | PASS |
+
+**Result:** PASS (13/13). Read-only Test Case Execution Estimate Drift report (7 bands, KPIs/verdict, suite/band/direction/search filters, version-history modal, CSV with BOM/formula guard, EN/RO i18n, 400/401/403/404/405 contract, AUDIT denials). DataTables 1.9.4->1.13.7 rendering fix applied (`5c5988b03`).
