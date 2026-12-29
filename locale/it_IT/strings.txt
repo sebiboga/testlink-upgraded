@@ -2568,3 +2568,4 @@ $TLS_href_tc_text_drift = "Test Case Narrative Drift"; // Test Case Narrative Dr
 
 $TLS_href_tc_req_drift = "Test Case Requirement Link Drift"; // Test Case Requirement Link Drift (Refs #2207)
 $TLS_href_tc_attribute_drift = "Test Case Design Attribute Drift"; // Test Case Design Attribute Drift (Refs #2208)
+$TLS_href_tc_estimate_drift = 'Deriva delle stime di esecuzione dei casi di test'; // Test Case Execution Estimate Drift (Refs #2209)

@@ -1003,6 +1003,10 @@ if ($show('tests_design')) {
         // and execution type continuity across every design version (read-only).
         $items[] = array('label' => lang_get('href_tc_attribute_drift'),
                          'href' => (string)$u('tcAttributeDrift'));
+        // Refs #2209: Test Case Execution Estimate Drift - estimated_exec_duration
+        // evolution across every design version of the project's cases (read-only).
+        $items[] = array('label' => lang_get('href_tc_estimate_drift'),
+                         'href' => (string)$u('tcEstimateDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

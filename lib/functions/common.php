@@ -3194,6 +3194,13 @@ function getActions(&$gui,$baseURL) {
   // api/tcattributedrift, which enforces mgt_view_tc on the addressed project.
   $actions->tcAttributeDrift =
     "/gui/templates/testcases/tcAttributeDrift.html?{$ctx}";
+  // Refs #2209: Test Case Execution Estimate Drift (net-new read-only project
+  // report). Compares estimated_exec_duration of the latest design version
+  // against earlier design versions (growth, cuts, fluctuations, removed
+  // estimates). Backed by api/tcestimatedrift, which enforces mgt_view_tc on
+  // the addressed project before resolution.
+  $actions->tcEstimateDrift =
+    "/gui/templates/testcases/tcEstimateDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
