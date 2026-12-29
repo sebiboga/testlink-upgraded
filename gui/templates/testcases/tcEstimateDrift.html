@@ -470,8 +470,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
     show('emptyInline', !hasRows, 'flex');
     show('tableHolder', hasRows);
     if (!hasRows) {
-      if (dt) { dt.clear(); }
-      document.getElementById('reportTbody').innerHTML = '';
+      if (dt) { dt.clear().draw(); }
       return;
     }
     var data = (rows || []).map(function (r) {
