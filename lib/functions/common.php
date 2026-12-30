@@ -3201,6 +3201,13 @@ function getActions(&$gui,$baseURL) {
   // the addressed project before resolution.
   $actions->tcEstimateDrift =
     "/gui/templates/testcases/tcEstimateDrift.html?{$ctx}";
+  // Refs #2213: Test Case Lifecycle Status Drift (net-new read-only project
+  // report). Compares latest design version status / is_open against earlier
+  // design versions across every test case of the addressed project. Backed by
+  // api/tcstatusdrift, which enforces mgt_view_tc on the addressed project
+  // before resolution.
+  $actions->tcStatusDrift =
+    "/gui/templates/testcases/tcStatusDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";

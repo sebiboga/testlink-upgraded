@@ -1007,6 +1007,10 @@ if ($show('tests_design')) {
         // evolution across every design version of the project's cases (read-only).
         $items[] = array('label' => lang_get('href_tc_estimate_drift'),
                          'href' => (string)$u('tcEstimateDrift'));
+        // Refs #2213: Test Case Lifecycle Status Drift - status / is_open lifecycle
+        // evolution across every design version of the project's cases (read-only).
+        $items[] = array('label' => lang_get('href_tc_status_drift'),
+                         'href' => (string)$u('tcStatusDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),
