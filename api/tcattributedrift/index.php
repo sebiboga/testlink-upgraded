@@ -6,6 +6,9 @@
  * Compares the LATEST design version's importance, urgency and execution_type
  * against the union of all earlier design versions of every test case of the
  * addressed project, exposing priority downgrades, upgrades and automation flips.
+ * Importance and execution_type come from tcversions; urgency is resolved per
+ * tcversion from testplan_tcversions of the addressed project's plans (MAX
+ * urgency across assignments, 0 when unassigned), matching planUrgency semantics.
  *
  * Actions
  *   GET|HEAD ?action=init&tproject_id=P
@@ -126,6 +129,7 @@ if (!$user->hasRight($db, 'mgt_view_tc', $tprojectId, 0, true)) {
 
 $tbl = tlObjectWithDB::getDBTables(array(
     'testprojects', 'nodes_hierarchy', 'tcversions',
+    'testplan_tcversions', 'testplans',
 ));
 
 $projRs = $db->get_recordset(
@@ -272,12 +276,13 @@ $scopeIds = array_keys($scope);
 
 $versionsByCase = array();
 $latest = array();
+$allVersionIds = array();
 if (count($scopeIds) > 0) {
     foreach (array_chunk($scopeIds, 500) as $chunk) {
         $in = implode(',', array_map('intval', $chunk));
         $verRs = $db->get_recordset(
             "SELECT vn.id AS tcversion_id, vn.parent_id AS tcase_id, tv.version, " .
-            "       tv.tc_external_id, tv.summary, tv.active, tv.importance, tv.urgency, " .
+            "       tv.tc_external_id, tv.summary, tv.active, tv.importance, " .
             "       tv.execution_type, tv.estimated_exec_duration, " .
             "       tv.creation_ts, tv.modification_ts " .
             "FROM {$tbl['nodes_hierarchy']} vn " .
@@ -294,7 +299,7 @@ if (count($scopeIds) > 0) {
                     'summary' => tcadDecode($r['summary']),
                     'active' => intval($r['active']),
                     'importance' => intval($r['importance']),
-                    'urgency' => intval($r['urgency']),
+                    'urgency' => 0,
                     'execution_type' => intval($r['execution_type']),
                     'estimated_exec_duration' => ($r['estimated_exec_duration'] === null)
                         ? null : (float)$r['estimated_exec_duration'],
@@ -302,6 +307,7 @@ if (count($scopeIds) > 0) {
                     'modification_ts' => (string)$r['modification_ts'],
                 );
                 $versionsByCase[$cid][] = $entry;
+                $allVersionIds[] = $entry['tcversion_id'];
                 if (!isset($latest[$cid]) ||
                     $entry['version'] > $latest[$cid]['version'] ||
                     ($entry['version'] === $latest[$cid]['version'] &&
@@ -311,6 +317,31 @@ if (count($scopeIds) > 0) {
             }
         }
     }
+}
+
+$urgencyByVersion = array();
+foreach (array_chunk(array_unique($allVersionIds), 500) as $chunk) {
+    $in = implode(',', array_map('intval', $chunk));
+    $urgRs = $db->get_recordset(
+        "SELECT tptcv.tcversion_id, MAX(tptcv.urgency) AS urgency " .
+        "FROM {$tbl['testplan_tcversions']} tptcv " .
+        "JOIN {$tbl['testplans']} tp ON tp.id = tptcv.testplan_id " .
+        "WHERE tp.testproject_id = " . intval($tprojectId) .
+        " AND tptcv.tcversion_id IN (" . $in . ") " .
+        "GROUP BY tptcv.tcversion_id");
+    if (is_array($urgRs)) {
+        foreach ($urgRs as $r) {
+            $urgencyByVersion[intval($r['tcversion_id'])] = intval($r['urgency']);
+        }
+    }
+}
+foreach ($versionsByCase as $cid => $vs) {
+    foreach ($vs as $i => $v) {
+        $versionsByCase[$cid][$i]['urgency'] = $urgencyByVersion[$v['tcversion_id']] ?? 0;
+    }
+}
+foreach ($latest as $cid => $v) {
+    $latest[$cid]['urgency'] = $urgencyByVersion[$v['tcversion_id']] ?? 0;
 }
 
 $attrLabel = function ($attr, $value) {
@@ -366,9 +397,9 @@ $evaluate = function ($id) use ($cases, $latest, $versionsByCase,
     $nVersions = count($versionRows);
     $drift = array();
     foreach ($olderValues as $attr => $values) {
-        $changed = ($m !== null && !isset($values[$m[$attr]]));
+        $changed = ($m !== null && count($values) > 0 && !isset($values[$m[$attr]]));
         $direction = 'none';
-        if ($changed && ($attr === 'importance' || $attr === 'urgency')) {
+        if ($changed && count($values) > 0 && ($attr === 'importance' || $attr === 'urgency')) {
             $maxOlder = max(array_keys($values));
             $minOlder = min(array_keys($values));
             if ($m[$attr] < $maxOlder) {
