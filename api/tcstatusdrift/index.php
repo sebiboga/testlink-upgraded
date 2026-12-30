@@ -239,7 +239,7 @@ function tcsdEvaluateCase($id, $cases, $versionsByCase, $projectPrefix, $suitePa
     } elseif ($distinctStateCount >= 3 || $stateTransitions > 1) {
         $band = 'fluctuating';
     } elseif (count($earlierStates) === 1 &&
-              isset($earlierStates[$latestState]) &&
+              !isset($earlierStates[$latestState]) &&
               $stateTransitions === 1) {
         $band = 'status_changed';
     } else {
