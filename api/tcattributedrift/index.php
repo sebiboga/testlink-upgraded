@@ -36,7 +36,9 @@ function tcadOut($payload, $code = null)
     if ($code !== null) {
         http_response_code($code);
     }
-    echo json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+    if (($GLOBALS['method'] ?? 'GET') !== 'HEAD') {
+        echo json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+    }
     exit;
 }
 
@@ -623,22 +625,24 @@ if ($action === 'csv') {
         'importance_changed', 'urgency_changed', 'execution_type_changed',
         'changed_attributes', 'modification_ts',
     );
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");
-    fwrite($out, implode(';', array_map('tcadCsvCell', $cols)) . "\r\n");
-    foreach ($rows as $r) {
-        $line = array(
-            $r['tcase_id'], $r['external_full'], $r['tcase_name'], $r['suite_path'],
-            $r['version'], $r['versions_count'], $r['band'], $r['importance'],
-            $r['urgency'], $r['execution_type'],
-            $r['drift']['importance']['changed'] ? 1 : 0,
-            $r['drift']['urgency']['changed'] ? 1 : 0,
-            $r['drift']['execution_type']['changed'] ? 1 : 0,
-            $r['changed_attributes'], $r['modification_ts'],
-        );
-        fwrite($out, implode(';', array_map('tcadCsvCell', $line)) . "\r\n");
+    if ($method !== 'HEAD') {
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fwrite($out, implode(';', array_map('tcadCsvCell', $cols)) . "\r\n");
+        foreach ($rows as $r) {
+            $line = array(
+                $r['tcase_id'], $r['external_full'], $r['tcase_name'], $r['suite_path'],
+                $r['version'], $r['versions_count'], $r['band'], $r['importance'],
+                $r['urgency'], $r['execution_type'],
+                $r['drift']['importance']['changed'] ? 1 : 0,
+                $r['drift']['urgency']['changed'] ? 1 : 0,
+                $r['drift']['execution_type']['changed'] ? 1 : 0,
+                $r['changed_attributes'], $r['modification_ts'],
+            );
+            fwrite($out, implode(';', array_map('tcadCsvCell', $line)) . "\r\n");
+        }
+        fclose($out);
     }
-    fclose($out);
     exit;
 }
 

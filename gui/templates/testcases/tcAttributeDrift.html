@@ -221,6 +221,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
   var tprojectId = parseInt(params.get('tproject_id') || '0', 10) || 0;
   var dt = null;
   var lastFocus = null;
+  var appliedFilters = null;
 
   function t(key, fallback) {
     if (window.TLi18n && typeof TLi18n.t === 'function') {
@@ -467,6 +468,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     stateLoading();
     var f = currentFilters();
     fetchJson(buildUrl('report', f)).then(function (data) {
+      appliedFilters = f;
       show('stateLoading', false); show('stateError', false);
       var rows = data.rows || [];
       if (!rows.length) { show('stateEmpty', true); show('reportBody', false); document.getElementById('btnCsv').disabled = true; return; }
@@ -504,7 +506,7 @@ table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: m
     });
   }
 
-  function exportCsv() { window.location = buildUrl('csv', currentFilters()); }
+  function exportCsv() { window.location = buildUrl('csv', appliedFilters || currentFilters()); }
 
   document.getElementById('btnApply').addEventListener('click', loadReport);
   document.getElementById('btnRefresh').addEventListener('click', loadInit);
