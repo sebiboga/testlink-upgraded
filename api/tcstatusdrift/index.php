@@ -39,7 +39,9 @@ function tcsdOut($payload, $code = null)
     if ($code !== null) {
         http_response_code($code);
     }
-    echo json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+    if (($GLOBALS['tcsdMethod'] ?? 'GET') !== 'HEAD') {
+        echo json_encode($payload, JSON_INVALID_UTF8_SUBSTITUTE);
+    }
     exit;
 }
 
@@ -274,6 +276,7 @@ function tcsdEvaluateCase($id, $cases, $versionsByCase, $projectPrefix, $suitePa
 }
 
 $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
+$GLOBALS['tcsdMethod'] = $method;
 if ($method !== 'GET' && $method !== 'HEAD') {
     header('Allow: GET, HEAD');
     tcsdFail(405, 'method_not_allowed', 'Method not allowed');
@@ -619,20 +622,22 @@ if ($action === 'csv') {
         'versions_count', 'band', 'status', 'is_open', 'state', 'prev_state',
         'state_transitions', 'distinct_states', 'modification_ts',
     );
-    $out = fopen('php://output', 'w');
-    fwrite($out, "\xEF\xBB\xBF");
-    fwrite($out, implode(';', array_map('tcsdCsvCell', $cols)) . "\r\n");
-    foreach ($rows as $r) {
-        $line = array(
-            intval($r['tcase_id']), $r['external_full'], $r['tcase_name'], $r['suite_path'],
-            intval($r['version']), intval($r['versions_count']), $r['band'],
-            $r['status_key'], $r['is_open'] ? 1 : 0, $r['state_key'], $r['prev_state_key'],
-            intval($r['state_transitions']), intval($r['distinct_states']),
-            $r['modification_ts'],
-        );
-        fwrite($out, implode(';', array_map('tcsdCsvCell', $line)) . "\r\n");
+    if ($method !== 'HEAD') {
+        $out = fopen('php://output', 'w');
+        fwrite($out, "\xEF\xBB\xBF");
+        fwrite($out, implode(';', array_map('tcsdCsvCell', $cols)) . "\r\n");
+        foreach ($rows as $r) {
+            $line = array(
+                intval($r['tcase_id']), $r['external_full'], $r['tcase_name'], $r['suite_path'],
+                intval($r['version']), intval($r['versions_count']), $r['band'],
+                $r['status_key'], $r['is_open'] ? 1 : 0, $r['state_key'], $r['prev_state_key'],
+                intval($r['state_transitions']), intval($r['distinct_states']),
+                $r['modification_ts'],
+            );
+            fwrite($out, implode(';', array_map('tcsdCsvCell', $line)) . "\r\n");
+        }
+        fclose($out);
     }
-    fclose($out);
     exit;
 }
 

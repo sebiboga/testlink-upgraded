@@ -297,7 +297,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
 
   function bandLabel(band) { return t('tcsd.band.' + band, band); }
   function statusLabel(s) { return t('tcsd.status.' + s, s); }
-  function stateLabel(s) { return t('tcsd.state.label.' + s, s); }
+  function stateLabel(s) { return (s === 'closed') ? t('tcsd.state.label.closed', 'Closed') : statusLabel(s); }
   function verdictLabel(v) { return t('tcsd.verdict.' + v, v); }
   function verdictMsg(v) { return t('tcsd.verdictMsg.' + v, ''); }
 
