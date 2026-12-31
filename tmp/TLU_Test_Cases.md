@@ -52356,3 +52356,29 @@ Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified
 | 2216-16 | Browser console on EN/RO, filters, modal, empty state, Refresh, CSV and negative probes; Event Viewer / `events` table | No JS errors on screen (only expected HTTP status entries from deliberate negative probes); no new Error/Warning events (AUDIT log_level 16 only: logins + `BFF tcsteptextdrift: user 2 has no mgt_view_tc right`) | Exact | PASS |
 
 **Result:** PASS (16/16). Net-new read-only project report comparing each test case's latest design version active step actions + expected results against earlier design versions: 7 bands, 4 verdicts, 16 KPI cards, deep-linkable suite/band/field/search filters, 13-column DataTable, accessible per-version step-text history modal, guarded UTF-8 CSV, EN/RO UI, full 400/401/403/404/405 contract and AUDIT denials. One test-found bug (#2217) fixed in its own commit.
+
+## Suite: Issue #2218 - Test Cases Without Tester (casesWithoutTester shim + info text)
+
+**Date:** 2026-12-31  
+**Scope:** Complete modernization for `lib/results/testCasesWithoutTester.php` (legacy Smarty controller) by converting to session-guarded 302 shim to modern `gui/templates/results/casesWithoutTester.html` + BFF `api/reports/index.php?action=cases_without_tester`; align `cfg/reports.cfg.php` URL; fix missing report info text (#1237).
+
+### Preconditions
+- TestLink running at `http://localhost:8082` (admin/admin).
+- DB has fixture project/plan: project `CWT Project` (id 900001, prefix CWT), plan `CWT Plan` (id 900002), no linked test cases.
+
+### Cases
+
+| ID | Step | Expected | Result |
+|---|---|---|---|
+| 2218-01 | Authenticated GET `lib/results/testCasesWithoutTester.php?tproject_id=900001&tplan_id=900002` | HTTP 302 to `/gui/templates/results/casesWithoutTester.html?tproject_id=900001&tplan_id=900002` | PASS |
+| 2218-02 | Anonymous GET same legacy URL | HTTP 302 to `login.php?note=expired&destination=...casesWithoutTester.html...` (destination preserved) | PASS |
+| 2218-03 | Authenticated GET `api/reports/index.php?action=cases_without_tester&tproject_id=900001&tplan_id=900002` | JSON `status=ok`, `hasContext=true`, project/plan names resolved, `has_linked_tcs=false`, `rows=[]` | PASS |
+| 2218-04 | Anonymous GET same BFF action | HTTP 401 JSON `Not authenticated` | PASS |
+| 2218-05 | Authenticated POST to same BFF action (no same-origin proof) | HTTP 403 CSRF guard error JSON | PASS |
+| 2218-06 | Open modern screen `casesWithoutTester.html?tproject_id=900001&tplan_id=900002` as admin | Page renders header, project/plan context, "No test cases linked to this test plan." empty state, elapsed seconds footer, and info paragraph (`cwt.info`) visible | PASS |
+| 2218-07 | `cfg/reports.cfg.php` `tcases_without_tester` entry | `url` points to `gui/templates/results/casesWithoutTester.html` (not legacy PHP) | PASS |
+| 2218-08 | i18n coverage gate | `bash ai/verify_i18n_coverage.sh` passes for all 9 bundles with new `cwt.info` key | PASS |
+
+### Notes
+- Fixes legacy gap #1237 (missing `testCasesWithoutTester_info` paragraph) by adding `cwt.info` in all 10 locale JSON bundles.
+- Legacy controller retained as non-mutating shim (delete/cleanup tracked separately by #1239).
