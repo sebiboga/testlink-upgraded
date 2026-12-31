@@ -18335,5 +18335,6 @@
   "tssd.verdictMsg.lost": "Some test cases lost all earlier step text in their latest design version; review the flagged cases below.",
   "tssd.verdictMsg.no_data": "No test cases were found in the selected suite scope.",
   "tssd.verdictMsg.stable": "All multi-version test cases kept a consistent step text across design versions.",
-  "tssd.verdictMsg.watch": "Some test cases gained new step text while retaining earlier text."
+  "tssd.verdictMsg.watch": "Some test cases gained new step text while retaining earlier text.",
+  "cwt.info": "Questo report mostra tutti i casi di test che non sono stati eseguiti per nessuna build del piano di test e non sono stati assegnati a nessuna build per l'esecuzione. Se al piano di test sono assegnate piattaforme, la condizione deve essere soddisfatta separatamente per ciascuna piattaforma."
 }

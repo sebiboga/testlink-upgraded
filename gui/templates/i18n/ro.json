@@ -18335,5 +18335,6 @@
   "tssd.verdictMsg.lost": "Unele cazuri de test au pierdut tot textul anterior al pașilor în ultima versiune de proiectare; analizează cazurile marcate mai jos.",
   "tssd.verdictMsg.no_data": "Nu au fost găsite cazuri de test în sfera suitei selectate.",
   "tssd.verdictMsg.stable": "Toate cazurile de test cu mai multe versiuni au păstrat un text consecvent al pașilor.",
-  "tssd.verdictMsg.watch": "Unele cazuri de test au adăugat text nou, păstrându-l pe cel anterior."
+  "tssd.verdictMsg.watch": "Unele cazuri de test au adăugat text nou, păstrându-l pe cel anterior.",
+  "cwt.info": "Acest raport afișează toate cazurile de test care nu au fost executate pentru nicio build a planului de test și nu au fost atribuite niciunei build pentru execuție. Dacă planului de test îi sunt atribuite platforme, condiția trebuie îndeplinită separat pentru fiecare platformă."
 }

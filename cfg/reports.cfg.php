@@ -192,7 +192,7 @@ $tlCfg->reports_list['never_run'] = array(
 
 $tlCfg->reports_list['tcases_without_tester'] = array(
 	'title' => 'link_report_tcases_without_tester',
-	'url' => 'lib/results/testCasesWithoutTester.php',
+	'url' => 'gui/templates/results/casesWithoutTester.html',
 	'enabled' => 'all', 'directLink' => '',
 	'format' => 'format_html'
 );

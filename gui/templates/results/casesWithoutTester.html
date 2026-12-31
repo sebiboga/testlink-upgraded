@@ -72,7 +72,10 @@ td.summarycell { max-width: 350px; word-break: break-word; white-space: normal; 
 
 <div class="empty" id="emptyBox" style="display:none;"></div>
 
-<div class="footer" id="footerInfo"></div>
+<div class="footer" id="footerInfo">
+  <div id="elapsedInfo"></div>
+  <p class="info" id="infoText" style="display:none;" data-i18n="cwt.info">This report shows all test cases that have not been executed for any build of the test plan and have not been assigned to any build for execution. If platforms are assigned to this test plan, the condition has to be fulfilled for each platform separately.</p>
+</div>
 <div class="footer"><span data-i18n="footers.casesWithoutTester">TestLink 2.0.1 - Test Cases Without Tester</span></div>
 <div class="toast" id="toast"></div>
 
@@ -123,13 +126,17 @@ function loadData() {
 
       if (!d.has_linked_tcs) {
         $('#emptyBox').html('<i class="fa fa-info-circle"></i>' + t('cwt.noLinkedTcversions', 'No test cases linked to this test plan.')).show();
-        $('#footerInfo').html(t('cwt.elapsedSeconds', 'Elapsed seconds') + ': ' + d.elapsed_time).show();
+        $('#elapsedInfo').text(t('cwt.elapsedSeconds', 'Elapsed seconds') + ': ' + d.elapsed_time);
+        $('#infoText').show();
+        $('#footerInfo').show();
         return;
       }
 
       if (!d.hasData) {
         $('#emptyBox').html('<i class="fa fa-check-circle"></i>' + t('cwt.allHaveTester', 'All test cases have a tester assigned.')).show();
-        $('#footerInfo').html(t('cwt.elapsedSeconds', 'Elapsed seconds') + ': ' + d.elapsed_time).show();
+        $('#elapsedInfo').text(t('cwt.elapsedSeconds', 'Elapsed seconds') + ': ' + d.elapsed_time);
+        $('#infoText').show();
+        $('#footerInfo').show();
         return;
       }
 
@@ -185,7 +192,9 @@ function loadData() {
     }
   }, 0);
 
-      $('#footerInfo').html(t('cwt.elapsedSeconds', 'Elapsed seconds') + ': ' + d.elapsed_time).show();
+      $('#elapsedInfo').text(t('cwt.elapsedSeconds', 'Elapsed seconds') + ': ' + d.elapsed_time);
+        $('#infoText').show();
+        $('#footerInfo').show();
       toast(t('common.loaded', 'Loaded'));
     },
     error: function(xhr) {
