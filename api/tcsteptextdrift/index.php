@@ -281,8 +281,10 @@ function tssdEvaluateCase($id, $cases, $versionsByCase, $projectPrefix, $suitePa
 
     if ($nVersions <= 1) {
         $band = 'single';
-    } elseif ($latestCount === 0) {
+    } elseif ($earlierCount === 0 && $latestCount === 0) {
         $band = 'no_steps';
+    } elseif ($earlierCount > 0 && $latestCount === 0) {
+        $band = 'lost_all';
     } elseif ($earlierCount === 0) {
         $band = 'added';
     } elseif ($shared === 0) {
