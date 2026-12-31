@@ -1011,6 +1011,10 @@ if ($show('tests_design')) {
         // evolution across every design version of the project's cases (read-only).
         $items[] = array('label' => lang_get('href_tc_status_drift'),
                          'href' => (string)$u('tcStatusDrift'));
+        // Refs #2216: Test Case Step Text Drift - step actions / expected results
+        // evolution across every design version of the project's cases (read-only).
+        $items[] = array('label' => lang_get('href_tc_step_text_drift'),
+                         'href' => (string)$u('tcStepTextDrift'));
     }
     if (count($items) > 0) {
         $sections[] = array('key' => 'tests_design', 'label' => lang_get('tests_design'),

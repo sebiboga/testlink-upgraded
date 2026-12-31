@@ -3208,6 +3208,13 @@ function getActions(&$gui,$baseURL) {
   // before resolution.
   $actions->tcStatusDrift =
     "/gui/templates/testcases/tcStatusDrift.html?{$ctx}";
+  // Refs #2216: Test Case Step Text Drift (net-new read-only project report).
+  // Compares the latest design version's active step actions / expected results
+  // against earlier design versions across every test case of the project.
+  // Backed by api/tcsteptextdrift, which enforces mgt_view_tc on the addressed
+  // project before resolution.
+  $actions->tcStepTextDrift =
+    "/gui/templates/testcases/tcStepTextDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";

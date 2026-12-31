@@ -3861,3 +3861,4 @@ $TLS_href_tc_req_drift = "Test Case Requirement Link Drift"; // Test Case Requir
 $TLS_href_tc_attribute_drift = "Test Case Design Attribute Drift"; // Test Case Design Attribute Drift (Refs #2208)
 $TLS_href_tc_estimate_drift = 'Abweichung der Testfall-Ausführungsschätzungen'; // Test Case Execution Estimate Drift (Refs #2209)
 $TLS_href_tc_status_drift = 'Drift des Testfall-Lebenszyklusstatus'; // Test Case Lifecycle Status Drift (Refs #2213)
+$TLS_href_tc_step_text_drift = 'Abweichung des Schritttexts von Testfällen'; // Test Case Step Text Drift (Refs #2216)
