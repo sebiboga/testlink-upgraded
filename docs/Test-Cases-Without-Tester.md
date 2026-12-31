@@ -32,7 +32,7 @@ The screen follows the same Dashio layout as all modernized report screens:
   subtitle with plan name, and locale switcher
 - **Toolbar** (dark): project name context, count badge
 - **Report area**: DataTable with results (shown after data loads)
-- **Footer**: elapsed time
+- **Footer**: elapsed time and report info text (`cwt.info`, parity with legacy `testCasesWithoutTester_info`)
 
 ## 2. Report Results
 
@@ -66,6 +66,7 @@ All user-facing strings use the `TLi18n` client-side module with keys in the
 | `cwt.allHaveTester` | All test cases have a tester assigned. |
 | `cwt.matchCount` | Match count |
 | `cwt.testCases` | test cases |
+| `cwt.info` | This report shows all test cases that have not been executed for any build of the test plan and have not been assigned to any build for execution. If platforms are assigned to this test plan, the condition has to be fulfilled for each platform separately. |
 
 Keys are present in ALL locale bundles (en.json, ro.json, de.json, fr.json, es.json,
 pt.json, it.json, ja.json, zh.json, ru.json).
