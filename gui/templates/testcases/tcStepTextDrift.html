@@ -270,6 +270,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
   var dt = null;
   var lastFocus = null;
   var lastSuites = [];
+  var lastAppliedFilter = null;
 
   function t(key, fallback, vars) {
     if (window.TLi18n && typeof TLi18n.t === 'function') {
@@ -299,7 +300,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
     if (code && known.indexOf(code) >= 0) {
       return t('tssd.state.' + code, msg || code);
     }
-    return msg || code || t('tssd.state.error', 'Report unavailable');
+    return t('tssd.state.error', 'Report unavailable');
   }
 
   function applyI18n() {
@@ -320,7 +321,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
     show('stateError', true);
     document.getElementById('errTitle').textContent = t('tssd.state.error', 'Report unavailable');
     document.getElementById('errMsg').textContent = stateMessage(code, msg);
-    document.getElementById('errCode').textContent = code ? ('code: ' + code) : '';
+    document.getElementById('errCode').textContent = code || '';
     document.getElementById('btnCsv').disabled = true;
   }
 
@@ -379,6 +380,14 @@ table.dataTable tbody tr.even { background: #ffffff; }
     history.replaceState(null, '', u.toString());
   }
 
+  function setUrlTcase(tcaseId) {
+    if (!window.history || !history.replaceState) { return; }
+    var u = new URL(window.location.href);
+    if (tcaseId) { u.searchParams.set('tcase_id', String(tcaseId)); }
+    else { u.searchParams.delete('tcase_id'); }
+    history.replaceState(null, '', u.toString());
+  }
+
   function fillSelect(id, items, allKey, allFallback, selected) {
     var sel = document.getElementById(id);
     sel.innerHTML = '';
@@ -392,7 +401,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
       sel.appendChild(o);
     });
     var want = selected != null ? String(selected) : '0';
-    if (sel.querySelector('option[value="' + want + '"]')) { sel.value = want; }
+    if (Array.prototype.some.call(sel.options, function (o) { return o.value === want; })) { sel.value = want; }
   }
 
   function refreshSelectLabels() {
@@ -520,11 +529,6 @@ table.dataTable tbody tr.even { background: #ffffff; }
     return '<div class="detail-line"><strong>' + esc(title) + ':</strong> <span class="tag ' + (cls || '') + '">' + esc(val) + '</span></div>';
   }
 
-  function shortText(s, max) {
-    s = String(s == null ? '' : s);
-    return s.length > max ? s.slice(0, max) + '…' : s;
-  }
-
   function renderDetail(item) {
     item = item || {};
     document.getElementById('dExtId').textContent = item.external_full || item.external_id || '';
@@ -536,16 +540,11 @@ table.dataTable tbody tr.even { background: #ffffff; }
     document.getElementById('dRetention').textContent = (item.retention_pct || 0) + '%';
     document.getElementById('dTokens').textContent = (item.token_count || 0) + ' / ' + (item.earlier_token_count || 0);
     var lines = [];
-    lines.push(detailLine(t('tssd.col.prevSteps', 'Previous version steps'),
-      item.prev_step_count || 0));
-    lines.push(detailLine(t('tssd.col.retention', 'Text retention vs earlier versions'),
-      (item.retention_pct || 0) + '%',
-      (item.retention_pct || 0) >= 70 ? 'good' : 'warn'));
-    lines.push(detailLine(t('tssd.col.retentionPrev', 'Retention vs previous version'),
-      (item.retention_prev_pct || 0) + '%'));
-    lines.push(detailLine(t('tssd.col.lostTokens', 'Lost tokens'), item.lost_tokens || 0,
+    lines.push(detailLine(t('tssd.col.prevSteps'), item.prev_step_count || 0));
+    lines.push(detailLine(t('tssd.col.retentionPrev'), (item.retention_prev_pct || 0) + '%'));
+    lines.push(detailLine(t('tssd.col.lostTokens'), item.lost_tokens || 0,
       item.lost_tokens > 0 ? 'bad' : ''));
-    lines.push(detailLine(t('tssd.col.addedTokens', 'Added tokens'), item.added_tokens || 0));
+    lines.push(detailLine(t('tssd.col.addedTokens'), item.added_tokens || 0));
     document.getElementById('dLines').innerHTML = lines.join('');
 
     var versions = item.versions || [];
@@ -567,8 +566,8 @@ table.dataTable tbody tr.even { background: #ffffff; }
         '<td class="num">' + esc(v.step_count) + '</td>' +
         '<td class="num">' + esc(v.token_count) + '</td>' +
         '<td>' + changedMark + '</td>' +
-        '<td class="detail-cell" title="' + esc(v.actions_text || '') + '">' + esc(shortText(v.actions_text || '—', 220)) + '</td>' +
-        '<td class="detail-cell" title="' + esc(v.expected_text || '') + '">' + esc(shortText(v.expected_text || '—', 220)) + '</td>' +
+        '<td class="detail-cell">' + esc(v.actions_text || '—') + '</td>' +
+        '<td class="detail-cell">' + esc(v.expected_text || '—') + '</td>' +
         '<td>' + esc(v.modification_ts || '') + '</td>';
       body.appendChild(tr);
     });
@@ -582,8 +581,9 @@ table.dataTable tbody tr.even { background: #ffffff; }
     show('detailError', false);
     setBackgroundInert(true);
     modal.classList.add('show');
+    setUrlTcase(tcaseId);
     document.getElementById('detailClose').focus();
-    fetchJson(buildUrl('detail', {tcase_id: tcaseId, field: currentFilters().field})).then(function (data) {
+    fetchJson(buildUrl('detail', {tcase_id: tcaseId, field: (lastAppliedFilter && lastAppliedFilter.field) || 'both'})).then(function (data) {
       if (!modal.classList.contains('show')) { return; }
       renderDetail(data.case);
       show('detailLoading', false);
@@ -594,7 +594,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
       var errEl = document.getElementById('detailError');
       errEl.textContent = stateMessage(e.code, e.message);
       show('detailError', true);
-      toast((e && e.message) || t('tssd.state.error', 'Detail load failed'), true);
+      toast(stateMessage(e.code, e.message), true);
     });
   }
 
@@ -602,6 +602,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
     var modal = document.getElementById('detailModal');
     if (!modal.classList.contains('show')) { return; }
     modal.classList.remove('show');
+    setUrlTcase(null);
     setBackgroundInert(false);
     if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
     lastFocus = null;
@@ -626,6 +627,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
         lastSuites = suites;
       }
       var applied = (data.filter) ? data.filter : f;
+      lastAppliedFilter = applied;
       applySelectValues(applied);
 
       var suiteName = t('tssd.filter.allSuites', 'All suites');
@@ -663,7 +665,10 @@ table.dataTable tbody tr.even { background: #ffffff; }
       fillSelect('suiteFilter', lastSuites, 'tssd.filter.allSuites', 'All suites', initialFilters.suite_id);
       applySelectValues(initialFilters);
       syncUrl(initialFilters);
-      return loadReport();
+      return loadReport().then(function () {
+        var want = params.get('tcase_id');
+        if (lastAppliedFilter && want && /^[1-9][0-9]*$/.test(want)) { openDetail(want); }
+      });
     }).catch(function (e) {
       stateError(e.code || 'error', e.message || t('tssd.state.error', 'Report unavailable'));
     });
@@ -679,7 +684,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
 
   function exportCsv() {
     if (document.getElementById('btnCsv').disabled) { return; }
-    window.location.href = buildUrl('csv', currentFilters());
+    window.location.href = buildUrl('csv', lastAppliedFilter || currentFilters());
   }
 
   document.getElementById('btnApply').addEventListener('click', function () { loadReport(); });
@@ -700,7 +705,21 @@ table.dataTable tbody tr.even { background: #ffffff; }
     var modal = document.getElementById('detailModal');
     if (!modal.classList.contains('show')) { return; }
     if (e.key === 'Escape') { closeDetail(); return; }
-    if (e.key === 'Tab') { e.preventDefault(); document.getElementById('detailClose').focus(); }
+    if (e.key === 'Tab') {
+      var focusables = Array.prototype.slice.call(modal.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'));
+      focusables = focusables.filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+      if (!focusables.length) { e.preventDefault(); return; }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !modal.contains(document.activeElement)) {
+          e.preventDefault(); last.focus();
+        }
+      } else if (document.activeElement === last || !modal.contains(document.activeElement)) {
+        e.preventDefault(); first.focus();
+      }
+    }
   });
   document.getElementById('reportTable').addEventListener('click', function (e) {
     var btn = e.target.closest('.btn-detail');

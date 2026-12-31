@@ -8,7 +8,7 @@
  * case of the addressed project, exposing lost step text, reworded steps,
  * newly introduced step text and stable specifications.
  *
- * Actions
+ * Actions (missing/empty action defaults to init)
  *   GET|HEAD ?action=init&tproject_id=P
  *   GET|HEAD ?action=report&tproject_id=P[&suite_id=S][&band=B][&field=F][&q=TEXT]
  *   GET|HEAD ?action=detail&tproject_id=P&tcase_id=C[&field=F]
@@ -101,8 +101,7 @@ function tssdCsvCell($v)
 
 function tssdNormalise($value)
 {
-    $s = tssdDecode($value);
-    $s = strip_tags($s);
+    $s = tssdDecode(strip_tags((string)$value));
     $s = str_replace("\xC2\xA0", ' ', $s);
     $s = preg_replace('/\s+/u', ' ', $s);
     return tssdTrim($s);
@@ -385,6 +384,11 @@ $projRs = $db->get_recordset(
     "JOIN {$tbl['nodes_hierarchy']} n ON n.id = p.id " .
     "WHERE p.id = " . intval($tprojectId));
 if (!is_array($projRs) || count($projRs) === 0) {
+    if (intval($user->globalRoleID) !== TL_ROLES_ADMIN) {
+        tLog('BFF tcsteptextdrift: user ' . intval($userId) .
+             ' denied on missing tproject ' . $tprojectId, 'AUDIT');
+        tssdFail(403, 'no_right', 'mgt_view_tc right required');
+    }
     tssdFail(404, 'tproject_not_found', 'Test project not found');
 }
 $project = $projRs[0];
@@ -652,7 +656,7 @@ if ($action === 'csv') {
     $name = 'tc-step-text-drift-' . intval($tprojectId) . '.csv';
     header('Content-Disposition: attachment; filename="' . $name . '"');
     $cols = array(
-        'tcase_id', 'external_id', 'tcase_name', 'suite_path', 'version',
+        'tcase_id', 'external_full', 'tcase_name', 'suite_path', 'version',
         'versions_count', 'band', 'field', 'step_count', 'prev_step_count',
         'retention_pct', 'lost_tokens', 'added_tokens', 'modification_ts',
     );
