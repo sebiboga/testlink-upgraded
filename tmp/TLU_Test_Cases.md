@@ -52402,3 +52402,35 @@ Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified
 
 **Result:** 8/8 PASS. Screenshot: `docs/screenshots/issue-2219-never-run-shim.png`. Event Viewer: no new Error/Warning (only login AUDIT rows).
 
+
+## Regression — Issue #2220: Login destination rejects report shim return URLs (neverRunByPP/casesWithoutTester)
+
+### Preconditions
+- TestLink running at http://localhost:8082, DB reachable.
+- User `admin` / `admin` exists.
+- No active session (logged out / fresh cookies).
+
+### Steps (pre-fix / repro)
+1. `curl -sv "http://localhost:8082/lib/results/neverRunByPP.php?tproject_id=1&tplan_id=1&format=0"` (no session cookie).
+2. Observe 302 Location goes to `login.php?note=expired&destination=<absolute URL to gui/templates/results/neverRun.html...>` (absolute `http://localhost:8082/...`).
+3. POST login via modern BFF (what login.html uses): `curl -s -X POST http://localhost:8082/api/auth/login -H 'Content-Type: application/json' -H 'Origin: http://localhost:8082' -d '{"login":"admin","password":"admin","destination":"http://localhost:8082/gui/templates/results/neverRun.html?tproject_id=1&tplan_id=1&format=0"}'`.
+4. POST login via legacy handler: `curl -s -X POST http://localhost:8082/login.php -d "tl_login=admin&tl_password=admin&destination=http%3A%2F%2Flocalhost%3A8082%2Fgui%2Ftemplates%2Fresults%2FneverRun.html%3Ftproject_id%3D1%26tplan_id%3D1%26format%3D0"`.
+5. Repeat step 1 for `lib/results/testCasesWithoutTester.php?tproject_id=1&tplan_id=2`.
+
+### Expected (post-fix)
+- Step 2: destination is root-relative (`/gui/templates/results/neverRun.html?tproject_id=1&tplan_id=1&format=0`), not absolute.
+- Step 3: BFF returns `success:true` and `destination` equal to the requested safe root-relative report path (user returned to report).
+- Step 4: legacy login redirects to the report path (no "Security Check Failure").
+- Step 5: casesWithoutTester shim uses root-relative `/gui/templates/results/casesWithoutTester.html?...` destination.
+- Open-redirect attempts rejected: `//evil.com`, `https://evil.com`, `/foo@evil.com`, `/\evil.com` -> Security Check Failure (legacy) / fallback to index (BFF).
+- Existing linkto.php destination still accepted.
+
+### Actual result (executed 2027-01-01, commit ebac4eb7a, branch fix/issue-2220-login-destination)
+- Step 2: PASS — `Location: http://localhost:8082/login.php?note=expired&destination=%2Fgui%2Ftemplates%2Fresults%2FneverRun.html%3Ftproject_id%3D1%26tplan_id%3D1%26format%3D0`.
+- Step 3: PASS — `{"status":"ok","success":true,"destination":"/gui/templates/results/neverRun.html?tproject_id=1&tplan_id=1&format=0"}`.
+- Step 4: PASS — response `location.href='/gui/templates/results/neverRun.html?tproject_id=1&tplan_id=1&format=0';` (no Security Check Failure).
+- Step 5: PASS — `destination=%2Fgui%2Ftemplates%2Fresults%2FcasesWithoutTester.html%3Ftproject_id%3D1%26tplan_id%3D2`.
+- Open-redirect guards: PASS — `//evil.com/phish`, `https://evil.com`, `/foo@evil.com`, `/\evil.com` all returned `Security Check Failure` via legacy login.php; BFF with `//evil.com` fell back to `/index.php?caller=login&viewer=web`.
+- Linkto regression: PASS — `/linkto.php?tprojectPrefix=X&item=testcase&id=X-1` redirected through legacy login.
+
+**PASS** (all checks).
