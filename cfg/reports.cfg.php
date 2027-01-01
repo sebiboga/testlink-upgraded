@@ -182,7 +182,7 @@ $tlCfg->reports_list['list_tc_not_run'] = array(
 
 $tlCfg->reports_list['never_run'] = array(
 	'title' => 'link_report_never_run',
-	'url' => 'lib/results/neverRunByPP.php',
+	'url' => 'gui/templates/results/neverRun.html',
 	'enabled' => 'all', 
 	'directLink' => '%slnl.php?apikey=%s&tproject_id=%s&tplan_id=%s&type=never_run',
 	'format' => 'format_html,format_pseudo_ods',
