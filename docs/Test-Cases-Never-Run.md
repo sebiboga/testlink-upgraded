@@ -4,8 +4,14 @@ The Test Cases Never Run report shows test cases that were never executed across
 ALL ACTIVE BUILDS for a given test plan, optionally filtered by platform. It
 replaces the legacy 1.9.20 `lib/results/neverRunByPP.php` HTML view with a
 modern Dashio-styled page backed by a plain-PHP REST BFF. The legacy "export as
-spreadsheet" action is preserved: the button links to the same legacy controller
-endpoint (XLS generation stays in `lib/results/neverRunByPP.php`).
+spreadsheet" action is preserved via the reports export BFF.
+
+**2026-12-31 (Refs #2219):** `lib/results/neverRunByPP.php` (legacy Smarty controller) was
+retired to a session-guarded, non-mutating 302 shim to this modern screen (preserving
+`tproject_id`/`tplan_id`/`format`; anonymous users redirect to `login.php?note=expired`
+with the destination preserved). `cfg/reports.cfg.php` `never_run.url` now points to
+`gui/templates/results/neverRun.html`. The BFF (`api/reports/index.php`,
+`never_run_init`/`never_run_result`) is unchanged.
 
 **Path:** ASIDE menu → Reports → Test Cases Never Run
 **URL:** `gui/templates/results/neverRun.html?tproject_id=<id>&tplan_id=<id>` (loaded inside the main frame)
