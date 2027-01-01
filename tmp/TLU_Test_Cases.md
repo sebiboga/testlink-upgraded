@@ -52382,3 +52382,23 @@ Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified
 ### Notes
 - Fixes legacy gap #1237 (missing `testCasesWithoutTester_info` paragraph) by adding `cwt.info` in all 10 locale JSON bundles.
 - Legacy controller retained as non-mutating shim (delete/cleanup tracked separately by #1239).
+
+## Issue #2219 - Never Run by PP legacy shim + cfg wiring
+
+- **Screen/Area:** Reports — Test Cases Never Run (`lib/results/neverRunByPP.php` legacy controller, `cfg/reports.cfg.php` `never_run`)
+- **Modern target:** `gui/templates/results/neverRun.html` + `api/reports/index.php?action=never_run_init|never_run_result`
+- **Refs:** #2219 (pattern: #2218)
+
+| ID | Type | Steps | Expected | Result |
+|---|---|---|---|---|
+| 2219.1 | Code | `php -l lib/results/neverRunByPP.php` and `php -l cfg/reports.cfg.php` | No syntax errors | PASS |
+| 2219.2 | Shim (authed) | Login as admin; `curl -i -b cookie http://localhost:8082/lib/results/neverRunByPP.php?tproject_id=100&tplan_id=101&format=0` | HTTP 302 `Location: http://localhost:8082/gui/templates/results/neverRun.html?tproject_id=100&tplan_id=101&format=0` (params preserved) | PASS |
+| 2219.3 | Shim (anon) | `curl -i http://localhost:8082/lib/results/neverRunByPP.php?tproject_id=100&tplan_id=101&format=0` (no session) | HTTP 302 to `login.php?note=expired&destination=<urlencoded modern URL with params>` | PASS |
+| 2219.4 | Config | Inspect `cfg/reports.cfg.php` `never_run.url` | Points to `gui/templates/results/neverRun.html` (not legacy `lib/results/neverRunByPP.php`) | PASS |
+| 2219.5 | BFF | `GET /api/reports/index.php?action=never_run_init&tproject_id=100&tplan_id=101` (authed) | JSON `status=ok`, `hasContext=true`, correct tproject/tplan names, export/mail URLs present | PASS |
+| 2219.6 | UI | Browser navigate to shim URL while logged in | Lands on `gui/templates/results/neverRun.html` showing "Test Cases Never Run" for TP2219/P2219; console clean; no new Error/Warning in Event Viewer | PASS |
+| 2219.7 | Wiring | Confirm ASIDE/resultsnav point to modern screen (pre-existing) | `api/aside/index.php` maps `link_report_never_run` -> `neverRun.html`; `api/resultsnav` maps `never_run` -> `neverRun.html` | PASS |
+| 2219.8 | Regression | `git grep -n "neverRunByPP" cfg/reports.cfg.php` | No matches (legacy URL removed from report config) | PASS |
+
+**Result:** 8/8 PASS. Screenshot: `docs/screenshots/issue-2219-never-run-shim.png`. Event Viewer: no new Error/Warning (only login AUDIT rows).
+
