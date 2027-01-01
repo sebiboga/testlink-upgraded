@@ -431,18 +431,33 @@ function authorizePostProcessing($argsObj,$op) {
           $baseFolder .= $compo . '/';
         }
 
-        // 2) check base_folder/linkto.php
-        $where = strpos($argsObj->destination, $baseFolder . 'linkto.php');
-        $checkOK = ($where !== false) && ($where == 0);
-        if ($checkOK == false) {
+        // 2) allow only safe same-app destinations (anti-open-redirect).
+        //    a) legacy: <baseFolder>linkto.php... (kept as-is, validated below)
+        //    b) modern: any root-relative path under <baseFolder> (e.g. the
+        //       Dashio report screens gui/templates/...) so report shims can
+        //       return the user after login (issue #2220). Absolute URLs,
+        //       protocol-relative (//), scheme/control chars, backslash and '@'
+        //       are rejected — same contract as api/auth safeDestination().
+        $dest = trim((string)$argsObj->destination);
+        $isLinkto = (strpos($dest, $baseFolder . 'linkto.php') === 0);
+        $isAppRelative = (strpos($dest, $baseFolder) === 0)
+                         && (strpos($dest, '//') !== 0)
+                         && (preg_match('#[:\x00-\x1f\x7f\\\\@]#', $dest) !== 1);
+        if (!$isLinkto && !$isAppRelative) {
           echo 'Security Check Failure';
           die();
         }
 
-        // 3) validate content after linkto.php?
-        $dummy = explode($baseFolder . 'linkto.php?');
-        $afterLinkTo = $baseFolder . 'linkto.php?' . cleanInput($dummy[1]);
-        redirect($afterLinkTo);
+        if ($isLinkto) {
+          // 3) validate content after linkto.php?
+          $dummy = explode($baseFolder . 'linkto.php?', $dest, 2);
+          $after = isset($dummy[1]) ? $dummy[1] : '';
+          $afterLinkTo = $baseFolder . 'linkto.php?' . cleanInput($after);
+          redirect($afterLinkTo);
+        }
+
+        // Modern in-app path: already validated as same-app root-relative.
+        redirect($dest);
       } else {
         // ... or show main page
         $_SESSION['viewer'] = $argsObj->viewer;

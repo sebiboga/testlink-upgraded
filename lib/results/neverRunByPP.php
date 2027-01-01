@@ -13,7 +13,13 @@ require_once('common.php');
 
 doSessionStart();
 
-$dest = TL_BASE_HREF . 'gui/templates/results/neverRun.html';
+// Build a root-relative destination so both login gates accept it:
+// - api/auth/index.php safeDestination() allows only root-relative (/...)
+//   paths with no ':' / control chars (anti-open-redirect).
+// - login.php authorizePostProcessing() allows same-app root-relative paths.
+// Using an absolute TL_BASE_HREF URL here was rejected (issue #2220).
+$basePath = rtrim((string)(parse_url(TL_BASE_HREF, PHP_URL_PATH) ?? '/'), '/');
+$dest = $basePath . '/gui/templates/results/neverRun.html';
 $params = array();
 foreach (array('tproject_id', 'tplan_id', 'format') as $k) {
     if (isset($_REQUEST[$k]) && $_REQUEST[$k] !== '' && !is_array($_REQUEST[$k])) {
