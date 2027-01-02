@@ -857,6 +857,10 @@ if ($show('requirements_design')) {
         // links compared against archived revisions (read-only).
         $items[] = array('label' => lang_get('href_req_coverage_drift'),
                          'href' => (string)$u('reqCoverageDrift'));
+        // Refs #2222: Requirement Revision Churn - design version and archived
+        // revision churn across requirements (read-only).
+        $items[] = array('label' => lang_get('href_req_revision_churn'),
+                         'href' => (string)$u('reqRevisionChurn'));
     }
     if ($gm('reqs_view') === 'yes') {
         $items[] = array('label' => lang_get('href_nfr_requirements'),

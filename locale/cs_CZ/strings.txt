@@ -4099,3 +4099,4 @@ $TLS_href_tc_estimate_drift = 'Odchylka odhadu doby provedení testovacích př�
 $TLS_href_tc_status_drift = 'Odchylka stavu životního cyklu testovacích případů'; // Test Case Lifecycle Status Drift (Refs #2213)
 $TLS_href_tc_step_text_drift = 'Odchylka textu kroků testovacích případů'; // Test Case Step Text Drift (Refs #2216)
 $TLS_href_req_coverage_drift = 'Requirement Coverage Drift'; // Requirement Coverage Drift (Refs #2221)
+$TLS_href_req_revision_churn = 'Requirement Revision Churn'; // Requirement Revision Churn (Refs #2222)

@@ -3994,3 +3994,4 @@ $TLS_href_tc_estimate_drift = 'Dryf szacowanego czasu wykonania przypadków test
 $TLS_href_tc_status_drift = 'Dryf statusu cyklu życia przypadków testowych'; // Test Case Lifecycle Status Drift (Refs #2213)
 $TLS_href_tc_step_text_drift = 'Dryf tekstu kroków przypadków testowych'; // Test Case Step Text Drift (Refs #2216)
 $TLS_href_req_coverage_drift = 'Requirement Coverage Drift'; // Requirement Coverage Drift (Refs #2221)
+$TLS_href_req_revision_churn = 'Requirement Revision Churn'; // Requirement Revision Churn (Refs #2222)

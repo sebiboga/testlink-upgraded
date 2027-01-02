@@ -3222,6 +3222,12 @@ function getActions(&$gui,$baseURL) {
   // before resolution.
   $actions->reqCoverageDrift =
     "/gui/templates/requirements/reqCoverageDrift.html?{$ctx}";
+  // Refs #2222: Requirement Revision Churn (net-new read-only project report).
+  // Profiles design versions and archived revision snapshots across every
+  // requirement of the addressed project. Backed by api/reqrevisionchurn,
+  // which enforces mgt_view_req on the addressed project before resolution.
+  $actions->reqRevisionChurn =
+    "/gui/templates/requirements/reqRevisionChurn.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
