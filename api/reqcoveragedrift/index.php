@@ -320,6 +320,11 @@ $projRs = $db->get_recordset(
     "JOIN {$tbl['nodes_hierarchy']} n ON n.id = p.id " .
     "WHERE p.id = " . intval($tprojectId));
 if (!is_array($projRs) || count($projRs) === 0) {
+    if (intval($user->globalRoleID) !== TL_ROLES_ADMIN) {
+        tLog('BFF reqcoveragedrift: user ' . intval($userId) .
+             ' denied on missing tproject ' . $tprojectId, 'AUDIT');
+        rcdFail(403, 'no_right', 'mgt_view_req right required');
+    }
     rcdFail(404, 'tproject_not_found', 'Test project not found');
 }
 $project = $projRs[0];
