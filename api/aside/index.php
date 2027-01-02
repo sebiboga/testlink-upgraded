@@ -853,6 +853,10 @@ if ($show('requirements_design')) {
     if ($gm('reqs_view') === 'yes') {
         $items[] = array('label' => lang_get('href_quality_objectives'),
                          'href' => (string)$u('qualityObjectives'));
+        // Refs #2221: Requirement Coverage Drift - active requirement-to-test-case
+        // links compared against archived revisions (read-only).
+        $items[] = array('label' => lang_get('href_req_coverage_drift'),
+                         'href' => (string)$u('reqCoverageDrift'));
     }
     if ($gm('reqs_view') === 'yes') {
         $items[] = array('label' => lang_get('href_nfr_requirements'),

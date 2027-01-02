@@ -3215,6 +3215,13 @@ function getActions(&$gui,$baseURL) {
   // project before resolution.
   $actions->tcStepTextDrift =
     "/gui/templates/testcases/tcStepTextDrift.html?{$ctx}";
+  // Refs #2221: Requirement Coverage Drift (net-new read-only project report).
+  // Compares active requirement-to-test-case links against archived revisions
+  // across every requirement of the addressed project. Backed by
+  // api/reqcoveragedrift, which enforces mgt_view_req on the addressed project
+  // before resolution.
+  $actions->reqCoverageDrift =
+    "/gui/templates/requirements/reqCoverageDrift.html?{$ctx}";
 
   // Refs #1568: Metrics & Reports launcher hub (legacy lib/results/resultsNavigator.php)
   $actions->resultsNav = "/gui/templates/results/resultsNavigator.html?{$ctx}";
