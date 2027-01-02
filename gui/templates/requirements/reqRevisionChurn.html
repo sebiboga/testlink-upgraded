@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="icon" type="image/x-icon" href="/gui/themes/default/images/favicon.ico">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Requirement Revision Churn report of TestLink 2.0.1 (Refs #2222)">
+<title>Requirement Revision Churn</title>
+<link rel="stylesheet" href="/gui/templates/dashio/lib/bootstrap/css/bootstrap.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap.min.css">
+<style>
+* { box-sizing: border-box; }
+body { background: #f2f2f2; font-family: 'Ruda', sans-serif; margin: 0; padding: 0; }
+.header { background: #4ECDC4; color: #0d3f3c; padding: 14px 24px; font-size: 20px; font-weight: 700; letter-spacing: 1px; }
+.header span.sub { font-size: 13px; font-weight: 400; color: #0d3f3c; margin-left: 12px; }
+.toolbar { background: #22242a; padding: 12px 24px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.toolbar label { color: #cfd3da; font-size: 12px; margin: 0 2px 0 4px; }
+.toolbar select, .toolbar input { background: #2f323a; color: #eee; border: 1px solid #444; border-radius: 4px; padding: 6px 10px; font-size: 13px; max-width: 250px; }
+.toolbar .spacer { flex: 1 1 auto; }
+.btn-teal { background: #4ECDC4; color: #0d3f3c; border: none; padding: 7px 18px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
+.btn-teal:hover { background: #3dbdb5; }
+.btn-dark { background: #2f323a; color: #eee; border: 1px solid #555; padding: 7px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; }
+.btn-dark:hover { background: #3a3e48; }
+.btn-teal:disabled, .btn-dark:disabled { opacity: .45; cursor: not-allowed; }
+.panel { margin: 20px 24px 0 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 18px 20px; }
+.panel h3 { font-size: 15px; font-weight: 700; color: #22242a; margin: 0 0 14px 0; }
+.panel h3 i { color: #1d9e94; margin-right: 8px; }
+.ctx-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; }
+.ctx-item { min-width: 150px; }
+.ctx-item .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.ctx-item .v { font-size: 14px; color: #22242a; font-weight: 600; }
+.ctx-note { margin-top: 12px; font-size: 12px; color: #5c6470; }
+.cards { display: flex; flex-wrap: wrap; gap: 12px; }
+.card { flex: 1 1 125px; background: #f8f9fb; border: 1px solid #eceef2; border-radius: 6px; padding: 12px 14px; }
+.card .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .4px; }
+.card .v { font-size: 22px; font-weight: 700; color: #22242a; margin-top: 4px; }
+.card.good { border-left: 4px solid #2f9e44; }
+.card.bad { border-left: 4px solid #e05c5c; }
+.card.warn { border-left: 4px solid #e6b34d; }
+.card.info { border-left: 4px solid #4ECDC4; }
+.card.purple { border-left: 4px solid #7c5cbf; }
+.banner { margin: 20px 24px 0 24px; border-radius: 8px; padding: 14px 18px; font-size: 14px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+.banner i { font-size: 18px; }
+.banner.bad { background: #fdecea; color: #8a2b28; border-left: 5px solid #e05c5c; }
+.banner.good { background: #eaf7ee; color: #23633a; border-left: 5px solid #2f9e44; }
+.banner.warn { background: #fff6e5; color: #8a6216; border-left: 5px solid #e6b34d; }
+.banner.info { background: #eef7f7; color: #17756e; border-left: 5px solid #4ECDC4; }
+.state { margin: 20px 24px; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.08); padding: 34px 20px; text-align: center; color: #555; font-size: 14px; }
+.state h4 { font-size: 16px; color: #22242a; margin: 0 0 8px 0; }
+.state.warn { border-left: 5px solid #e6b34d; }
+.state.deny { border-left: 5px solid #e05c5c; color: #7a2b2b; }
+.state .code { font-size: 11px; color: #6b7280; margin-top: 10px; font-family: monospace; }
+.spinner { display: inline-block; width: 18px; height: 18px; margin-right: 8px; vertical-align: -3px; border: 3px solid #4ECDC4; border-top-color: transparent; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.table-wrap { margin: 20px 24px 24px 24px; }
+table.dataTable { border-collapse: collapse !important; }
+table.dataTable thead th { background: #22242a; color: #fff; font-size: 12px; padding: 10px 10px; white-space: nowrap; border: 1px solid #22242a !important; }
+table.dataTable tbody td { padding: 8px 10px; font-size: 12px; vertical-align: middle; }
+table.dataTable tbody tr.odd { background: #f8f9fb; }
+table.dataTable tbody tr.even { background: #ffffff; }
+.dataTables_wrapper .dataTables_filter input { border: 1px solid #ccc; border-radius: 4px; padding: 4px 8px; margin-left: 6px; }
+.dataTables_wrapper .dataTables_length select { border: 1px solid #ccc; border-radius: 4px; padding: 2px 6px; margin: 0 4px; }
+.dataTables_wrapper .dataTables_info { font-size: 12px; color: #555; padding-top: 12px; }
+.dataTables_wrapper .dataTables_paginate { font-size: 12px; padding-top: 10px; }
+.dataTables_wrapper .dataTables_paginate .paginate_button { padding: 4px 9px; margin-left: 2px; border-radius: 4px; cursor: pointer; }
+.dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #4ECDC4 !important; color: #0d3f3c !important; border: 1px solid #4ECDC4 !important; }
+.badge-band { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: 700; color: #fff; white-space: nowrap; }
+.badge-band.volatile { background: #c0392b; }
+.badge-band.churning { background: #e05c5c; }
+.badge-band.watch { background: #e6b34d; color: #4a3600; }
+.badge-band.stable { background: #2f9e44; }
+.tag { display: inline-block; background: #eef7f7; color: #17756e; border: 1px solid #cfe8e6; border-radius: 10px; padding: 1px 8px; margin: 1px 3px 1px 0; font-size: 11px; }
+.tag.warn { background: #fff6e5; color: #8a6216; border-color: #f0d48a; }
+.tag.bad { background: #fdecea; color: #8a2b28; border-color: #f2c9c7; }
+.tag.good { background: #eaf7ee; color: #23633a; border-color: #cfe9d6; }
+.muted { color: #999; }
+.btn-detail { background: #4ECDC4; color: #0d3f3c; border: none; border-radius: 4px; padding: 4px 12px; font-size: 12px; cursor: pointer; font-weight: 600; white-space: nowrap; }
+.btn-detail:hover { background: #3dbdb5; }
+.empty-inline { margin: 12px 0 0 0; background: #fff8e6; border: 1px solid #f0d48a; border-left: 5px solid #e6b34d; border-radius: 6px; padding: 16px 18px; color: #6b4e10; font-size: 13px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.empty-inline button { background: #22242a; color: #fff; border: none; border-radius: 4px; padding: 7px 14px; font-size: 12px; cursor: pointer; }
+.footer { margin-top: 24px; padding: 12px 24px; color: #5c6470; font-size: 12px; border-top: 1px solid #ddd; background: #fff; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.toast { position: fixed; right: 20px; bottom: 20px; background: #22242a; color: #fff; padding: 10px 18px; border-radius: 6px; font-size: 13px; z-index: 10001; display: none; max-width: 420px; }
+.toast.err { background: #c0392b; }
+.modalbox { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 9998; align-items: center; justify-content: center; }
+.modalbox.show { display: flex; }
+.modalwin { background: #fff; border-radius: 8px; width: 960px; max-width: 95vw; max-height: 88vh; overflow: hidden; display: flex; flex-direction: column; }
+.modalhead { background: #22242a; color: #fff; padding: 12px 18px; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: space-between; }
+.modalhead .close-x { background: none; border: none; color: #fff; font-size: 20px; cursor: pointer; line-height: 1; }
+.modalbody { padding: 18px; font-size: 13px; overflow: auto; }
+.modalfoot { padding: 12px 18px; border-top: 1px solid #eee; text-align: right; background: #fafafa; }
+.modalfoot button { border-radius: 4px; padding: 6px 16px; font-size: 13px; cursor: pointer; border: 1px solid #ccc; background: #fff; }
+.detail-grid { display: flex; flex-wrap: wrap; gap: 10px 26px; margin-bottom: 14px; }
+.detail-grid .k { font-size: 11px; color: #5c6470; text-transform: uppercase; letter-spacing: .5px; display: block; }
+.detail-grid .v { font-size: 13px; color: #22242a; font-weight: 600; }
+.detail-lines { margin-bottom: 14px; }
+.detail-line { margin-bottom: 6px; }
+.detail-section { margin: 16px 0 8px 0; font-size: 13px; font-weight: 700; color: #22242a; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+.data-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.data-table th { background: #f2f4f7; color: #445; text-align: left; padding: 7px 9px; font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.data-table td { border-bottom: 1px solid #eee; padding: 7px 9px; vertical-align: top; }
+.data-table td.num, .data-table th.num { text-align: right; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<main id="mainContent">
+<div class="header">
+  <i class="fa fa-history" style="margin-right:8px;"></i>
+  <span data-i18n="rrc.title">Requirement Revision Churn</span>
+  <span class="sub" data-i18n="rrc.subtitle">Design version and archived revision churn across requirements</span>
+  <span class="sub" id="hdrProject"></span>
+</div>
+<div class="toolbar">
+  <label for="specFilter" data-i18n="rrc.filter.spec">Specification</label>
+  <select id="specFilter"><option value="0" data-i18n="rrc.filter.allSpecs">All specifications</option></select>
+  <label for="bandFilter" data-i18n="rrc.filter.band">Band</label>
+  <select id="bandFilter">
+    <option value="all" data-i18n="rrc.filter.allBands">All bands</option>
+    <option value="volatile" data-i18n="rrc.band.volatile">Volatile</option>
+    <option value="churning" data-i18n="rrc.band.churning">Churning</option>
+    <option value="watch" data-i18n="rrc.band.watch">Watch</option>
+    <option value="stable" data-i18n="rrc.band.stable">Stable</option>
+  </select>
+  <label for="statusFilter" data-i18n="rrc.filter.status">Status</label>
+  <select id="statusFilter">
+    <option value="all" data-i18n="rrc.filter.allStatuses">All statuses</option>
+    <option value="valid" data-i18n="rrc.status.valid">Valid</option>
+    <option value="not_testable" data-i18n="rrc.status.not_testable">Not testable</option>
+    <option value="draft" data-i18n="rrc.status.draft">Draft</option>
+    <option value="review" data-i18n="rrc.status.review">Review</option>
+    <option value="rework" data-i18n="rrc.status.rework">Rework</option>
+    <option value="finish" data-i18n="rrc.status.finish">Finish</option>
+    <option value="implemented" data-i18n="rrc.status.implemented">Implemented</option>
+    <option value="obsolete" data-i18n="rrc.status.obsolete">Obsolete</option>
+    <option value="unknown" data-i18n="rrc.status.unknown">Unknown</option>
+  </select>
+  <label for="windowFilter" data-i18n="rrc.filter.window">Window (days)</label>
+  <input id="windowFilter" type="number" min="1" max="3650" value="90" style="max-width:90px;">
+  <label for="qFilter" data-i18n="rrc.filter.search">Search</label>
+  <input id="qFilter" type="text" data-i18n-placeholder="rrc.filter.searchPh" placeholder="Doc ID, name or specification">
+  <button id="btnApply" class="btn-teal" type="button" data-i18n="rrc.filter.apply">Apply</button>
+  <button id="btnReset" class="btn-dark" type="button" data-i18n="rrc.filter.reset">Reset</button>
+  <div class="spacer"></div>
+  <button id="btnCsv" class="btn-dark" type="button" disabled><i class="fa fa-download"></i> <span data-i18n="rrc.btn.csv">Export CSV</span></button>
+  <button id="btnRefresh" class="btn-dark" type="button"><i class="fa fa-refresh"></i> <span data-i18n="rrc.btn.refresh">Refresh</span></button>
+</div>
+
+<div id="stateLoading" class="state"><span class="spinner"></span><span data-i18n="rrc.state.loading">Loading report...</span></div>
+<div id="stateError" class="state deny" style="display:none;"><h4 id="errTitle" data-i18n="rrc.state.error">Report unavailable</h4><div id="errMsg"></div><div id="errCode" class="code"></div></div>
+
+<div id="reportBody" style="display:none;">
+  <div id="banner" class="banner info"><i id="bannerIcon" class="fa fa-info-circle"></i><div><strong id="bannerTitle"></strong> <span id="bannerMsg"></span></div></div>
+  <div class="panel">
+    <h3><i class="fa fa-folder-open"></i><span data-i18n="rrc.ctx.title">Project context</span></h3>
+    <div class="ctx-grid">
+      <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.project">Project</span><span class="v" id="ctxProject"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.spec">Specification filter</span><span class="v" id="ctxSpec"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.band">Band filter</span><span class="v" id="ctxBand"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.window">Trailing window</span><span class="v" id="ctxWindow"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.search">Search</span><span class="v" id="ctxSearch"></span></div>
+    </div>
+    <div class="ctx-note" data-i18n="rrc.ctx.scopeNote">KPI cards, verdict and totals summarize the selected specification scope; only the table and CSV apply band, status and search filters.</div>
+  </div>
+  <div class="panel">
+    <h3><i class="fa fa-bar-chart"></i><span data-i18n="rrc.kpi.title">Summary</span></h3>
+    <div class="cards">
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.requirements">Requirements (scope)</div><div class="v" id="kReqs">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.filtered">Matching filters</div><div class="v" id="kFiltered">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.specs">Specifications</div><div class="v" id="kSpecs">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.versions">Design versions</div><div class="v" id="kVersions">0</div></div>
+      <div class="card purple"><div class="k" data-i18n="rrc.kpi.revisions">Archived revisions</div><div class="v" id="kRevisions">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rrc.kpi.rework">Rework events</div><div class="v" id="kRework">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rrc.kpi.recent">In-window revisions</div><div class="v" id="kRecent">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.avgRevisions">Avg. revisions</div><div class="v" id="kAvgRevisions">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.maxRevisions">Max. revisions</div><div class="v" id="kMaxRevisions">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rrc.kpi.churnRate">Churn rate</div><div class="v" id="kChurnRate">0%</div></div>
+      <div class="card bad"><div class="k" data-i18n="rrc.kpi.volatile">Volatile</div><div class="v" id="kVolatile">0</div></div>
+      <div class="card bad"><div class="k" data-i18n="rrc.kpi.churning">Churning</div><div class="v" id="kChurning">0</div></div>
+      <div class="card warn"><div class="k" data-i18n="rrc.kpi.watch">Watch</div><div class="v" id="kWatch">0</div></div>
+      <div class="card good"><div class="k" data-i18n="rrc.kpi.stable">Stable</div><div class="v" id="kStable">0</div></div>
+      <div class="card purple"><div class="k" data-i18n="rrc.kpi.stale">Stale (&gt;365d)</div><div class="v" id="kStale">0</div></div>
+      <div class="card info"><div class="k" data-i18n="rrc.kpi.window">Window (days)</div><div class="v" id="kWindow">90</div></div>
+    </div>
+  </div>
+  <div class="panel table-wrap">
+    <h3><i class="fa fa-table"></i><span data-i18n="rrc.table.title">Requirements</span></h3>
+    <div id="emptyInline" class="empty-inline" style="display:none;">
+      <div><strong data-i18n="rrc.state.emptyTitle">No matching requirements</strong><div data-i18n="rrc.state.empty">No requirements match the selected filters. Summary cards reflect the specification scope.</div></div>
+      <button type="button" id="btnEmptyReset" data-i18n="rrc.filter.reset">Reset</button>
+    </div>
+    <div id="tableHolder">
+      <table id="reportTable" class="table table-striped table-bordered dataTable" style="width:100%">
+        <thead><tr>
+          <th data-i18n="rrc.col.docId">Req. doc ID</th>
+          <th data-i18n="rrc.col.name">Requirement</th>
+          <th data-i18n="rrc.col.spec">Specification</th>
+          <th data-i18n="rrc.col.status">Status</th>
+          <th data-i18n="rrc.col.version">Ver.</th>
+          <th data-i18n="rrc.col.rework">Rework</th>
+          <th data-i18n="rrc.col.revisions">Revisions</th>
+          <th data-i18n="rrc.col.recent">In-window</th>
+          <th data-i18n="rrc.col.authors">Authors</th>
+          <th data-i18n="rrc.col.logs">Log entries</th>
+          <th data-i18n="rrc.col.daysSince">Days since change</th>
+          <th data-i18n="rrc.col.band">Band</th>
+          <th data-i18n="rrc.col.actions">Actions</th>
+        </tr></thead>
+        <tbody id="reportTbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div id="detailModal" class="modalbox" role="dialog" aria-modal="true" aria-labelledby="detailTitle">
+  <div class="modalwin">
+    <div class="modalhead">
+      <span id="detailTitle" data-i18n="rrc.detail.title">Revision history</span>
+      <button type="button" class="close-x" id="detailX" aria-label="Close">&times;</button>
+    </div>
+    <div class="modalbody">
+      <div id="detailLoading"><span class="spinner"></span><span data-i18n="rrc.detail.loading">Loading revision history...</span></div>
+      <div id="detailContent" style="display:none;">
+        <div class="detail-grid">
+          <div><span class="k" data-i18n="rrc.col.docId">Req. doc ID</span><span class="v" id="dDocId"></span></div>
+          <div><span class="k" data-i18n="rrc.col.name">Requirement</span><span class="v" id="dName"></span></div>
+          <div><span class="k" data-i18n="rrc.col.spec">Specification</span><span class="v" id="dSpec"></span></div>
+          <div><span class="k" data-i18n="rrc.col.band">Band</span><span class="v" id="dBand"></span></div>
+        </div>
+        <div class="detail-grid">
+          <div><span class="k" data-i18n="rrc.col.status">Status</span><span class="v" id="dStatus"></span></div>
+          <div><span class="k" data-i18n="rrc.col.version">Ver.</span><span class="v" id="dVersion"></span></div>
+          <div><span class="k" data-i18n="rrc.col.rework">Rework</span><span class="v" id="dRework"></span></div>
+          <div><span class="k" data-i18n="rrc.col.revisions">Revisions</span><span class="v" id="dRevisions"></span></div>
+          <div><span class="k" data-i18n="rrc.col.recent">In-window</span><span class="v" id="dRecent"></span></div>
+          <div><span class="k" data-i18n="rrc.col.authors">Authors</span><span class="v" id="dAuthors"></span></div>
+          <div><span class="k" data-i18n="rrc.col.daysSince">Days since change</span><span class="v" id="dDays"></span></div>
+        </div>
+        <div class="detail-section" data-i18n="rrc.detail.historyTitle">Version &amp; revision timeline</div>
+        <div id="dNoHistory" class="state warn" style="display:none;padding:16px;" data-i18n="rrc.detail.noHistory">No version history found for this requirement.</div>
+        <table class="data-table" id="dHistoryTable">
+          <thead><tr>
+            <th data-i18n="rrc.detail.kind">Kind</th>
+            <th data-i18n="rrc.col.version">Ver.</th>
+            <th data-i18n="rrc.detail.revision">Revision</th>
+            <th data-i18n="rrc.col.status">Status</th>
+            <th data-i18n="rrc.detail.author">Author ID</th>
+            <th data-i18n="rrc.detail.created">Created</th>
+            <th data-i18n="rrc.detail.message">Log message</th>
+          </tr></thead>
+          <tbody id="detailHistoryBody"></tbody>
+        </table>
+      </div>
+      <div id="detailError" class="state deny" style="display:none;padding:16px;"></div>
+    </div>
+    <div class="modalfoot"><button type="button" id="detailClose" data-i18n="rrc.btn.close">Close</button></div>
+  </div>
+</div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div class="footer">
+  <span data-i18n="footers.reqRevisionChurn">TestLink 2.0.1 — Requirement Revision Churn (read-only report, no data is modified).</span>
+  <span><span data-i18n="common.language">Language</span>: <span id="localeBox"></span></span>
+</div>
+</main>
+<script src="/gui/templates/dashio/lib/jquery/jquery.min.js"></script>
+<script src="/gui/templates/dashio/lib/bootstrap/js/bootstrap.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap.min.js"></script>
+<script src="/gui/templates/i18n/i18n.js"></script>
+<script>
+(function () {
+  'use strict';
+  var BFF = '/api/reqrevisionchurn/index.php';
+  var params = new URLSearchParams(window.location.search);
+  var tprojectId = parseInt(params.get('tproject_id') || '0', 10) || 0;
+  var dt = null;
+  var lastFocus = null;
+  var lastSpecs = [];
+
+  function t(key, fallback, vars) {
+    if (window.TLi18n && typeof TLi18n.t === 'function') {
+      var v = TLi18n.t(key, vars && typeof vars === 'object' ? vars : undefined);
+      if (v && v !== key) { return v; }
+    }
+    var fb = fallback || key;
+    if (vars && typeof vars === 'object') {
+      Object.keys(vars).forEach(function (k) {
+        fb = fb.replace(new RegExp('\\{' + k + '\\}', 'g'), function () { return vars[k]; });
+      });
+    }
+    return fb;
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;'); }
+  function show(id, on, disp) { var el = document.getElementById(id); if (el) { el.style.display = on ? (disp || 'block') : 'none'; } }
+  function toast(msg, err) { var el = document.getElementById('toast'); el.textContent = msg; el.className = 'toast' + (err ? ' err' : ''); el.style.display = 'block'; setTimeout(function(){ el.style.display='none'; }, 3200); }
+
+  function bandLabel(band) { return t('rrc.band.' + band, band); }
+  function statusLabel(s) { return t('rrc.status.' + s, s); }
+  function verdictLabel(v) { return t('rrc.verdict.' + v, v); }
+  function verdictMsg(v) { return t('rrc.verdictMsg.' + v, ''); }
+
+  function stateMessage(code, msg) {
+    var known = ['invalid_request', 'invalid_parameter', 'not_authenticated', 'session_expired',
+                 'no_right', 'tproject_not_found', 'req_not_found', 'method_not_allowed'];
+    if (code && known.indexOf(code) >= 0) {
+      return t('rrc.state.' + code, msg || code);
+    }
+    return t('rrc.state.error', 'Report unavailable');
+  }
+
+  function applyI18n() {
+    if (window.TLi18n && typeof TLi18n.apply === 'function') { TLi18n.apply(document); }
+    document.title = t('rrc.title', 'Requirement Revision Churn');
+    refreshSelectLabels();
+    document.getElementById('detailX').setAttribute('aria-label', t('rrc.btn.close', 'Close'));
+    if (dt) {
+      dt.settings()[0].oLanguage = Object.assign(dt.settings()[0].oLanguage, {
+        search: t('rrc.dt.search', 'Filter table:'),
+        lengthMenu: t('rrc.dt.length', 'Show _MENU_'),
+        info: t('rrc.dt.info', 'Showing _START_ to _END_ of _TOTAL_'),
+        infoEmpty: t('rrc.dt.empty', 'No entries'),
+        infoFiltered: '',
+        zeroRecords: t('rrc.dt.zero', 'No matching records'),
+        emptyTable: t('rrc.dt.zero', 'No matching records'),
+        paginate: { previous: t('rrc.dt.prev', 'Previous'), next: t('rrc.dt.next', 'Next') }
+      });
+      dt.draw();
+    }
+  }
+
+  function stateLoading() {
+    show('stateLoading', true);
+    show('stateError', false);
+    show('reportBody', false);
+  }
+  function stateError(code, msg) {
+    show('stateLoading', false);
+    show('reportBody', false);
+    show('stateError', true);
+    document.getElementById('errTitle').textContent = t('rrc.state.error', 'Report unavailable');
+    document.getElementById('errMsg').textContent = stateMessage(code, msg);
+    document.getElementById('errCode').textContent = code ? ('code: ' + code) : '';
+    document.getElementById('btnCsv').disabled = true;
+  }
+
+  function fetchJson(url) {
+    return fetch(url, {credentials: 'same-origin', headers: {'Accept': 'application/json'}}).then(function (r) {
+      return r.text().then(function (txt) {
+        var data = null;
+        try { data = txt ? JSON.parse(txt) : null; } catch (e) { data = null; }
+        if (!r.ok || !data || data.status !== 'ok') {
+          var code = (data && data.code) || ('http_' + r.status);
+          if (code === 'session_expired' || code === 'not_authenticated' || r.status === 401) {
+            window.location.href = '/login.php?note=expired';
+            return new Promise(function () {});
+          }
+          var errMsg = (data && data.message) || ('HTTP ' + r.status);
+          var eobj = new Error(errMsg); eobj.code = code; throw eobj;
+        }
+        return data;
+      });
+    });
+  }
+
+  function buildUrl(action, extra) {
+    var u = BFF + '?action=' + encodeURIComponent(action);
+    if (tprojectId > 0) { u += '&tproject_id=' + encodeURIComponent(String(tprojectId)); }
+    if (extra) {
+      Object.keys(extra).forEach(function (k) {
+        if (extra[k] !== '' && extra[k] !== null && extra[k] !== undefined) {
+          u += '&' + encodeURIComponent(k) + '=' + encodeURIComponent(String(extra[k]));
+        }
+      });
+    }
+    return u;
+  }
+
+  function currentFilters() {
+    return {
+      spec_id: document.getElementById('specFilter').value || '0',
+      band: document.getElementById('bandFilter').value || 'all',
+      status: document.getElementById('statusFilter').value || 'all',
+      window: document.getElementById('windowFilter').value || '90',
+      q: document.getElementById('qFilter').value || ''
+    };
+  }
+
+  function syncUrl(f) {
+    if (!window.history || !history.replaceState) { return; }
+    var u = new URL(window.location.href);
+    u.searchParams.delete('action');
+    if (tprojectId > 0) { u.searchParams.set('tproject_id', String(tprojectId)); }
+    if (f) {
+      if (f.spec_id && String(f.spec_id) !== '0') { u.searchParams.set('spec_id', String(f.spec_id)); } else { u.searchParams.delete('spec_id'); }
+      if (f.band && f.band !== 'all') { u.searchParams.set('band', f.band); } else { u.searchParams.delete('band'); }
+      if (f.status && f.status !== 'all') { u.searchParams.set('status', f.status); } else { u.searchParams.delete('status'); }
+      if (f.window && String(f.window) !== '90') { u.searchParams.set('window', String(f.window)); } else { u.searchParams.delete('window'); }
+      if (f.q) { u.searchParams.set('q', f.q); } else { u.searchParams.delete('q'); }
+    }
+    history.replaceState(null, '', u.toString());
+  }
+
+  function fillSelect(id, items, allKey, allFallback, selected) {
+    var sel = document.getElementById(id);
+    sel.innerHTML = '';
+    var opt0 = document.createElement('option');
+    opt0.value = '0'; opt0.textContent = t(allKey, allFallback);
+    sel.appendChild(opt0);
+    (items || []).forEach(function (it) {
+      var o = document.createElement('option');
+      o.value = String(it.id);
+      o.textContent = (it.path || it.name || ('#' + it.id));
+      sel.appendChild(o);
+    });
+    var want = selected != null ? String(selected) : '0';
+    if (sel.querySelector('option[value="' + want + '"]')) { sel.value = want; }
+  }
+
+  function refreshSelectLabels() {
+    var s0 = document.getElementById('specFilter').options[0];
+    if (s0) { s0.textContent = t('rrc.filter.allSpecs', 'All specifications'); }
+    var bSel = document.getElementById('bandFilter');
+    Array.prototype.forEach.call(bSel.options, function (o) {
+      o.textContent = (o.value === 'all') ? t('rrc.filter.allBands', 'All bands') : bandLabel(o.value);
+    });
+    var stSel = document.getElementById('statusFilter');
+    Array.prototype.forEach.call(stSel.options, function (o) {
+      o.textContent = (o.value === 'all') ? t('rrc.filter.allStatuses', 'All statuses') : statusLabel(o.value);
+    });
+  }
+
+  function applySelectValues(f) {
+    var b = document.getElementById('bandFilter');
+    if (Array.prototype.some.call(b.options, function (o) { return o.value === f.band; })) { b.value = f.band; }
+    var s = document.getElementById('statusFilter');
+    if (Array.prototype.some.call(s.options, function (o) { return o.value === f.status; })) { s.value = f.status; }
+    document.getElementById('windowFilter').value = f.window || '90';
+    document.getElementById('qFilter').value = f.q || '';
+  }
+
+  function renderBanner(verdict) {
+    var cls = 'info';
+    if (verdict === 'volatile' || verdict === 'churning') { cls = 'bad'; }
+    else if (verdict === 'watch') { cls = 'warn'; }
+    else if (verdict === 'stable') { cls = 'good'; }
+    var b = document.getElementById('banner');
+    b.className = 'banner ' + cls;
+    document.getElementById('bannerIcon').className = 'fa ' + ((verdict === 'volatile' || verdict === 'churning') ? 'fa-exclamation-circle' : (verdict === 'stable' ? 'fa-check-circle' : 'fa-info-circle'));
+    document.getElementById('bannerTitle').textContent = verdictLabel(verdict);
+    document.getElementById('bannerMsg').textContent = verdictMsg(verdict);
+  }
+
+  function renderKpis(k) {
+    document.getElementById('kReqs').textContent = k.requirements || 0;
+    document.getElementById('kFiltered').textContent = k.filtered_requirements || 0;
+    document.getElementById('kSpecs').textContent = k.specs || 0;
+    document.getElementById('kVersions').textContent = k.versions || 0;
+    document.getElementById('kRevisions').textContent = k.revisions || 0;
+    document.getElementById('kRework').textContent = k.rework || 0;
+    document.getElementById('kRecent').textContent = k.recent_revisions || 0;
+    document.getElementById('kAvgRevisions').textContent = k.avg_revisions || 0;
+    document.getElementById('kMaxRevisions').textContent = k.max_revisions || 0;
+    document.getElementById('kChurnRate').textContent = (k.churn_rate || 0) + '%';
+    document.getElementById('kVolatile').textContent = k.volatile || 0;
+    document.getElementById('kChurning').textContent = k.churning || 0;
+    document.getElementById('kWatch').textContent = k.watch || 0;
+    document.getElementById('kStable').textContent = k.stable || 0;
+    document.getElementById('kStale').textContent = k.stale || 0;
+    document.getElementById('kWindow').textContent = k.window || 90;
+  }
+
+  function renderTable(rows) {
+    var hasRows = (rows || []).length > 0;
+    show('emptyInline', !hasRows, 'flex');
+    show('tableHolder', hasRows);
+    if (!hasRows) {
+      if (dt) { dt.clear().draw(); }
+      return;
+    }
+    var data = (rows || []).map(function (r) {
+      return [
+        esc(r.req_doc_id || ''),
+        esc(r.req_name || ''),
+        esc(r.spec_path || r.spec_name || ''),
+        '<span class="tag">' + esc(statusLabel(r.status_key || '')) + '</span>',
+        esc(r.version),
+        esc(r.rework || 0),
+        esc(r.revisions_count || 0),
+        esc(r.recent_revisions || 0),
+        esc(r.authors_count || 0),
+        esc(r.log_entries || 0),
+        esc(r.days_since || 0),
+        '<span class="badge-band ' + esc(r.band) + '">' + esc(bandLabel(r.band)) + '</span>',
+        '<button type="button" class="btn-detail" data-req-id="' + esc(r.req_id) + '">' + esc(t('rrc.btn.detail', 'History')) + '</button>'
+      ];
+    });
+    var lang = {
+      search: t('rrc.dt.search', 'Filter table:'),
+      lengthMenu: t('rrc.dt.length', 'Show _MENU_'),
+      info: t('rrc.dt.info', 'Showing _START_ to _END_ of _TOTAL_'),
+      infoEmpty: t('rrc.dt.empty', 'No entries'),
+      infoFiltered: '',
+      zeroRecords: t('rrc.dt.zero', 'No matching records'),
+      emptyTable: t('rrc.dt.zero', 'No matching records'),
+      paginate: { previous: t('rrc.dt.prev', 'Previous'), next: t('rrc.dt.next', 'Next') }
+    };
+    if (!dt) {
+      dt = $('#reportTable').DataTable({
+        data: data,
+        pageLength: 25,
+        order: [],
+        autoWidth: false,
+        language: lang,
+        columnDefs: [
+          { targets: [4, 5, 6, 7, 8, 9, 10], className: 'text-right' }
+        ],
+        initComplete: function () {
+          var searchInput = document.querySelector('#reportTable_filter input');
+          if (searchInput && !searchInput.id) { searchInput.id = 'reportTableSearch'; }
+          if (searchInput && !searchInput.name) { searchInput.name = 'reportTableSearch'; }
+        }
+      });
+    } else {
+      dt.clear();
+      dt.rows.add(data);
+      dt.draw();
+    }
+  }
+
+  function setBackgroundInert(on) {
+    var main = document.getElementById('mainContent');
+    if (!main) { return; }
+    Array.prototype.forEach.call(main.children, function (el) {
+      if (el.id === 'detailModal') { return; }
+      if (on) { el.setAttribute('inert', ''); el.setAttribute('aria-hidden', 'true'); }
+      else { el.removeAttribute('inert'); el.removeAttribute('aria-hidden'); }
+    });
+  }
+
+  function renderDetail(item) {
+    item = item || {};
+    document.getElementById('dDocId').textContent = item.req_doc_id || '';
+    document.getElementById('dName').textContent = item.req_name || '';
+    document.getElementById('dSpec').textContent = item.spec_path || item.spec_name || '';
+    document.getElementById('dBand').innerHTML = '<span class="badge-band ' + esc(item.band || '') + '">' + esc(bandLabel(item.band || '')) + '</span>';
+    document.getElementById('dStatus').textContent = statusLabel(item.status_key || '');
+    document.getElementById('dVersion').textContent = item.version || 0;
+    document.getElementById('dRework').textContent = item.rework || 0;
+    document.getElementById('dRevisions').textContent = item.revisions_count || 0;
+    document.getElementById('dRecent').textContent = item.recent_revisions || 0;
+    document.getElementById('dAuthors').textContent = item.authors_count || 0;
+    document.getElementById('dDays').textContent = item.days_since || 0;
+    var history = item.history || [];
+    show('dNoHistory', history.length === 0);
+    show('dHistoryTable', history.length > 0);
+    var hbody = document.getElementById('detailHistoryBody');
+    hbody.innerHTML = '';
+    history.forEach(function (h) {
+      var tr = document.createElement('tr');
+      tr.innerHTML =
+        '<td>' + esc(h.kind === 'version' ? t('rrc.detail.kindVersion', 'Design version') : t('rrc.detail.kindRevision', 'Revision snapshot')) + (parseInt(h.is_latest, 10) === 1 ? (' <span class="tag good">' + esc(t('rrc.detail.latest', 'Latest')) + '</span>') : '') + '</td>' +
+        '<td>' + esc(h.version) + '</td>' +
+        '<td>' + esc(h.revision) + '</td>' +
+        '<td>' + esc(statusLabel(h.status_key || '')) + '</td>' +
+        '<td>' + esc(h.author_id ? h.author_id : '—') + '</td>' +
+        '<td>' + esc(h.creation_ts || '') + '</td>' +
+        '<td>' + esc(h.log_message || '') + '</td>';
+      hbody.appendChild(tr);
+    });
+  }
+
+  function openDetail(reqId) {
+    var modal = document.getElementById('detailModal');
+    lastFocus = document.activeElement;
+    show('detailLoading', true);
+    show('detailContent', false);
+    show('detailError', false);
+    setBackgroundInert(true);
+    modal.classList.add('show');
+    document.getElementById('detailClose').focus();
+    fetchJson(buildUrl('detail', {req_id: reqId, window: document.getElementById('windowFilter').value || '90'})).then(function (data) {
+      if (!modal.classList.contains('show')) { return; }
+      renderDetail(data.requirement);
+      show('detailLoading', false);
+      show('detailContent', true);
+    }).catch(function (e) {
+      if (!modal.classList.contains('show')) { return; }
+      show('detailLoading', false);
+      var errEl = document.getElementById('detailError');
+      errEl.textContent = stateMessage(e.code, e.message);
+      show('detailError', true);
+      toast(stateMessage(e && e.code, e && e.message), true);
+    });
+  }
+
+  function closeDetail() {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    modal.classList.remove('show');
+    setBackgroundInert(false);
+    if (lastFocus && typeof lastFocus.focus === 'function') { lastFocus.focus(); }
+    lastFocus = null;
+  }
+
+  function loadReport() {
+    stateLoading();
+    var f = currentFilters();
+    syncUrl(f);
+    return fetchJson(buildUrl('report', f)).then(function (data) {
+      show('stateLoading', false);
+      show('stateError', false);
+      show('reportBody', true);
+      var proj = data.context || {};
+      if (proj.tproject_id && !tprojectId) { tprojectId = parseInt(proj.tproject_id, 10) || 0; }
+      document.getElementById('hdrProject').textContent = proj.tproject_name ? ('— ' + proj.tproject_name) : '';
+      document.getElementById('ctxProject').textContent = proj.tproject_name ? ((proj.prefix ? (proj.prefix + ' — ') : '') + proj.tproject_name) : '';
+
+      var specs = (data.filters && data.filters.specs) || lastSpecs || [];
+      if (specs.length || !(lastSpecs && lastSpecs.length)) {
+        fillSelect('specFilter', specs, 'rrc.filter.allSpecs', 'All specifications', f.spec_id);
+        lastSpecs = specs;
+      }
+      var applied = (data.filter) ? data.filter : f;
+      applySelectValues(applied);
+
+      var specName = t('rrc.filter.allSpecs', 'All specifications');
+      specs.forEach(function (s) { if (String(s.id) === String(applied.spec_id)) { specName = s.path || s.name; } });
+      document.getElementById('ctxSpec').textContent = specName;
+      document.getElementById('ctxBand').textContent = (applied.band === 'all') ? t('rrc.filter.allBands', 'All bands') : bandLabel(applied.band);
+      document.getElementById('ctxWindow').textContent = applied.window + ' ' + t('rrc.ctx.days', 'days');
+      document.getElementById('ctxSearch').textContent = applied.q ? applied.q : '—';
+
+      var summary = data.summary || {};
+      renderBanner(summary.verdict || 'no_data');
+      renderKpis(summary);
+      renderTable(data.rows || []);
+      document.getElementById('btnCsv').disabled = !(data.rows && data.rows.length > 0);
+    }).catch(function (e) {
+      stateError(e.code || 'error', e.message || t('rrc.state.error', 'Report unavailable'));
+    });
+  }
+
+  function loadInit() {
+    stateLoading();
+    var initialFilters = {
+      spec_id: params.get('spec_id') || '0',
+      band: params.get('band') || 'all',
+      status: params.get('status') || 'all',
+      window: params.get('window') || '90',
+      q: params.get('q') || ''
+    };
+    return fetchJson(buildUrl('init')).then(function (data) {
+      var proj = data.context || {};
+      if (proj.tproject_id) {
+        var pid = parseInt(proj.tproject_id, 10) || 0;
+        if (pid > 0) { tprojectId = pid; }
+      }
+      lastSpecs = (data.filters && data.filters.specs) || [];
+      fillSelect('specFilter', lastSpecs, 'rrc.filter.allSpecs', 'All specifications', initialFilters.spec_id);
+      applySelectValues(initialFilters);
+      syncUrl(initialFilters);
+      return loadReport();
+    }).catch(function (e) {
+      stateError(e.code || 'error', e.message || t('rrc.state.error', 'Report unavailable'));
+    });
+  }
+
+  function resetFilters() {
+    document.getElementById('specFilter').value = '0';
+    document.getElementById('bandFilter').value = 'all';
+    document.getElementById('statusFilter').value = 'all';
+    document.getElementById('windowFilter').value = '90';
+    document.getElementById('qFilter').value = '';
+    loadReport();
+  }
+
+  function exportCsv() {
+    var btn = document.getElementById('btnCsv');
+    if (btn.disabled) { return; }
+    btn.disabled = true;
+    fetch(buildUrl('csv', currentFilters()), {credentials: 'same-origin', headers: {'Accept': 'text/csv'}}).then(function (r) {
+      if (r.status === 401 || r.redirected) {
+        window.location.href = '/login.php?note=expired';
+        return null;
+      }
+      if (!r.ok) {
+        throw new Error('HTTP ' + r.status);
+      }
+      var disp = r.headers.get('Content-Disposition') || '';
+      var m = disp.match(/filename="([^"]+)"/);
+      var name = m ? m[1] : 'req-revision-churn.csv';
+      return r.blob().then(function (blob) {
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url; a.download = name;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+    }).catch(function (e) {
+      toast(t('rrc.state.error', 'Report unavailable') + ' (' + e.message + ')', true);
+    }).then(function () { btn.disabled = false; });
+  }
+
+  document.getElementById('btnApply').addEventListener('click', function () { loadReport(); });
+  document.getElementById('btnReset').addEventListener('click', resetFilters);
+  document.getElementById('btnEmptyReset').addEventListener('click', resetFilters);
+  document.getElementById('btnRefresh').addEventListener('click', function () {
+    params = new URLSearchParams(window.location.search);
+    loadInit();
+  });
+  document.getElementById('btnCsv').addEventListener('click', exportCsv);
+  document.getElementById('qFilter').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); loadReport(); }
+  });
+  document.getElementById('windowFilter').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); loadReport(); }
+  });
+  document.getElementById('detailClose').addEventListener('click', closeDetail);
+  document.getElementById('detailX').addEventListener('click', closeDetail);
+  document.getElementById('detailModal').addEventListener('click', function (e) { if (e.target === this) { closeDetail(); } });
+  document.addEventListener('keydown', function (e) {
+    var modal = document.getElementById('detailModal');
+    if (!modal.classList.contains('show')) { return; }
+    if (e.key === 'Escape') { closeDetail(); return; }
+    if (e.key === 'Tab') {
+      var focusables = Array.prototype.slice.call(modal.querySelectorAll(
+        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'));
+      focusables = focusables.filter(function (el) { return !el.disabled && el.offsetParent !== null; });
+      if (!focusables.length) { e.preventDefault(); return; }
+      var first = focusables[0];
+      var last = focusables[focusables.length - 1];
+      if (e.shiftKey) {
+        if (document.activeElement === first || !modal.contains(document.activeElement)) {
+          e.preventDefault(); last.focus();
+        }
+      } else if (document.activeElement === last || !modal.contains(document.activeElement)) {
+        e.preventDefault(); first.focus();
+      }
+    }
+  });
+  document.getElementById('reportTable').addEventListener('click', function (e) {
+    var btn = e.target.closest('.btn-detail');
+    if (!btn) { return; }
+    openDetail(btn.getAttribute('data-req-id'));
+  });
+
+  function boot() {
+    applyI18n();
+    if (window.TLi18n && typeof TLi18n.initLocaleSwitcher === 'function') {
+      TLi18n.initLocaleSwitcher('#localeBox');
+    }
+    loadInit();
+  }
+  if (window.TLi18n && typeof TLi18n.load === 'function') { TLi18n.load(boot); }
+  else if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }
+  else { boot(); }
+})();
+</script>
+</body>
+</html>
