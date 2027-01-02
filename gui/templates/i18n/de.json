@@ -10573,6 +10573,7 @@
   "rrc.ctx.days": "days",
   "rrc.ctx.project": "Project",
   "rrc.ctx.scopeNote": "KPI cards, verdict and totals summarize the selected specification scope; only the table and CSV apply band, status and search filters.",
+  "rrc.ctx.status": "Status",
   "rrc.ctx.search": "Search",
   "rrc.ctx.spec": "Specification filter",
   "rrc.ctx.title": "Project context",

@@ -156,6 +156,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
       <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.project">Project</span><span class="v" id="ctxProject"></span></div>
       <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.spec">Specification filter</span><span class="v" id="ctxSpec"></span></div>
       <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.band">Band filter</span><span class="v" id="ctxBand"></span></div>
+      <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.status">Status filter</span><span class="v" id="ctxStatus"></span></div>
       <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.window">Trailing window</span><span class="v" id="ctxWindow"></span></div>
       <div class="ctx-item"><span class="k" data-i18n="rrc.ctx.search">Search</span><span class="v" id="ctxSearch"></span></div>
     </div>
@@ -626,6 +627,7 @@ table.dataTable tbody tr.even { background: #ffffff; }
       specs.forEach(function (s) { if (String(s.id) === String(applied.spec_id)) { specName = s.path || s.name; } });
       document.getElementById('ctxSpec').textContent = specName;
       document.getElementById('ctxBand').textContent = (applied.band === 'all') ? t('rrc.filter.allBands', 'All bands') : bandLabel(applied.band);
+      document.getElementById('ctxStatus').textContent = (applied.status === 'all') ? t('rrc.filter.allStatuses', 'All statuses') : statusLabel(applied.status);
       document.getElementById('ctxWindow').textContent = applied.window + ' ' + t('rrc.ctx.days', 'days');
       document.getElementById('ctxSearch').textContent = applied.q ? applied.q : '—';
 

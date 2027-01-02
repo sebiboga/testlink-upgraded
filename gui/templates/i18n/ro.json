@@ -10573,6 +10573,7 @@
   "rrc.ctx.days": "zile",
   "rrc.ctx.project": "Proiect",
   "rrc.ctx.scopeNote": "Cardurile KPI, verdictul și totalurile rezumă domeniul specificației selectate; doar tabelul și CSV aplică filtrele de bandă, stare și căutare.",
+  "rrc.ctx.status": "Stare",
   "rrc.ctx.search": "Căutare",
   "rrc.ctx.spec": "Filtru specificație",
   "rrc.ctx.title": "Context proiect",

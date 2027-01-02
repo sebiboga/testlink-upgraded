@@ -34,7 +34,7 @@ Requirements in scope, matching filters, specs (incl. children), design versions
 - `init`/`report`/`detail`/`csv` GET|HEAD only; 401 `not_authenticated`, 403 `no_right`, 404 `tproject_not_found` / `req_not_found`, 405 `method_not_allowed`, 400 `invalid_request` / `invalid_parameter`.
 
 ## i18n
-`rrc.*` (111 keys) + `footers.reqRevisionChurn` in all 10 client bundles (gate 9/9, 18567 keys, 0 missing; Romanian fully translated) + `$TLS_href_req_revision_churn` in 19 server locales.
+`rrc.*` (112 keys) + `footers.reqRevisionChurn` in all 10 client bundles (gate 9/9, 18568 keys, 0 missing; Romanian fully translated) + `$TLS_href_req_revision_churn` in 19 server locales.
 
 ## Verification
 - Browser: EN/RO render, 6-requirement/2-spec fixture `tmp/fixtures_2222.php` covering all 4 bands + stale, interactive band+search filters, Reset, CSV download, Refresh, History/detail modal, empty-project `no_data` state, no-right 403 card, console clean (only unrelated `Permissions policy violation: unload` warning).
