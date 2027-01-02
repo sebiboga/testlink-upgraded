@@ -52434,3 +52434,39 @@ Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified
 - Linkto regression: PASS — `/linkto.php?tprojectPrefix=X&item=testcase&id=X-1` redirected through legacy login.
 
 **PASS** (all checks).
+
+## Issue #2221 - Requirement Coverage Drift (reqCoverageDrift)
+
+- **Screen/Area:** Requirements Design — Requirement Coverage Drift (net-new read-only report; 1.9.20 had no equivalent).
+- **Modern target:** `gui/templates/requirements/reqCoverageDrift.html` + `api/reqcoveragedrift/index.php`
+- **Refs:** #2221 (pattern: #2213, #2216)
+- **Fixtures:** `php tmp/fixtures_2221.php` -> project `RCD2221` (8 requirements across 3 specs: A, A1 child, B), empty project `RCE2221`, user `rcd2221norights` (`rcd2221norights`).
+
+| ID | Type | Steps | Expected | Result |
+|---|---|---|---|---|
+| 2221.01 | Static | `php -l api/reqcoveragedrift/index.php`, `php -l api/aside/index.php`, `php -l lib/functions/common.php`, `php -l tmp/fixtures_2221.php` | No syntax errors | PASS |
+| 2221.02 | i18n | `python3 -m json.tool` on all 10 bundles + `bash ai/verify_i18n_coverage.sh` | All bundles valid; 18456 keys each; 0 missing; 121 new `rcd.*` + `footers.reqCoverageDrift` keys | PASS |
+| 2221.03 | Wiring | Expand ASIDE "Requirements Design" as admin; inspect link and `$actions->reqCoverageDrift` | "Requirement Coverage Drift" link to `gui/templates/requirements/reqCoverageDrift.html?tproject_id=...` | PASS |
+| 2221.04 | BFF init | `GET /api/reqcoveragedrift/index.php?action=init&tproject_id=106` (admin, Origin header) | `status=ok`, `context.tproject_name=RCD2221`, recursive 3-spec tree with `RCD SPEC A / RCD CHILD SPEC` path, band/status catalogues | PASS |
+| 2221.05 | BFF report | `GET ...?action=report&tproject_id=106` | 8 rows; 7 bands (`lost_all`, `lost_some`, `stale`, `uncovered`, `added`, `stable`, `single`); summary requirements=8, specs=3, active_links=7, lost_links=3, stale_links=1, expected_coverage=11, coverage_rate=63.6, drift_requirements=3, drift_rate=37.5, revisions=3, verdict=lost | PASS |
+| 2221.06 | BFF classification | Inspect each row band/active/lost/stale/expected/revisions | `RCD-LOST-ALL` lost_all (0/2 confirmed lost), `RCD-LOST-SOME` lost_some (1 active, 1 lost, 50%), `RCD-STALE` stale (beta v1 vs latest v2), `RCD-UNCOVERED` uncovered (draft), `=SUM(A1)` & `RCD-ADDED` added (1 archived revision each), `RCD-STABLE` stable (2 active), `RCD-SINGLE` single (1 active) | PASS |
+| 2221.07 | BFF filters | `report&tproject_id=106&spec_id=119`, `&band=lost_all`, `&status=draft`, `&q=RCD-STALE` | Correct subset each time; `filter` echoes applied values; summary scope stays project-wide | PASS |
+| 2221.08 | BFF recursive spec | `report&tproject_id=106&spec_id=119` (parent spec A) | Includes `RCD-UNCOVERED` from child spec A1 via recursive tree | PASS |
+| 2221.09 | BFF detail | `GET ...?action=detail&tproject_id=106&req_id=129` (RCD-STALE) | `requirement.band=stale`, 1 link with `tcversion=1`, `latest_tcversion=2`, `is_stale=1`, `link_status=open` | PASS |
+| 2221.10 | BFF detail 404 | `action=detail&tproject_id=106&req_id=999999` | HTTP 404 `{"status":"error","code":"req_not_found"}` | PASS |
+| 2221.11 | BFF CSV | `GET ...?action=csv&tproject_id=106` | HTTP 200 `text/csv`, UTF-8 BOM, `;`-separated guarded header + 8 data rows, formula guard on `=SUM(A1)` | PASS |
+| 2221.12 | BFF no_data | `GET ...?action=report&tproject_id=141` (empty RCE2221) | HTTP 200, 0 rows, `summary.verdict=no_data`, 0 specs | PASS |
+| 2221.13 | BFF validation | `band=bogus`, `spec_id=999`, `action=unknown`, `q` >200 chars | HTTP 400 `invalid_parameter` / `invalid_request` with machine `code` | PASS |
+| 2221.14 | BFF 404 | `tproject_id=999` or deleted project id | HTTP 404 `tproject_not_found` | PASS |
+| 2221.15 | BFF authn | Request without session cookie; POST to BFF | HTTP 401 `not_authenticated`; HTTP 405 `method_not_allowed` with `Allow: GET, HEAD` | PASS |
+| 2221.16 | BFF authz | Login `rcd2221norights`/`rcd2221norights` (role 3); `report&tproject_id=106` | HTTP 403 `no_right`, AUDIT log entry, no data leaked | PASS |
+| 2221.17 | UI normal | Open screen via ASIDE for `RCD2221` as admin | Title/subtitle/20 KPI cards, verdict banner "Lost coverage", scope panel, 8 DataTable rows, footer; no raw i18n keys; console clean | PASS |
+| 2221.18 | UI detail | Click "History" on `RCD-STALE` | Accessible modal: requirement overview, link table showing `1 / 2` stale and "Yes"/"Yes", archived revisions empty-state; Close works | PASS |
+| 2221.19 | UI filters | Select band "Lost some" + search `RCD-LOST-SOME` + Apply; then Reset | Filtered rows=1 while summary stays 8; URL reflects `band=lost_some&q=RCD-LOST-SOME`; Reset restores 8 rows | PASS |
+| 2221.20 | UI CSV/refresh | Click "Export CSV" and "Refresh" | CSV request returns 200 with `Content-Disposition: attachment; filename="req-coverage-drift-106.csv"`; Refresh reloads report | PASS |
+| 2221.21 | UI i18n | Switch language selector to "Română" | All labels/verdict/bands/statuses/footer render Romanian (`Derivă a acoperirii cerințelor`, `Acoperire pierdută`, etc.) | PASS |
+| 2221.22 | UI no_data | Switch project to empty `RCE2221`, open screen | Verdict "Fără date", 0 KPI values, empty state, CSV button disabled | PASS |
+| 2221.23 | UI no_right | Logout, login as `rcd2221norights`, open screen for `tproject_id=106` | Localized "Raport indisponibil" + `code: no_right`, no table data | PASS |
+| 2221.24 | Event Viewer | `SELECT log_level, COUNT(*) FROM events GROUP BY log_level` after all UI/BFF tests | Only `log_level=16` (AUDIT); no new Error/Warning from application (one fixture-authoring DB error fixed before app testing) | PASS |
+
+**Result:** 24/24 PASS. Screenshots: `tmp/opencode/rcd_main.png`, `rcd_detail.png`, `rcd_filtered.png`, `rcd_ro.png`, `rcd_empty.png`. Event Viewer: no new application Error/Warning.
