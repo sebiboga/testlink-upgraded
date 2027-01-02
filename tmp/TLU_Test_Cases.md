@@ -52470,3 +52470,39 @@ Result: PASS (API contract + band logic + auth/validation + wiring/i18n verified
 | 2221.24 | Event Viewer | `SELECT log_level, COUNT(*) FROM events GROUP BY log_level` after all UI/BFF tests | Only `log_level=16` (AUDIT); no new Error/Warning from application (one fixture-authoring DB error fixed before app testing) | PASS |
 
 **Result:** 24/24 PASS. Screenshots: `tmp/opencode/rcd_main.png`, `rcd_detail.png`, `rcd_filtered.png`, `rcd_ro.png`, `rcd_empty.png`. Event Viewer: no new application Error/Warning.
+
+## Issue #2222 - Requirement Revision Churn (reqRevisionChurn)
+
+- **Screen/Area:** Requirements Design — Requirement Revision Churn (net-new read-only report; 1.9.20 had no equivalent).
+- **Modern target:** `gui/templates/requirements/reqRevisionChurn.html` + `api/reqrevisionchurn/index.php`
+- **Refs:** #2222 (pattern: #2213, #2216, #2221)
+- **Fixtures:** `php tmp/fixtures_2222.php` -> project `RRC2222` (id 901, 2 nested specs, 6 requirements, 11 design versions, 21 archived revisions spanning all 4 bands + stale), empty project `RRC2222 Empty Project` (id 902), user `rrc2222norights`/`norights`.
+
+| ID | Type | Steps | Expected | Result |
+|---|---|---|---|---|
+| 2222.01 | Static | `php -l api/reqrevisionchurn/index.php`, `php -l api/aside/index.php`, `php -l lib/functions/common.php`, `php -l tmp/fixtures_2222.php` | No syntax errors | PASS |
+| 2222.02 | i18n | `python3 -m json.tool` on all 10 bundles + `bash ai/verify_i18n_coverage.sh` | All bundles valid; 18567 keys each; 0 missing; 111 new `rrc.*` + `footers.reqRevisionChurn` keys | PASS |
+| 2222.03 | Wiring | Expand ASIDE "Requirements Design" as admin; inspect link and `$actions->reqRevisionChurn` | "Requirement Revision Churn" link to `gui/templates/requirements/reqRevisionChurn.html?tproject_id=...`; `$TLS_href_req_revision_churn` in 19 server locales | PASS |
+| 2222.04 | BFF init | `GET /api/reqrevisionchurn/index.php?action=init&tproject_id=901` | `status=ok`, `context.tproject_name=RRC2222`, recursive 2-spec tree with `RS-RRC Main / RS-RRC Sub` path, band/status catalogues, default_window=90 | PASS |
+| 2222.05 | BFF report | `GET ...?action=report&tproject_id=901` | 6 rows; 4 bands; summary requirements=6, specs=2, versions=11, revisions=21, rework=5, recent_revisions=21, volatile=2, churning=1, watch=1, stable=2, stale=1, avg_revisions=3.5, max_revisions=10, churn_rate=50, verdict=volatile | PASS |
+| 2222.06 | BFF classification | Inspect each row values | `RRC-001` volatile (3 versions, 10 revisions), `RRC-002` volatile (nested spec), `RRC-003` churning (3 revisions), `RRC-004` watch (1 revision), `RRC-005` stable (0), `RRC-006` stable + stale=1 (500 days) | PASS |
+| 2222.07 | BFF filters | `report&tproject_id=901&band=volatile&window=30&q=RRC-002` | Only `RRC-002` returned (7 recent revisions) | PASS |
+| 2222.08 | BFF recursive spec | `spec_id=1001` (parent) vs `spec_id=1002` (child) | Parent returns all 6 (subtree-inclusive); child returns `RRC-002`, `RRC-005` | PASS |
+| 2222.09 | BFF detail | `GET ...?action=detail&tproject_id=901&req_id=2001` | `band=volatile`, `revisions_count=10`, `recent_revisions=10`, `history` has 13 entries (3 design versions + 10 revision snapshots), authors=2 | PASS |
+| 2222.10 | BFF detail 404 | `action=detail&tproject_id=901&req_id=99999` | HTTP 404 `{"status":"error","code":"req_not_found"}` | PASS |
+| 2222.11 | BFF CSV | `GET ...?action=csv&tproject_id=901` | HTTP 200 `text/csv; charset=utf-8`, `Content-Disposition: attachment; filename="req-revision-churn-901.csv"`, UTF-8 BOM, `;`-separated guarded header + 6 rows | PASS |
+| 2222.12 | BFF no_data | `GET ...?action=report&tproject_id=902` (empty RRC2222 Empty Project) | HTTP 200, 0 rows, `summary.verdict=no_data`, 0 specs | PASS |
+| 2222.13 | BFF validation | `spec_id=abc`, `band=bogus`, `window=0`, `action=bogus`, `q` >200 chars | HTTP 400 `invalid_parameter` / `invalid_request` with machine `code` | PASS |
+| 2222.14 | BFF 404/HEAD | `tproject_id=99999`, `HEAD ...?action=report&tproject_id=901` | HTTP 404 `tproject_not_found`; HEAD 200 with JSON headers | PASS |
+| 2222.15 | BFF authn/method | Request without session cookie; POST with `Origin: http://localhost:8082` | HTTP 401 `not_authenticated`; HTTP 405 `method_not_allowed` with `Allow: GET, HEAD`; POST without Origin -> 403 CSRF guard | PASS |
+| 2222.16 | BFF authz | Login `rrc2222norights`/`norights` (role 3); `report&tproject_id=901` | HTTP 403 `no_right`, AUDIT log entry, no data leaked | PASS |
+| 2222.17 | UI normal | Open screen via ASIDE for `RRC2222` as admin | Title/subtitle/16 KPI cards, verdict banner "High requirement churn", scope panel, 6 DataTable rows, footer; no raw i18n keys; console clean | PASS |
+| 2222.18 | UI detail | Click "History" on `RRC-001` | Accessible modal "Revision history" with 10 metric fields + 13-row timeline (Design version / Revision snapshot, author, created, log message); Close works | PASS |
+| 2222.19 | UI filters | Select Band "Churning" + Search `RRC-003` + Apply; then Reset | Filtered rows=1 ("Matching filters"=1 while scope KPIs stay 6); URL reflects `band=churning&q=RRC-003`; Reset restores 6 rows | PASS |
+| 2222.20 | UI CSV/refresh | Click "Export CSV" and "Refresh" | CSV fetch returns 200 with `Content-Disposition: attachment`; Refresh reloads report without error | PASS |
+| 2222.21 | UI i18n | Switch footer language selector to "Română" | All labels/verdict/bands/statuses/footer render Romanian (`Volatilitatea reviziilor cerințelor`, `Volatilitate ridicată a cerințelor`, `Istoric`, etc.) | PASS |
+| 2222.22 | UI no_data | Point screen at empty project `tproject_id=902` | Verdict "No data", 0 KPI values, empty state, CSV button disabled | PASS |
+| 2222.23 | UI no_right | Logout, login as `rrc2222norights`, open screen for `tproject_id=901` | Localized "Report unavailable" + `code: no_right`, no table data | PASS |
+| 2222.24 | Event Viewer | `SELECT log_level, LEFT(description,110) FROM events ORDER BY id DESC LIMIT 8` after all UI/BFF tests | Only `log_level=16` (AUDIT + login/logout); no new application Error/Warning after the `req_version_id` bugfix (3 pre-fix E_WARNING entries from fixture testing logged at ids 146-148) | PASS |
+
+**Result:** 24/24 PASS. Screenshots: `docs/screenshots/issue-2222-reqrevisionchurn-main.png`, `-filtered.png`, `-detail.png`, `-ro.png`, `-noright.png`, `-empty.png`. Event Viewer: no new application Error/Warning after fix.
