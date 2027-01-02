@@ -523,7 +523,7 @@ if (count($versionIds) > 0) {
             "ORDER BY rr.revision, rr.id");
         if (is_array($revRs)) {
             foreach ($revRs as $rv) {
-                $revisionsByVersion[intval($rv['parent_id'])][] = $rv;
+                $revisionsByVersion[intval($rv['req_version_id'])][] = $rv;
             }
         }
     }
